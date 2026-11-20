@@ -176,6 +176,20 @@ public class ChlorideConfig {
         public boolean profilerPie = false;
 
         @Spec.Field public final ToastsConfig toasts = new ToastsConfig();
+        @Spec.Field public final DebugConfig debug = new DebugConfig();
+
+        @Spec(value = "debug", disableStatic = true)
+        @Comment("Debug screen (F3) tweaks")
+        public static class DebugConfig {
+            @Spec.Field
+            @Comment("Rebuilds the F3 text on an interval instead of every frame")
+            public boolean steady = false;
+
+            @Spec.Field
+            @Comment("Ticks between two rebuilds of the steady F3 text")
+            @NumberConditions(minInt = 1, maxInt = 40)
+            public int interval = 10;
+        }
 
         @Spec(value = "toasts", disableStatic = true)
         @Comment("Toast popup toggles")

@@ -146,6 +146,11 @@
   "chloride.interface.tooltips.desc": "Muestra la id y durabilidad de los items en los tooltips sin presionar F3+H, y lo mantiene entre reinicios",
   "chloride.interface.profiler.title": "Profiler Persistente",
   "chloride.interface.profiler.desc": "Mantiene la grafica de pastel del profiler (shift+F3) siempre en pantalla, sin abrir el overlay de debug",
+  "chloride.interface.steady_debug.title": "Pantalla de Debug Estable",
+  "chloride.interface.steady_debug.desc": "Reconstruye el texto del F3 por intervalos en lugar de cada cuadro, lo que mantiene los numeros legibles y abarata la pantalla de debug",
+  "chloride.interface.steady_debug.interval.title": "Refresco de la Pantalla de Debug",
+  "chloride.interface.steady_debug.interval.desc": "Ticks de juego entre dos refrescos del texto del F3, 20 ticks son un segundo",
+  "chloride.interface.steady_debug.interval.value": "%s ticks",
 
   "chloride.interface.language.fast_reload.title": "Recarga Rápida de Lenguaje",
   "chloride.interface.language.fast_reload.desc": "Actualiza el idioma sin recargar los recursos del juego, incrementa el rendimiento en un 99.9%",

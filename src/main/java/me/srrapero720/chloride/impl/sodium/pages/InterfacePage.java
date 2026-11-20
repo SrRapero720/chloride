@@ -16,6 +16,7 @@ import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.enumNames;
 public class InterfacePage {
     private static final ResourceLocation HIDE_JREMI = Chloride.id("hideJREMI");
     private static final ResourceLocation TOASTS = Chloride.id("toasts");
+    private static final ResourceLocation STEADY_DEBUG = Chloride.id("steadyDebug");
 
     private InterfacePage() {}
 
@@ -119,6 +120,22 @@ public class InterfacePage {
                         .setStorageHandler(STORAGE)
                         .setDefaultValue(false)
                         .setBinding(v -> ChlorideConfig.ui.profilerPie = v, () -> ChlorideConfig.ui.profilerPie))
+                .addOption(b.createBooleanOption(STEADY_DEBUG)
+                        .setName(Component.translatable("chloride.interface.steady_debug.title"))
+                        .setTooltip(Component.translatable("chloride.interface.steady_debug.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.LOW)
+                        .setDefaultValue(false)
+                        .setBinding(v -> ChlorideConfig.ui.debug.steady = v, () -> ChlorideConfig.ui.debug.steady))
+                .addOption(b.createIntegerOption(Chloride.id("steadyDebugInterval"))
+                        .setName(Component.translatable("chloride.interface.steady_debug.interval.title"))
+                        .setTooltip(Component.translatable("chloride.interface.steady_debug.interval.desc"))
+                        .setValueFormatter(v -> Component.translatable("chloride.interface.steady_debug.interval.value", v))
+                        .setRange(1, 40, 1)
+                        .setStorageHandler(STORAGE)
+                        .setDefaultValue(10)
+                        .setEnabledProvider(state -> state.readBooleanOption(STEADY_DEBUG), STEADY_DEBUG)
+                        .setBinding(v -> ChlorideConfig.ui.debug.interval = v, () -> ChlorideConfig.ui.debug.interval))
         );
 
         return page;

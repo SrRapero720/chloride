@@ -38,6 +38,7 @@
     "SkyMixins$ColorMixin",
     "SkyMixins$DepthFarMixin",
     "SkyMixins$RenderMixin",
+    "SteadyDebugMixin",
     "TextureAnimationsMixins$SpriteMixin",
     "TextureAnimationsMixins$TickerMixin",
     "ToastsMixin",
