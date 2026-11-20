@@ -56,3 +56,12 @@ issueTrackerURL="https://github.com/$github/issues"
     versionRange="[0,)"
     ordering="NONE"
     side="CLIENT"
+
+# WATERMEDIA 3.0.0 PRE-RELEASES SHIP A SECOND COPY OF WATERCONFIG INSIDE THEIR OWN JAR
+[[dependencies.$modid]]
+    modId="watermedia"
+    type="incompatible"
+    reason="This WaterMedia pre-release bundles its own copy of WaterConfig, which clashes with Chloride's. Update WaterMedia to 3.0.0 or newer."
+    versionRange="[3.0.0-beta.8,3.0.0),(3.0.0,3.0.1)"
+    ordering="NONE"
+    side="CLIENT"
