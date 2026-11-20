@@ -63,7 +63,7 @@ public class FastBlocksMixins {
             // FAST CHESTS (needs FLYWHEEL HANDLING)
             final Class<?> beClass = blockEntity.getClass();
             if (ChlorideConfig.fastBlocks.chests && FastBlocks.canUseOnChests()) {
-                if (beClass == ChestBlockEntity.class || beClass == EnderChestBlockEntity.class) {
+                if (beClass == ChestBlockEntity.class || beClass == TrappedChestBlockEntity.class || beClass == EnderChestBlockEntity.class) {
                     cir.setReturnValue(null);
                 }
             }

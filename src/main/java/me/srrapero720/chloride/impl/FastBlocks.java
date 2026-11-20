@@ -1,8 +1,7 @@
 package me.srrapero720.chloride.impl;
 
 import me.srrapero720.chloride.Chloride;
-import me.srrapero720.chloride.api.events.FastModelSettingsUpdate;
-import net.minecraft.client.Minecraft;
+import me.srrapero720.chloride.ChlorideConfig;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackSelectionConfig;
@@ -13,78 +12,48 @@ import net.minecraft.server.packs.repository.KnownPack;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.neoforged.neoforgespi.locating.IModFile;
 
 import java.nio.file.Path;
 import java.util.Optional;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = Chloride.ID)
 public class FastBlocks {
-    public static Pack SOLID_BEDS_PACK;
-    public static Pack SOLID_CHESTS_PACK;
+    private static final boolean CHESTS_USABLE = !Chloride.installed("enhancedblockentities");
 
     public static boolean canUseOnChests() {
-        return !Chloride.installed("enhancedblockentities");
-    }
-
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onChestSettingUpdateEvent(FastModelSettingsUpdate.ChestEvent e) {
-        if (e.isEnabled()) {
-            Minecraft.getInstance().getResourcePackRepository().addPack(SOLID_CHESTS_PACK.getId());
-        } else {
-            Minecraft.getInstance().getResourcePackRepository().removePack(SOLID_CHESTS_PACK.getId());
-        }
-    }
-
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onBedSettingUpdateEvent(FastModelSettingsUpdate.BedEvent e) {
-        if (e.isEnabled()) {
-            Minecraft.getInstance().getResourcePackRepository().addPack(SOLID_BEDS_PACK.getId());
-        } else {
-            Minecraft.getInstance().getResourcePackRepository().removePack(SOLID_BEDS_PACK.getId());
-        }
+        return CHESTS_USABLE;
     }
 
     @SubscribeEvent
-    public static void registerResourcePacks(AddPackFindersEvent e) {
+    public static void registerResourcePacks(final AddPackFindersEvent e) {
+        if (e.getPackType() != PackType.CLIENT_RESOURCES) return;
         Chloride.LOGGER.info("Registering CHLORIDE built-in packs");
-        if (e.getPackType() == PackType.CLIENT_RESOURCES) {
-            final ModContainer modFile = ModList.get().getModContainerById(Chloride.ID).get();
+        final IModFile file = ModList.get().getModContainerById(Chloride.ID).orElseThrow().getModInfo().getOwningFile().getFile();
+        final Pack beds = pack(file, "solid_beds", "Chloride: Solid Beds");
+        final Pack chests = pack(file, "solid_chests", "Chloride: Solid Chests");
 
-            final Path bedsPath = modFile.getModInfo().getOwningFile().getFile().findResource("custom_packs/solid_beds");
-            SOLID_BEDS_PACK = Pack.readMetaAndCreate(
-                    new PackLocationInfo(Chloride.ID + "_solid_beds", Component.literal("Chloride: Solid Beds"), PackSource.BUILT_IN, Optional.of(new KnownPack(Chloride.ID, "solid_beds", "1.0.0"))),
-                    BuiltInPackSource.fromName((path) -> getPathResources(path, bedsPath)),
-                    PackType.CLIENT_RESOURCES,
-                    new PackSelectionConfig(false, Pack.Position.TOP, true)
-            );
-
-            final Path chestsPath = modFile.getModInfo().getOwningFile().getFile().findResource("custom_packs/solid_chests");
-            SOLID_CHESTS_PACK = Pack.readMetaAndCreate(
-                    new PackLocationInfo(Chloride.ID + "_solid_chests", Component.literal("Chloride: Solid Chests"), PackSource.BUILT_IN, Optional.of(new KnownPack(Chloride.ID, "solid_chests", "1.0.0"))),
-                    BuiltInPackSource.fromName((path) -> getPathResources(path, chestsPath)),
-                    PackType.CLIENT_RESOURCES,
-                    new PackSelectionConfig(false, Pack.Position.TOP, true)
-            );
-
-            e.addRepositorySource(consumer -> {
-                consumer.accept(SOLID_BEDS_PACK);
-                consumer.accept(SOLID_CHESTS_PACK);
-            });
-        }
+        // THE SOURCE RUNS ON EVERY REPOSITORY RELOAD AND THE PACKS ARE REQUIRED, SO EACH ONE FOLLOWS ITS
+        // OPTION INSTEAD OF options.txt: A MISSING PACK LEFT CHESTS AND BEDS WITHOUT MODEL (ISSUE #189)
+        e.addRepositorySource(consumer -> {
+            if (ChlorideConfig.fastBlocks.beds) consumer.accept(beds);
+            if (ChlorideConfig.fastBlocks.chests && CHESTS_USABLE) consumer.accept(chests);
+        });
     }
 
-    private static PathPackResources getPathResources(PackLocationInfo info, Path path) {
-        return new PathPackResources(info, path) {
-
-            @Override public boolean isHidden() {
-                return false;
-            }
-        };
+    private static Pack pack(final IModFile file, final String name, final String title) {
+        final Path root = file.findResource("custom_packs/" + name);
+        return Pack.readMetaAndCreate(
+                new PackLocationInfo(Chloride.ID + "_" + name, Component.literal(title), PackSource.BUILT_IN, Optional.of(new KnownPack(Chloride.ID, name, "1.0.0"))),
+                BuiltInPackSource.fromName(info -> new PathPackResources(info, root) {
+                    @Override public boolean isHidden() { return false; }
+                }),
+                PackType.CLIENT_RESOURCES,
+                new PackSelectionConfig(true, Pack.Position.TOP, true)
+        );
     }
 }
