@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.shaders.FogShape;
 import me.srrapero720.chloride.ChlorideConfig;
+import me.srrapero720.chloride.impl.Weather;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -78,13 +79,13 @@ public abstract class FogAndBandMixin {
 
     @WrapOperation(method = "setupColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getRainLevel(F)F"))
     private static float redirect$blueband_getRainLevel(final ClientLevel instance, final float v, final Operation<Float> original) {
-        if (!ChlorideConfig.world.fog.blueBand) return 0;
+        if (!ChlorideConfig.world.fog.blueBand || !Weather.darkens()) return 0;
         return original.call(instance, v);
     }
 
     @WrapOperation(method = "setupColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getThunderLevel(F)F"))
     private static float redirect$blueband_getThunderLevel(final ClientLevel instance, final float v, final Operation<Float> original) {
-        if (!ChlorideConfig.world.fog.blueBand) return 0;
+        if (!ChlorideConfig.world.fog.blueBand || !Weather.darkens()) return 0;
         return original.call(instance, v);
     }
 }

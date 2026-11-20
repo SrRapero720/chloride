@@ -20,6 +20,7 @@ public class WorldPage {
 
     private static final ResourceLocation ANIMATIONS = Chloride.id("textureAnimations");
     private static final ResourceLocation LIGHT_UPDATES = Chloride.id("lightUpdates");
+    public static final ResourceLocation WEATHER = Chloride.id("weather");
 
     public static OptionPageBuilder build(final ConfigBuilder b) {
         final OptionPageBuilder page = b.createOptionPage().setName(Component.translatable("chloride.world"));
@@ -185,6 +186,37 @@ public class WorldPage {
                         .setDefaultValue(true)
                         .setEnabledProvider(state -> !state.readBooleanOption(LIGHT_UPDATES), LIGHT_UPDATES)
                         .setBinding(v -> ChlorideConfig.world.lightUpdatesWarning = v, () -> ChlorideConfig.world.lightUpdatesWarning))
+        );
+
+        page.addOptionGroup(b.createOptionGroup()
+                .addOption(b.createBooleanOption(WEATHER)
+                        .setName(Component.translatable("chloride.world.weather.title"))
+                        .setTooltip(Component.translatable("chloride.world.weather.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.LOW)
+                        .setDefaultValue(true)
+                        .setBinding(v -> ChlorideConfig.world.weather.enabled = v, () -> ChlorideConfig.world.weather.enabled))
+                .addOption(b.createBooleanOption(Chloride.id("weatherSound"))
+                        .setName(Component.translatable("chloride.world.weather.sound.title"))
+                        .setTooltip(Component.translatable("chloride.world.weather.sound.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setDefaultValue(true)
+                        .setEnabledProvider(state -> state.readBooleanOption(WEATHER), WEATHER)
+                        .setBinding(v -> ChlorideConfig.world.weather.sound = v, () -> ChlorideConfig.world.weather.sound))
+                .addOption(b.createBooleanOption(Chloride.id("weatherDarkening"))
+                        .setName(Component.translatable("chloride.world.weather.darkening.title"))
+                        .setTooltip(Component.translatable("chloride.world.weather.darkening.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setDefaultValue(true)
+                        .setEnabledProvider(state -> state.readBooleanOption(WEATHER), WEATHER)
+                        .setBinding(v -> ChlorideConfig.world.weather.darkening = v, () -> ChlorideConfig.world.weather.darkening))
+                .addOption(b.createBooleanOption(Chloride.id("weatherFlash"))
+                        .setName(Component.translatable("chloride.world.weather.flash.title"))
+                        .setTooltip(Component.translatable("chloride.world.weather.flash.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setDefaultValue(true)
+                        .setEnabledProvider(state -> state.readBooleanOption(WEATHER), WEATHER)
+                        .setBinding(v -> ChlorideConfig.world.weather.flash = v, () -> ChlorideConfig.world.weather.flash))
         );
 
         page.addOptionGroup(b.createOptionGroup()

@@ -46,14 +46,15 @@ public class ParticlesMixins {
     public static class LevelRendererMixin {
         @Inject(method = "tickRain", at = @At(value = "HEAD"), cancellable = true)
         public void inject$tick(Camera cam, CallbackInfo callbackInfo) {
-            if (!ChlorideConfig.particles.rainDrops) {
+            // SPLASHES AND SOUND HAVE THEIR OWN CONDITIONS IN WeatherMixins, THE TICK ONLY STOPS WHEN NEITHER IS WANTED
+            if (!ChlorideConfig.world.weather.enabled || (!ChlorideConfig.particles.rainDrops && !ChlorideConfig.world.weather.sound)) {
                 callbackInfo.cancel();
             }
         }
 
         @Inject(method = "renderSnowAndRain", at = @At(value = "HEAD"), cancellable = true)
         private void inject$render(LightTexture lightTex, float partialTick, double camX, double camY, double camZ, CallbackInfo ci) {
-            if (!ChlorideConfig.particles.rain) {
+            if (!ChlorideConfig.particles.rain || !ChlorideConfig.world.weather.enabled) {
                 ci.cancel();
             }
         }

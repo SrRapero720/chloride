@@ -233,6 +233,23 @@ public class ChlorideConfig {
         @Spec.Field public final FogConfig fog = new FogConfig();
         @Spec.Field public final AnimationsConfig animations = new AnimationsConfig();
         @Spec.Field public final SkyConfig sky = new SkyConfig();
+        @Spec.Field public final WeatherConfig weather = new WeatherConfig();
+
+        @Spec(value = "weather", disableStatic = true)
+        @Comment("Weather visuals and sound; rain rendering and splashes keep their own toggles under particles")
+        public static class WeatherConfig {
+            @Spec.Field
+            @Comment("Disabled hides rain, snow, splashes, the rain sound, the darkening and the lightning flashes")
+            public boolean enabled = true;
+
+            @Spec.Field public boolean sound = true;
+
+            @Spec.Field
+            @Comment("Rain and thunder darkening of the sky, the clouds, the fog and the light")
+            public boolean darkening = true;
+
+            @Spec.Field public boolean flash = true;
+        }
 
         @Spec(value = "sky", disableStatic = true)
         @Comment("Sky rendering toggles")
