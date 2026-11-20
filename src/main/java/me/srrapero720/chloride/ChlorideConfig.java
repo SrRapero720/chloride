@@ -280,7 +280,29 @@ public class ChlorideConfig {
     @Comment("Entity rendering tweaks")
     public static class EntitiesConfig {
         @Spec.Field public final NametagsConfig nametags = new NametagsConfig();
+        @Spec.Field public final DetailsConfig details = new DetailsConfig();
         @Spec.Field public final CullingConfig culling = new CullingConfig();
+
+        @Spec(value = "details", disableStatic = true)
+        @Comment("Render toggles for decorative entities and block entities")
+        public static class DetailsConfig {
+            @Spec.Field
+            @Comment("Armor stands showing a custom name keep rendering, servers use them as floating text")
+            public boolean armorStands = true;
+
+            @Spec.Field public boolean paintings = true;
+
+            @Spec.Field
+            @Comment("Item frames holding a map keep rendering")
+            public boolean itemFrames = true;
+
+            @Spec.Field public boolean enchantingBook = true;
+            @Spec.Field public boolean beaconBeam = true;
+
+            @Spec.Field
+            @Comment("Ends the beacon beam at the top of the world instead of 1024 blocks above it")
+            public boolean beaconBeamLimit = false;
+        }
 
         @Spec(value = "nametags", disableStatic = true)
         @Comment("Nametag rendering toggles")

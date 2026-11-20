@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.apache.logging.log4j.Marker;
@@ -70,10 +71,26 @@ public class EntityDistanceCullingMixin {
     public static class EntityDispatcherMixin {
         @Inject(at = @At("HEAD"), method = "shouldRender", cancellable = true)
         public <E extends Entity> void inject$shouldRender(final E entity, final Frustum clippingHelper, final double x, final double y, final double z, final CallbackInfoReturnable<Boolean> cir) {
+            // RENDER DETAILS: VANILLA DECORATIONS ARE SKIPPED HERE, BEFORE THEIR RENDERER DOES ANY WORK.
+            // NAMED ARMOR STANDS (SERVER FLOATING TEXT) AND FRAMES HOLDING A MAP ALWAYS RENDER
+            final EntityType<?> type = entity.getType();
+            if (!ChlorideConfig.entities.details.armorStands && type == EntityType.ARMOR_STAND && !entity.isCustomNameVisible()) {
+                cir.setReturnValue(false);
+                return;
+            }
+            if (!ChlorideConfig.entities.details.paintings && type == EntityType.PAINTING) {
+                cir.setReturnValue(false);
+                return;
+            }
+            if (!ChlorideConfig.entities.details.itemFrames && entity instanceof final ItemFrame frame
+                    && (type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME) && frame.getFramedMapId(frame.getItem()) == null) {
+                cir.setReturnValue(false);
+                return;
+            }
 
             final int distY;
             final int distX;
-            final MobCategory category = entity.getType().getCategory();
+            final MobCategory category = type.getCategory();
             if (category == MobCategory.MONSTER) {
                 if (!ChlorideConfig.entities.culling.monsters) return;
                 distY = ChlorideConfig.entities.culling.monsterDistanceY;
@@ -137,6 +154,17 @@ public class EntityDistanceCullingMixin {
 
         @Inject(at = @At("HEAD"), method = "render", cancellable = true)
         public <E extends BlockEntity> void render(final E tile, final float val, final PoseStack matrix, final MultiBufferSource bufferSource, final CallbackInfo ci) {
+            // RENDER DETAILS: THE WHOLE RENDERER OF THESE TWO IS THE BOOK AND THE BEAM
+            final BlockEntityType<?> type = tile.getType();
+            if (!ChlorideConfig.entities.details.enchantingBook && type == BlockEntityType.ENCHANTING_TABLE) {
+                ci.cancel();
+                return;
+            }
+            if (!ChlorideConfig.entities.details.beaconBeam && type == BlockEntityType.BEACON) {
+                ci.cancel();
+                return;
+            }
+
             if (!ChlorideConfig.entities.culling.tileEntities) return;
 
             final boolean isWhitelisted = ((IRenderableEntity) tile.getType()).chloride$whitelisted();

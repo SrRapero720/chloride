@@ -7,6 +7,7 @@
   "refmap": "chloride.mixin-refmap.json",
   "client": [
     "AdaptiveSyncMixin",
+    "BeaconBeamMixin",
     "BorderlessMixin$KeyboardHandlerMixin",
     "BorderlessMixin$WindowMixin",
     "ClearSpectatorMixin",

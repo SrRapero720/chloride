@@ -22,6 +22,7 @@ public class EntitiesPage {
     private static final ResourceLocation ENTITY_CULLING = Chloride.id("entityDistanceCulling");
     private static final ResourceLocation MONSTER_CULLING = Chloride.id("monsterDistanceCulling");
     private static final ResourceLocation TILE_CULLING = Chloride.id("tileEntityDistanceCulling");
+    private static final ResourceLocation BEACON_BEAM = Chloride.id("beaconBeamRendering");
 
     public static OptionPageBuilder build(final ConfigBuilder b) {
         final OptionPageBuilder page = b.createOptionPage().setName(Component.translatable("chloride.entities"));
@@ -53,6 +54,52 @@ public class EntitiesPage {
                             .setBinding(v -> ChlorideConfig.entities.nametags.items = v, () -> ChlorideConfig.entities.nametags.items))
             );
         }
+
+        page.addOptionGroup(b.createOptionGroup()
+                .addOption(b.createBooleanOption(Chloride.id("armorStandRendering"))
+                        .setName(Component.translatable("chloride.entities.details.armor_stands.title"))
+                        .setTooltip(Component.translatable("chloride.entities.details.armor_stands.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.MEDIUM)
+                        .setDefaultValue(true)
+                        .setBinding(v -> ChlorideConfig.entities.details.armorStands = v, () -> ChlorideConfig.entities.details.armorStands))
+                .addOption(b.createBooleanOption(Chloride.id("itemFrameRendering"))
+                        .setName(Component.translatable("chloride.entities.details.item_frames.title"))
+                        .setTooltip(Component.translatable("chloride.entities.details.item_frames.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.MEDIUM)
+                        .setDefaultValue(true)
+                        .setBinding(v -> ChlorideConfig.entities.details.itemFrames = v, () -> ChlorideConfig.entities.details.itemFrames))
+                .addOption(b.createBooleanOption(Chloride.id("paintingRendering"))
+                        .setName(Component.translatable("chloride.entities.details.paintings.title"))
+                        .setTooltip(Component.translatable("chloride.entities.details.paintings.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.LOW)
+                        .setDefaultValue(true)
+                        .setBinding(v -> ChlorideConfig.entities.details.paintings = v, () -> ChlorideConfig.entities.details.paintings))
+                .addOption(b.createBooleanOption(Chloride.id("enchantingBookRendering"))
+                        .setName(Component.translatable("chloride.entities.details.enchanting_book.title"))
+                        .setTooltip(Component.translatable("chloride.entities.details.enchanting_book.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.LOW)
+                        .setDefaultValue(true)
+                        .setBinding(v -> ChlorideConfig.entities.details.enchantingBook = v, () -> ChlorideConfig.entities.details.enchantingBook))
+                .addOption(b.createBooleanOption(BEACON_BEAM)
+                        .setName(Component.translatable("chloride.entities.details.beacon_beam.title"))
+                        .setTooltip(Component.translatable("chloride.entities.details.beacon_beam.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.LOW)
+                        .setDefaultValue(true)
+                        .setBinding(v -> ChlorideConfig.entities.details.beaconBeam = v, () -> ChlorideConfig.entities.details.beaconBeam))
+                .addOption(b.createBooleanOption(Chloride.id("beaconBeamLimit"))
+                        .setName(Component.translatable("chloride.entities.details.beacon_beam_limit.title"))
+                        .setTooltip(Component.translatable("chloride.entities.details.beacon_beam_limit.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.LOW)
+                        .setDefaultValue(false)
+                        .setEnabledProvider(state -> state.readBooleanOption(BEACON_BEAM), BEACON_BEAM)
+                        .setBinding(v -> ChlorideConfig.entities.details.beaconBeamLimit = v, () -> ChlorideConfig.entities.details.beaconBeamLimit))
+        );
 
         final OptionGroupBuilder entities = b.createOptionGroup()
                 .addOption(b.createBooleanOption(ENTITY_CULLING)
