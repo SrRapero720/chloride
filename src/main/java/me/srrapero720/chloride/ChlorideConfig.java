@@ -209,6 +209,26 @@ public class ChlorideConfig {
         public boolean pistonPush = true;
 
         @Spec.Field public final FogConfig fog = new FogConfig();
+        @Spec.Field public final AnimationsConfig animations = new AnimationsConfig();
+
+        @Spec(value = "animations", disableStatic = true)
+        @Comment("Texture animations of the block atlas, grouped by texture name")
+        public static class AnimationsConfig {
+            @Spec.Field public boolean enabled = true;
+            @Spec.Field public boolean water = true;
+            @Spec.Field public boolean lava = true;
+
+            @Spec.Field
+            @Comment("Every texture with 'fire' in its name, campfires included")
+            public boolean fire = true;
+
+            @Spec.Field public boolean portal = true;
+            @Spec.Field public boolean sculk = true;
+
+            @Spec.Field
+            @Comment("Every animated texture outside the groups above")
+            public boolean other = true;
+        }
 
         @Spec(value = "fog", disableStatic = true)
         @Comment("Fog rendering and the sky blue band")

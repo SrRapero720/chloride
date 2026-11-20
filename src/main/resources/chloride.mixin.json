@@ -36,6 +36,8 @@
     "QuickLanguageReloadMixin",
     "SkyMixins$HorizonMixin",
     "SkyMixins$DepthFarMixin",
+    "TextureAnimationsMixins$SpriteMixin",
+    "TextureAnimationsMixins$TickerMixin",
     "ToastsMixin",
     "darkness.DimensionEffectsMixin",
     "darkness.DimensionEffectsMixin$EndMixin",

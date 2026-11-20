@@ -11,11 +11,14 @@ import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.EnumOptionBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionPageBuilder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.*;
 
 public class WorldPage {
     private WorldPage() {}
+
+    private static final ResourceLocation ANIMATIONS = Chloride.id("textureAnimations");
 
     public static OptionPageBuilder build(final ConfigBuilder b) {
         final OptionPageBuilder page = b.createOptionPage().setName(Component.translatable("chloride.world"));
@@ -131,6 +134,64 @@ public class WorldPage {
                         .setImpact(OptionImpact.LOW)
                         .setDefaultValue(true)
                         .setBinding(v -> ChlorideConfig.world.pistonPush = v, () -> ChlorideConfig.world.pistonPush))
+        );
+
+        page.addOptionGroup(b.createOptionGroup()
+                .addOption(b.createBooleanOption(ANIMATIONS)
+                        .setName(Component.translatable("chloride.world.animations.title"))
+                        .setTooltip(Component.translatable("chloride.world.animations.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.LOW)
+                        .setDefaultValue(true)
+                        .setBinding(v -> ChlorideConfig.world.animations.enabled = v, () -> ChlorideConfig.world.animations.enabled))
+                .addOption(b.createBooleanOption(Chloride.id("waterAnimation"))
+                        .setName(Component.translatable("chloride.world.animations.water.title"))
+                        .setTooltip(Component.translatable("chloride.world.animations.water.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.LOW)
+                        .setDefaultValue(true)
+                        .setEnabledProvider(state -> state.readBooleanOption(ANIMATIONS), ANIMATIONS)
+                        .setBinding(v -> ChlorideConfig.world.animations.water = v, () -> ChlorideConfig.world.animations.water))
+                .addOption(b.createBooleanOption(Chloride.id("lavaAnimation"))
+                        .setName(Component.translatable("chloride.world.animations.lava.title"))
+                        .setTooltip(Component.translatable("chloride.world.animations.lava.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.LOW)
+                        .setDefaultValue(true)
+                        .setEnabledProvider(state -> state.readBooleanOption(ANIMATIONS), ANIMATIONS)
+                        .setBinding(v -> ChlorideConfig.world.animations.lava = v, () -> ChlorideConfig.world.animations.lava))
+                .addOption(b.createBooleanOption(Chloride.id("fireAnimation"))
+                        .setName(Component.translatable("chloride.world.animations.fire.title"))
+                        .setTooltip(Component.translatable("chloride.world.animations.fire.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.LOW)
+                        .setDefaultValue(true)
+                        .setEnabledProvider(state -> state.readBooleanOption(ANIMATIONS), ANIMATIONS)
+                        .setBinding(v -> ChlorideConfig.world.animations.fire = v, () -> ChlorideConfig.world.animations.fire))
+                .addOption(b.createBooleanOption(Chloride.id("portalAnimation"))
+                        .setName(Component.translatable("chloride.world.animations.portal.title"))
+                        .setTooltip(Component.translatable("chloride.world.animations.portal.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.LOW)
+                        .setDefaultValue(true)
+                        .setEnabledProvider(state -> state.readBooleanOption(ANIMATIONS), ANIMATIONS)
+                        .setBinding(v -> ChlorideConfig.world.animations.portal = v, () -> ChlorideConfig.world.animations.portal))
+                .addOption(b.createBooleanOption(Chloride.id("sculkAnimation"))
+                        .setName(Component.translatable("chloride.world.animations.sculk.title"))
+                        .setTooltip(Component.translatable("chloride.world.animations.sculk.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.LOW)
+                        .setDefaultValue(true)
+                        .setEnabledProvider(state -> state.readBooleanOption(ANIMATIONS), ANIMATIONS)
+                        .setBinding(v -> ChlorideConfig.world.animations.sculk = v, () -> ChlorideConfig.world.animations.sculk))
+                .addOption(b.createBooleanOption(Chloride.id("otherAnimations"))
+                        .setName(Component.translatable("chloride.world.animations.other.title"))
+                        .setTooltip(Component.translatable("chloride.world.animations.other.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.LOW)
+                        .setDefaultValue(true)
+                        .setEnabledProvider(state -> state.readBooleanOption(ANIMATIONS), ANIMATIONS)
+                        .setBinding(v -> ChlorideConfig.world.animations.other = v, () -> ChlorideConfig.world.animations.other))
         );
 
         // World "amazings" (chunk fade) — kept disabled, mirrors the previous behaviour.
