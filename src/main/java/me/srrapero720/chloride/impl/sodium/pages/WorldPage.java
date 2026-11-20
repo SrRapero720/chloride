@@ -20,6 +20,7 @@ public class WorldPage {
 
     private static final ResourceLocation ANIMATIONS = Chloride.id("textureAnimations");
     private static final ResourceLocation LIGHT_UPDATES = Chloride.id("lightUpdates");
+    private static final ResourceLocation SHADOWYNESS = Chloride.id("shadowyness");
     public static final ResourceLocation WEATHER = Chloride.id("weather");
 
     public static OptionPageBuilder build(final ConfigBuilder b) {
@@ -186,6 +187,33 @@ public class WorldPage {
                         .setDefaultValue(true)
                         .setEnabledProvider(state -> !state.readBooleanOption(LIGHT_UPDATES), LIGHT_UPDATES)
                         .setBinding(v -> ChlorideConfig.world.lightUpdatesWarning = v, () -> ChlorideConfig.world.lightUpdatesWarning))
+        );
+
+        page.addOptionGroup(b.createOptionGroup()
+                .addOption(b.createIntegerOption(SHADOWYNESS)
+                        .setName(Component.translatable("chloride.world.shadowyness.title"))
+                        .setTooltip(Component.translatable("chloride.world.shadowyness.desc"))
+                        .setValueFormatter(v -> v == 0 ? Component.translatable("options.off") : Component.literal(v + "%"))
+                        .setRange(0, 100, 5)
+                        .setStorageHandler(STORAGE)
+                        .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
+                        .setDefaultValue(0)
+                        .setBinding(v -> ChlorideConfig.world.shading.shadowyness = v, () -> ChlorideConfig.world.shading.shadowyness))
+                .addOption(b.createBooleanOption(Chloride.id("shadowyOnlyPaths"))
+                        .setName(Component.translatable("chloride.world.shadowyness.only_paths.title"))
+                        .setTooltip(Component.translatable("chloride.world.shadowyness.only_paths.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
+                        .setDefaultValue(false)
+                        .setEnabledProvider(state -> state.readIntOption(SHADOWYNESS) > 0, SHADOWYNESS)
+                        .setBinding(v -> ChlorideConfig.world.shading.onlyPaths = v, () -> ChlorideConfig.world.shading.onlyPaths))
+                .addOption(b.createBooleanOption(Chloride.id("vanillaPathLighting"))
+                        .setName(Component.translatable("chloride.world.shadowyness.vanilla_paths.title"))
+                        .setTooltip(Component.translatable("chloride.world.shadowyness.vanilla_paths.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
+                        .setDefaultValue(false)
+                        .setBinding(v -> ChlorideConfig.world.shading.vanillaPaths = v, () -> ChlorideConfig.world.shading.vanillaPaths))
         );
 
         page.addOptionGroup(b.createOptionGroup()

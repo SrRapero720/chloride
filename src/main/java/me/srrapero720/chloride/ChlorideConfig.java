@@ -256,6 +256,25 @@ public class ChlorideConfig {
             @Spec.Field public boolean flash = true;
         }
 
+        @Spec.Field public final ShadingConfig shading = new ShadingConfig();
+
+        @Spec(value = "shading", disableStatic = true)
+        @Comment("Vanilla shadows for the faces Sodium's smooth lighting brightens, the ones that sit inside their block")
+        public static class ShadingConfig {
+            @Spec.Field
+            @Comment("Percent of the vanilla shadow given back. 0 keeps Sodium's lighting and 100 matches vanilla")
+            @NumberConditions(minInt = 0, maxInt = 100)
+            public int shadowyness = 0;
+
+            @Spec.Field
+            @Comment("Limits the shadowyness to path blocks")
+            public boolean onlyPaths = false;
+
+            @Spec.Field
+            @Comment("Lights path blocks with the vanilla algorithm instead of Sodium's, whatever the shadowyness is")
+            public boolean vanillaPaths = false;
+        }
+
         @Spec(value = "sky", disableStatic = true)
         @Comment("Sky rendering toggles")
         public static class SkyConfig {

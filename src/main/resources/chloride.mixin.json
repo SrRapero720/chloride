@@ -69,6 +69,7 @@
     "sodium.OptionGroupBuilderMixin",
     "sodium.OptionPageBuilderMixin",
     "sodium.PageBuilderAccessor",
+    "sodium.ShadowyBlocksMixin",
     "sodium.SodiumConfigBuilderMixin",
     "sodium.StatefulOptionMixin",
     "sodium.VideoSettingsScreenMixin"
