@@ -259,3 +259,26 @@ def getChangelogText() {
     }
     return result
 }
+
+// NORMALIZE ENHANCED-FOR COLONS IN JAVA SOURCES
+def javaSources = fileTree(dir: 'src', include: '**/*.java')
+tasks.register('removeSemicolonSpace') {
+    group = 'formatting'
+    description = 'Removes the space before the enhanced-for colon in the Java sources'
+    doLast {
+        // (?m) ANCHORS ^ PER LINE AND [^:;=\r\n] KEEPS EACH MATCH INSIDE ONE LINE
+        // AN '=' OR ';' MEANS A COUNTED for, WHOSE COLONS BELONG TO TERNARIES
+        def regex = ~/(?m)(^[ \t]*for[ \t]*\([^:;=\r\n]*\w)[ \t]+:/
+        javaSources.each { file ->
+            def text = file.getText('UTF-8')
+            def updated = text.replaceAll(regex, '$1:')
+            if (updated == text) return
+            def after = updated.readLines()
+            text.readLines().eachWithIndex { line, i ->
+                if (after[i] != line) println "$file.path:${i + 1}\n  - ${line.stripLeading()}\n  + ${after[i].stripLeading()}"
+            }
+            file.write(updated, 'UTF-8')
+        }
+        println 'Done.'
+    }
+}
