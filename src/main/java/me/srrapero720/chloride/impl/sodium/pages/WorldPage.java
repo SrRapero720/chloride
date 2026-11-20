@@ -13,6 +13,8 @@ import net.caffeinemc.mods.sodium.api.config.structure.OptionPageBuilder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.Locale;
+
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.*;
 
 public class WorldPage {
@@ -22,6 +24,7 @@ public class WorldPage {
     private static final ResourceLocation LIGHT_UPDATES = Chloride.id("lightUpdates");
     private static final ResourceLocation SHADOWYNESS = Chloride.id("shadowyness");
     public static final ResourceLocation WEATHER = Chloride.id("weather");
+    private static final LeavesCulling.Mode[] LEAVES_MODES = LeavesCulling.Mode.values();
 
     public static OptionPageBuilder build(final ConfigBuilder b) {
         final OptionPageBuilder page = b.createOptionPage().setName(Component.translatable("chloride.world"));
@@ -135,15 +138,17 @@ public class WorldPage {
         }
 
         page.addOptionGroup(b.createOptionGroup()
-                .addOption(b.createEnumOption(Chloride.id("leavesCulling"), LeavesCulling.LeavesCullingMode.class)
+                // A SLIDER OVER THE MODES, WHICH ARE DECLARED FROM THE ONE THAT CULLS NOTHING TO THE ONE THAT CULLS ALL
+                .addOption(b.createIntegerOption(Chloride.id("leavesCulling"))
                         .setName(Component.translatable("chloride.world.leaves_culling.title"))
                         .setTooltip(Component.translatable("chloride.world.leaves_culling.desc"))
-                        .setElementNameProvider(enumNames("chloride.world.leaves_culling"))
+                        .setValueFormatter(v -> Component.translatable("chloride.world.leaves_culling." + LEAVES_MODES[v].name().toLowerCase(Locale.ROOT)))
+                        .setRange(0, LEAVES_MODES.length - 1, 1)
                         .setStorageHandler(STORAGE)
                         .setImpact(OptionImpact.HIGH)
                         .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
-                        .setDefaultValue(LeavesCulling.LeavesCullingMode.OFF)
-                        .setBinding(v -> ChlorideConfig.world.leavesCulling = v, () -> ChlorideConfig.world.leavesCulling))
+                        .setDefaultValue(LeavesCulling.Mode.OFF.ordinal())
+                        .setBinding(v -> ChlorideConfig.world.leavesCulling = LEAVES_MODES[v], () -> ChlorideConfig.world.leavesCulling.ordinal()))
                 .addOption(b.createIntegerOption(Chloride.id("cloudsHeight"))
                         .setName(Component.translatable("chloride.world.clouds.height.title"))
                         .setTooltip(Component.translatable("chloride.world.clouds.height.desc"))

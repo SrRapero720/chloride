@@ -254,7 +254,7 @@
   "chloride.world.far_skybox.title": "Skybox lejano",
   "chloride.world.far_skybox.desc": "Evita que el skybox se corte con distancias de renderizado muy bajas.\nFuerza el far-plane del cielo que vanilla usa a 32 chunks",
   "chloride.world.leaves_culling.title": "Reducir Hojas",
-  "chloride.world.leaves_culling.desc": "Reduce el numero de hojas visibles del mismo tipo, mejora el rendimiento y la distancia de renderizado",
+  "chloride.world.leaves_culling.desc": "Oculta las caras entre hojas del mismo tipo. Los niveles bajos solo ocultan las caras más profundas del árbol, que se sigue viendo frondoso",
   "chloride.world.leaves_culling.all": "TODAS",
   "chloride.world.leaves_culling.lot": "Muchas",
   "chloride.world.leaves_culling.half": "Media",

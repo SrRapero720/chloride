@@ -60,6 +60,8 @@
     "iris.IrisConfigMixin",
     "iris.ShaderPackScreenAccessor",
     "leaves_culling.LeavesBlockMixin",
+    "leaves_culling.LeavesDepthMixins$SodiumMixin",
+    "leaves_culling.LeavesDepthMixins$VanillaMixin",
     "sodium.ConfigBuilderMixin",
     "sodium.ControlElementMixin",
     "sodium.ModOptionsBuilderMixin",

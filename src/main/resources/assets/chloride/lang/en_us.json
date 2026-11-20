@@ -254,7 +254,7 @@
   "chloride.world.far_skybox.title": "Far Skybox",
   "chloride.world.far_skybox.desc": "Keeps the skybox from clipping when using very low render distances.\nEnforces the sky far-plane vanilla uses at 32 chunks",
   "chloride.world.leaves_culling.title": "Leaves Culling",
-  "chloride.world.leaves_culling.desc": "Reduces the number of leaves visible faces of the same type, Controls the depth of the culling",
+  "chloride.world.leaves_culling.desc": "Hides the faces between leaves of the same type. The lower levels only hide the faces buried deeper inside the tree, which keeps it looking dense",
   "chloride.world.leaves_culling.all": "ALL",
   "chloride.world.leaves_culling.lot": "Lot",
   "chloride.world.leaves_culling.half": "Half",

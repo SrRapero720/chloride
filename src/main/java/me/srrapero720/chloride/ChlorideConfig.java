@@ -207,7 +207,7 @@ public class ChlorideConfig {
     public static class WorldConfig {
         @Spec.Field @NumberConditions(minInt = 64, maxInt = 364) public int cloudsHeight = 192;
         @Spec.Field public ChunkFade.Speed chunkFadeSpeed = ChunkFade.Speed.SLOW;
-        @Spec.Field public LeavesCulling.LeavesCullingMode leavesCulling = LeavesCulling.LeavesCullingMode.OFF;
+        @Spec.Field public LeavesCulling.Mode leavesCulling = LeavesCulling.Mode.OFF;
 
         @Spec.Field
         @Comment("Y level where the dark below-horizon void plane starts rendering; 63 keeps vanilla behavior, lower it to remove the dark sky band at low heights")
