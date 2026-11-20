@@ -14,6 +14,9 @@
 
   "chloride.general.vsync.desc": "OFF - never waits for the monitor\nON - always syncs, may stutter when running below the refresh rate\nADAPTIVE - syncs, but tears instead of stalling when a frame arrives late. Behaves as ON if the driver lacks EXT_swap_control_tear",
   "chloride.general.vsync.adaptive": "Adaptive",
+  "chloride.general.brightness.title": "Extended Brightness",
+  "chloride.general.brightness.desc": "Brightness beyond the 100% of the vanilla slider. Any value above Off replaces the Brightness setting, and the maximum lights everything fully.\nWith True Darkness, lit places get brighter and unlit places stay dark",
+  "chloride.general.brightness.full": "Fullbright",
 
   "chloride.settings.coming_soon": "Coming Soon!",
   "chloride.settings.chloride": "Chloride Style",

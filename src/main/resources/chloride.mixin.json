@@ -17,6 +17,7 @@
     "EntityDistanceCullingMixin$EntityTypeMixin",
     "EntityDistanceCullingMixin$TileDispatcherMixin",
     "EntityDistanceCullingMixin$TileEntityTypeMixin",
+    "ExtendedBrightnessMixin",
     "FastBlocksMixins$BedMixin",
     "FastBlocksMixins$ChestsMixin",
     "FastBlocksMixins$TileRenderMixin",

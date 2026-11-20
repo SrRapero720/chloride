@@ -32,9 +32,9 @@ import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.*;
 @Mixin(SodiumConfigBuilder.class)
 public class SodiumConfigBuilderMixin {
 
-    // THE BORDERLESS TWEAK BELONGS NEXT TO THE RESOLUTION IT AFFECTS, SO IT IS QUEUED HERE AND SLOTTED IN WHILE SODIUM IS STILL FILLING THAT GROUP.
+    // THESE BELONG NEXT TO THE SODIUM OPTION THEY EXTEND, SO THEY ARE QUEUED HERE AND SLOTTED IN WHILE SODIUM IS STILL FILLING THAT GROUP.
     @Inject(method = "buildGeneralPage", at = @At("HEAD"))
-    private void chloride$queueBorderless(final ConfigBuilder b, final CallbackInfoReturnable<OptionPageBuilder> callback) {
+    private void chloride$queueInsertions(final ConfigBuilder b, final CallbackInfoReturnable<OptionPageBuilder> callback) {
         OptionInsertions.after(ResourceLocation.parse("sodium:general.fullscreen_resolution"),
                 b.createBooleanOption(id("disableBorderlessOptimizations"))
                         .setName(Component.translatable("chloride.general.screen.borderless.optimization"))
@@ -46,6 +46,18 @@ public class SodiumConfigBuilderMixin {
                             ChlorideConfig.fullscreen.disableBorderlessOptimizations = v;
                             Borderless.reloadFullscreenMode();
                         }, () -> ChlorideConfig.fullscreen.disableBorderlessOptimizations));
+
+        OptionInsertions.after(ResourceLocation.parse("sodium:general.gamma"),
+                b.createIntegerOption(id("extendedBrightness"))
+                        .setName(Component.translatable("chloride.general.brightness.title"))
+                        .setTooltip(Component.translatable("chloride.general.brightness.desc"))
+                        .setValueFormatter(v -> v <= 100 ? Component.translatable("options.off")
+                                : v >= 1_500 ? Component.translatable("chloride.general.brightness.full")
+                                : Component.literal(v + "%"))
+                        .setRange(100, 1_500, 50)
+                        .setStorageHandler(STORAGE)
+                        .setDefaultValue(100)
+                        .setBinding(v -> ChlorideConfig.world.brightness = v, () -> ChlorideConfig.world.brightness));
     }
 
     @ModifyReturnValue(method = "buildGeneralPage", at = @At("RETURN"))
