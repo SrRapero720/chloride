@@ -51,7 +51,7 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
             @Override
             public void setCurrentTab(final Tab tab, final boolean sound) {
                 super.setCurrentTab(tab, sound);
-                if (!(tab instanceof PageTab selected) || !VanillaSettingsScreen.this.selectPage(
+                if (!(tab instanceof final PageTab selected) || !VanillaSettingsScreen.this.selectPage(
                         VanillaSettingsScreen.this.mod(), selected.page())) return;
                 VanillaSettingsScreen.this.clearVanillaSearch();
                 VanillaSettingsScreen.this.requestRelayout();

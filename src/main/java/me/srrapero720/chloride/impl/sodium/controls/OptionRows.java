@@ -266,7 +266,7 @@ public final class OptionRows {
 
         // ONLY STATEFUL OPTIONS CAN HIDE THEIR CONTROL WHILE DISABLED; THE REST ALWAYS SHOW IT
         protected boolean showControl() {
-            return !(this.option instanceof StatefulOption<?> stateful) || stateful.showControl();
+            return !(this.option instanceof final StatefulOption<?> stateful) || stateful.showControl();
         }
 
         @Override

@@ -209,8 +209,8 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
 
     @Nullable
     private static Option optionOf(final AbstractWidget row) {
-        if (row instanceof OptionRows.Row value) return value.option();
-        return row instanceof ControlElement control ? control.getOption() : null;
+        if (row instanceof final OptionRows.Row value) return value.option();
+        return row instanceof final ControlElement control ? control.getOption() : null;
     }
 
     // A FRESH SCROLLBAR PER BUILD ALSO RESETS THE SCROLL, SO EVERY PAGE OPENS AT THE TOP

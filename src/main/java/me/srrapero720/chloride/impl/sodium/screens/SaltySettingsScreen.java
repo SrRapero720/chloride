@@ -59,7 +59,6 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     private List<KeyBoundButtonWidget> shortcuts = List.of();
     private OptionActionButton reset;
     private boolean relayout;
-    private boolean pending;
     private boolean resettable;
     private boolean peeking;
 
@@ -124,9 +123,8 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         // HIDE UI IS HELD DOWN: DRAW NOTHING AT ALL, NOT EVEN THE DIMMED BACKGROUND
         if (this.peeking) return;
 
-        this.pending = this.hasPendingChanges();
         this.resettable = this.defaults(false);
-        this.updateActionState(this.pending);
+        this.updateActionState(this.hasPendingChanges());
 
         this.renderBackgroundLayout(graphics, mouseX, mouseY, delta);
         super.render(graphics, mouseX, mouseY, delta);
@@ -227,7 +225,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
 
     @Nullable
     public final SettingsList settingsList() {
-        return this.list instanceof SettingsList value ? value : null;
+        return this.list instanceof final SettingsList value ? value : null;
     }
 
     @Nullable
@@ -413,7 +411,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
 
     /** Selects an internal page, or opens an external page without changing the current selection. */
     protected final boolean selectPage(final ModOptions mod, final Page page) {
-        if (page instanceof ExternalPage external) {
+        if (page instanceof final ExternalPage external) {
             external.currentScreenConsumer().accept(this);
             return false;
         }

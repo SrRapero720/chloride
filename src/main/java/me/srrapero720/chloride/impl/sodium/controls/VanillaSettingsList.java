@@ -154,22 +154,20 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
                 }
                 return;
             }
-            case null, default -> {
-                control = switch (option) {
-                    case final BooleanOption flag -> CycleButton.onOffBuilder(flag.getValidatedValue()).create(0, 0, 150, 20, option.getName(), (button, value) -> flag.modifyValue(value));
-                    case final IntegerOption number -> new IntegerSlider(number);
-                    case final EnumOption<?> choice -> this.enumControl(choice);
-                    case final ExternalButtonOption external -> Button.builder(CommonComponents.optionNameValue(option.getName(),
-                                    ExternalButtonControl.BASE_BUTTON_TEXT),
-                            button -> external.getCurrentScreenConsumer().accept(this.screen)).build();
-                    default -> {
-                        final Button unsupported = Button.builder(CommonComponents.optionNameValue(option.getName(),
-                                Component.translatable("chloride.settings.unsupported")), button -> {}).build();
-                        unsupported.active = false;
-                        yield unsupported;
-                    }
-                };
-            }
+            case null, default -> control = switch (option) {
+                case final BooleanOption flag -> CycleButton.onOffBuilder(flag.getValidatedValue()).create(0, 0, 150, 20, option.getName(), (button, value) -> flag.modifyValue(value));
+                case final IntegerOption number -> new IntegerSlider(number);
+                case final EnumOption<?> choice -> this.enumControl(choice);
+                case final ExternalButtonOption external -> Button.builder(CommonComponents.optionNameValue(option.getName(),
+                                ExternalButtonControl.BASE_BUTTON_TEXT),
+                        button -> external.getCurrentScreenConsumer().accept(this.screen)).build();
+                default -> {
+                    final Button unsupported = Button.builder(CommonComponents.optionNameValue(option.getName(),
+                            Component.translatable("chloride.settings.unsupported")), button -> {}).build();
+                    unsupported.active = false;
+                    yield unsupported;
+                }
+            };
         }
 
         // ONLY THE OPTIONS THAT HOLD A VALUE GET A RESET BUTTON

@@ -24,7 +24,7 @@ public class OptionGroupBuilderMixin {
     @Inject(method = "addOption", at = @At("HEAD"), cancellable = true)
     private void chloride$skipHidden(final OptionBuilder option, final CallbackInfoReturnable<OptionGroupBuilder> callback) {
         // CHLORIDE'S OWN BUILDERS CARRY NO ID OF SODIUM'S UNTIL THEY ARE UNWRAPPED, AND NEVER HIDE THEMSELVES
-        if (!(option instanceof OptionBuilderAccessor sodium)) return;
+        if (!(option instanceof final OptionBuilderAccessor sodium)) return;
         if (SaltyOptions.hidden(sodium.chloride$id())) callback.setReturnValue((OptionGroupBuilder) this);
     }
 
