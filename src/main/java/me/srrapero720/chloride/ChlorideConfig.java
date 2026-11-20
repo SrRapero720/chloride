@@ -210,6 +210,23 @@ public class ChlorideConfig {
 
         @Spec.Field public final FogConfig fog = new FogConfig();
         @Spec.Field public final AnimationsConfig animations = new AnimationsConfig();
+        @Spec.Field public final SkyConfig sky = new SkyConfig();
+
+        @Spec(value = "sky", disableStatic = true)
+        @Comment("Sky rendering toggles")
+        public static class SkyConfig {
+            @Spec.Field
+            @Comment("Sky dome, sunrise glow and the dark plane under the horizon")
+            public boolean dome = true;
+
+            @Spec.Field public boolean sun = true;
+            @Spec.Field public boolean moon = true;
+            @Spec.Field public boolean stars = true;
+
+            @Spec.Field
+            @Comment("Disabled gives the sky the same color in every biome")
+            public boolean biomeColors = true;
+        }
 
         @Spec(value = "animations", disableStatic = true)
         @Comment("Texture animations of the block atlas, grouped by texture name")
