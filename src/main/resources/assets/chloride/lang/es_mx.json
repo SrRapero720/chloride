@@ -302,5 +302,7 @@
   "chloride.zoom.desc": "Activa el zoom, puedes usar la rueda del mouse para hacer zoom y el boton derecho para alejarte",
   "chloride.zoom.forbidden": "JustZoom o Zume detectado, el zoom de Chloride no se activara",
   "chloride.zoom.max.title": "Zoom Maximo",
-  "chloride.zoom.max.desc": "Configura el zoom maximo, el zoom se puede cambiar con la rueda del mouse"
+  "chloride.zoom.max.desc": "Configura el zoom maximo, el zoom se puede cambiar con la rueda del mouse",
+  "chloride.zoom.smooth.title": "Animacion Suave",
+  "chloride.zoom.smooth.desc": "Suaviza el acercamiento y alejamiento del zoom, incluyendo los ajustes con la rueda del mouse"
 }

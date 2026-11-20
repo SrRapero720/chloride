@@ -234,5 +234,7 @@
   "chloride.zoom.desc": "Ativa o recurso de Zoom, pode ser ativado pressionando",
   "chloride.zoom.forbidden": "JustZoom ou Zume detectado, o zoom do chloride agora está desativado",
   "chloride.zoom.max.title": "Zoom Máximo",
-  "chloride.zoom.max.desc": "Define o zoom máximo possível usando a roda do mouse"
+  "chloride.zoom.max.desc": "Define o zoom máximo possível usando a roda do mouse",
+  "chloride.zoom.smooth.title": "Animação Suave",
+  "chloride.zoom.smooth.desc": "Suaviza a aproximação e o afastamento do zoom, incluindo os ajustes com a roda do mouse"
 }
