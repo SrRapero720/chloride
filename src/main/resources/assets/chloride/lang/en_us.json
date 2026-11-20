@@ -41,6 +41,8 @@
   "chloride.settings.search": "Search...",
   "chloride.settings.undo": "Undo",
   "chloride.settings.apply": "Apply",
+  "chloride.settings.reset": "Reset to default",
+  "chloride.settings.reset_all": "Reset All",
 
   "chloride.iris.enabled.title": "Enable Shaderpack",
   "chloride.iris.enabled.desc": "Turns the selected shader pack on or off",

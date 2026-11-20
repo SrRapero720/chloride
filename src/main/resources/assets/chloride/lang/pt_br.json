@@ -33,6 +33,8 @@
   "chloride.settings.search": "Pesquisar...",
   "chloride.settings.undo": "Desfazer",
   "chloride.settings.apply": "Aplicar",
+  "chloride.settings.reset": "Redefinir para o padrão",
+  "chloride.settings.reset_all": "Redefinir Tudo",
 
   "chloride.iris.enabled.title": "Ativar Shader",
   "chloride.iris.enabled.desc": "Ativa ou desativa o shader selecionado",

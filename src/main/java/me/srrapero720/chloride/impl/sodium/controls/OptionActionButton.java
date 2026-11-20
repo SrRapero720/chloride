@@ -13,12 +13,12 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.function.BooleanSupplier;
 
-/** Empty square action slot reserved for a future option action icon. */
+/** Square icon button for an undo or reset action, standing alone or in a trailing slot of an option row. */
 public class OptionActionButton extends AbstractWidget {
     public enum Type {
         UNDO(Chloride.id("textures/gui/undo.png")), RESET(Chloride.id("textures/gui/reset.png"));
 
-        private final ResourceLocation icon;
+        public final ResourceLocation icon;
         Type(final ResourceLocation icon) {
             this.icon = icon;
         }

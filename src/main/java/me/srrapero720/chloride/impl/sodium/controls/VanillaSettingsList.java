@@ -12,6 +12,7 @@ import net.caffeinemc.mods.sodium.client.gui.options.control.ExternalButtonContr
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -24,12 +25,15 @@ import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
 import java.util.*;
+import java.util.function.BooleanSupplier;
 
 /** Vanilla option list built exclusively from Minecraft's regular menu widgets. */
 public final class VanillaSettingsList extends ContainerObjectSelectionList<VanillaSettingsList.Entry> implements SettingsView {
     private static final int ROW_WIDTH = 310;
     private static final int ROW_HEIGHT = 25;
     private static final int CONTROL_GAP = 10;
+    private static final int RESET_SIZE = 20;
+    private static final int RESET_GAP = 2;
 
     private final SaltySettingsScreen screen;
     private final List<Option> shown = new ArrayList<>();
@@ -136,16 +140,16 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
                 final Component value = Component.translatable("chloride.settings.list.entries", identifiers.value().size());
                 control = Button.builder(CommonComponents.optionNameValue(option.getName(), value),
                         button -> this.screen.toggleExpanded(id)).build();
-                this.addControl(option, control);
+                this.addControl(option, control, OptionRows.state(identifiers));
                 if (this.screen.expanded(id) && option.isEnabled()) {
                     this.pending = null;
                     for (final ResourceLocation entry: List.copyOf(identifiers.value())) {
                         this.addControl(option, Button.builder(Component.literal(entry + "  ×"), button -> {
                                     identifiers.value().remove(entry);
                                     this.screen.refresh();
-                                }).build());
+                                }).build(), null);
                     }
-                    this.addControl(option, new IdentifierInput(identifiers));
+                    this.addControl(option, new IdentifierInput(identifiers), null);
                     this.pending = null;
                 }
                 return;
@@ -168,15 +172,25 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
             }
         }
 
-        this.addControl(option, control);
+        // ONLY THE OPTIONS THAT HOLD A VALUE GET A RESET BUTTON
+        this.addControl(option, control, salty instanceof final SaltyOption<?> value ? OptionRows.state(value)
+                : option instanceof final StatefulOption<?> stateful ? OptionRows.state(stateful) : null);
     }
 
-    private void addControl(final Option option, final AbstractWidget control) {
+    private void addControl(final Option option, final AbstractWidget control, @Nullable final OptionRows.OptionState state) {
         if (this.pending == null || this.pending.full()) {
             this.pending = new Entry();
             this.addEntry(this.pending);
         }
-        this.pending.add(option, control);
+        // A LOCKED OPTION REFUSES EVERY CHANGE, SO ITS RESET STAYS OFF
+        final boolean locked = state != null && SaltyOptions.locked(idOf(option));
+        this.pending.add(option, control, state == null ? null : new ResetButton(() -> !locked && state.appliedNonDefault().getAsBoolean(), () -> {
+            state.reset().run();
+            // THE CONTROLS ARE BUILT FROM THE VALUES, SO THE LIST IS REBUILT AND PUT BACK WHERE IT WAS
+            final double scroll = this.getScrollAmount();
+            this.screen.refresh();
+            this.setScrollAmount(scroll);
+        }));
     }
 
     private <E extends Enum<E>> AbstractWidget enumControl(final EnumOption<E> option) {
@@ -253,12 +267,33 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
         }
     }
 
+    /** Square vanilla button with the reset icon, which stages the default of the option beside it. */
+    private static final class ResetButton extends Button {
+        private final BooleanSupplier resettable;
+
+        private ResetButton(final BooleanSupplier resettable, final Runnable action) {
+            super(0, 0, RESET_SIZE, RESET_SIZE, Component.translatable("chloride.settings.reset"), button -> action.run(), DEFAULT_NARRATION);
+            this.resettable = resettable;
+            this.setTooltip(Tooltip.create(this.getMessage()));
+        }
+
+        // THE MESSAGE ONLY FEEDS THE NARRATOR AND THE TOOLTIP, THE FACE OF THE BUTTON IS THE ICON
+        @Override
+        public void renderString(final GuiGraphics graphics, final Font font, final int color) {
+            if (!this.active) graphics.setColor(1.0F, 1.0F, 1.0F, 0.4F);
+            graphics.blit(OptionActionButton.Type.RESET.icon, this.getX() + 2, this.getY() + 2, 0.0F, 0.0F, 16, 16, 16, 16);
+            graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        }
+    }
+
+    /** One option of a row: its control, whether the control was built enabled and its reset button, if it has a value. */
+    private record Cell(Option option, AbstractWidget control, boolean active, @Nullable ResetButton reset) {}
+
     static final class Entry extends ContainerObjectSelectionList.Entry<Entry> {
         @Nullable
         private final Component header;
-        private final List<Option> options = new ArrayList<>(2);
-        private final List<AbstractWidget> children = new ArrayList<>(2);
-        private final List<Boolean> active = new ArrayList<>(2);
+        private final List<Cell> cells = new ArrayList<>(2);
+        private final List<AbstractWidget> widgets = new ArrayList<>(4);
 
         private Entry() {
             this.header = null;
@@ -272,15 +307,15 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
             return new Entry(label.copy().withStyle(ChatFormatting.BOLD));
         }
 
-        private void add(final Option option, final AbstractWidget child) {
-            this.options.add(option);
-            this.children.add(child);
-            this.active.add(child.active);
-            child.setTooltip(Tooltip.create(option.getTooltip()));
+        private void add(final Option option, final AbstractWidget control, @Nullable final ResetButton reset) {
+            this.cells.add(new Cell(option, control, control.active, reset));
+            this.widgets.add(control);
+            if (reset != null) this.widgets.add(reset);
+            control.setTooltip(Tooltip.create(option.getTooltip()));
         }
 
         private boolean full() {
-            return this.children.size() == 2;
+            return this.cells.size() == 2;
         }
 
         @Override
@@ -292,25 +327,32 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
                 return;
             }
 
-            final int childWidth = Math.max(1, (width - CONTROL_GAP) / 2);
-            for (int childIndex = 0; childIndex < this.children.size(); childIndex++) {
-                final AbstractWidget child = this.children.get(childIndex);
-                child.active = this.options.get(childIndex).isEnabled() && this.active.get(childIndex);
-                child.setPosition(left + childIndex * (childWidth + CONTROL_GAP), top);
-                child.setWidth(childWidth);
-                if (child instanceof final IntegerSlider slider) slider.sync();
-                child.render(graphics, mouseX, mouseY, delta);
+            final int cellWidth = Math.max(1, (width - CONTROL_GAP) / 2);
+            for (int cellIndex = 0; cellIndex < this.cells.size(); cellIndex++) {
+                final Cell cell = this.cells.get(cellIndex);
+                final int x = left + cellIndex * (cellWidth + CONTROL_GAP);
+                final AbstractWidget control = cell.control();
+                final ResetButton reset = cell.reset();
+                control.active = cell.option().isEnabled() && cell.active();
+                control.setPosition(x, top);
+                control.setWidth(reset == null ? cellWidth : Math.max(1, cellWidth - RESET_SIZE - RESET_GAP));
+                if (control instanceof final IntegerSlider slider) slider.sync();
+                control.render(graphics, mouseX, mouseY, delta);
+                if (reset == null) continue;
+                reset.active = reset.resettable.getAsBoolean();
+                reset.setPosition(x + cellWidth - RESET_SIZE, top);
+                reset.render(graphics, mouseX, mouseY, delta);
             }
         }
 
         @Override
         public List<? extends GuiEventListener> children() {
-            return this.children;
+            return this.widgets;
         }
 
         @Override
         public List<? extends NarratableEntry> narratables() {
-            return this.children;
+            return this.widgets;
         }
     }
 }

@@ -3,7 +3,9 @@ package me.srrapero720.chloride.impl.sodium.screens;
 import com.mojang.blaze3d.platform.InputConstants;
 import me.srrapero720.chloride.impl.SettingsScreens;
 import me.srrapero720.chloride.impl.sodium.controls.*;
+import me.srrapero720.chloride.impl.sodium.salty.SaltyOption;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
+import me.srrapero720.chloride.mixins.impl.sodium.OptionAccessor;
 import net.caffeinemc.mods.sodium.client.config.ConfigManager;
 import net.caffeinemc.mods.sodium.client.config.structure.*;
 import net.caffeinemc.mods.sodium.client.gui.Colors;
@@ -55,8 +57,10 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     private KeyBoundButtonWidget apply;
     private KeyBoundButtonWidget done;
     private List<KeyBoundButtonWidget> shortcuts = List.of();
+    private OptionActionButton reset;
     private boolean relayout;
     private boolean pending;
+    private boolean resettable;
     private boolean peeking;
 
     protected SaltySettingsScreen(final Component title, final SettingsScreens.Style style, final Screen prev) {
@@ -89,6 +93,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         this.undo = null;
         this.apply = null;
         this.done = null;
+        this.reset = null;
         this.shortcuts = List.of();
 
         this.initDimensions();
@@ -120,6 +125,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         if (this.peeking) return;
 
         this.pending = this.hasPendingChanges();
+        this.resettable = this.defaults(false);
         this.updateActionState(this.pending);
 
         this.renderBackgroundLayout(graphics, mouseX, mouseY, delta);
@@ -341,6 +347,10 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
                 new Dim2i(doneX, footerY, Layout.BUTTON_LONG, Layout.BUTTON_SHORT));
         // HOLD TO PEEK AT THE WORLD BEHIND; POINTLESS OUTSIDE A GAME, WHERE THERE IS NOTHING TO LOOK AT
         this.addHideButton(new Dim2i(this.getX(), footerY, Layout.BUTTON_LONG, Layout.BUTTON_SHORT));
+        // A SQUARE ICON FITS BESIDE THE HIDE BUTTON EVEN ON THE NARROWEST WINDOW, A LABELED BUTTON DOES NOT
+        this.reset = this.addRenderableWidget(new OptionActionButton(
+                new Dim2i(this.getX() + (this.minecraft.level != null ? step : 0), footerY, Layout.BUTTON_SHORT, Layout.BUTTON_SHORT),
+                OptionActionButton.Type.RESET, () -> this.resettable, this::resetAll));
         return footerY;
     }
 
@@ -540,6 +550,42 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         this.refresh();
     }
 
+    /** Stages the default of every unlocked option of every mod, which Apply then saves. */
+    public final void resetAll() {
+        this.defaults(true);
+        this.refresh();
+    }
+
+    /** True while some unlocked option is saved with a value other than its default. */
+    protected final boolean resettable() {
+        return this.resettable;
+    }
+
+    // FINDS THE UNLOCKED OPTIONS SAVED AWAY FROM THEIR DEFAULT: STOPS AT THE FIRST ONE, OR STAGES THE DEFAULT OF ALL WHEN reset IS SET
+    private boolean defaults(final boolean reset) {
+        boolean found = false;
+        for (final ModOptions mod: this.mods) {
+            for (final Page page: mod.pages()) {
+                for (final OptionGroup group: page.groups()) {
+                    for (final Option option: group.options()) {
+                        final ResourceLocation id = ((OptionAccessor) option).chloride$id();
+                        if (option instanceof final StatefulOption<?> stateful) {
+                            if (Objects.equals(stateful.getAppliedValue(), stateful.getDefaultValue().get(ConfigManager.CONFIG)) || SaltyOptions.locked(id)) continue;
+                            if (!reset) return true;
+                            stateful.resetToDefault();
+                        } else if (SaltyOptions.get(id) instanceof final SaltyOption<?> salty) {
+                            if (salty.appliedDefault() || SaltyOptions.locked(id)) continue;
+                            if (!reset) return true;
+                            salty.reset();
+                        } else continue;
+                        found = true;
+                    }
+                }
+            }
+        }
+        return found;
+    }
+
     /** Updates the default Sodium-like footer buttons. */
     protected void updateActionState(final boolean pending) {
         if (this.apply != null) this.apply.setEnabled(pending);
@@ -566,6 +612,8 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     private Tip tooltipAt(final int mouseX, final int mouseY) {
         final Tip layout = this.layoutTooltipAt(mouseX, mouseY);
         if (layout != null) return layout;
+        if (this.reset != null && this.reset.shown() && this.reset.isMouseOver(mouseX, mouseY))
+            return new Tip(Component.translatable("chloride.settings.reset_all"), this.accent());
         return this.list == null ? null : this.list.tooltipAt(mouseX, mouseY);
     }
 

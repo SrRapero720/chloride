@@ -30,6 +30,7 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
 
     private TabNavigationBar tabs;
     private EditBox search;
+    private Button reset;
     private Button undo;
     private Button apply;
     private Button done;
@@ -67,7 +68,7 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
     @Override
     protected int addFooter() {
         final int y = this.height - FOOTER_HEIGHT + 6;
-        final int count = this.minecraft.level == null ? 3 : 4;
+        final int count = this.minecraft.level == null ? 4 : 5;
         final int width = Math.min(100, Math.max(1, (this.width - GAP * (count - 1) - 20) / count));
         int x = (this.width - width * count - GAP * (count - 1)) / 2;
 
@@ -76,6 +77,9 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
                     .bounds(x, y, width, 20).build());
             x += width + GAP;
         }
+        this.reset = this.addRenderableWidget(Button.builder(Component.translatable("chloride.settings.reset_all"), button -> this.resetAll())
+                .bounds(x, y, width, 20).build());
+        x += width + GAP;
         this.undo = this.addRenderableWidget(Button.builder(Component.translatable("chloride.settings.undo"), button -> this.undo())
                 .bounds(x, y, width, 20).build());
         x += width + GAP;
@@ -128,6 +132,7 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
 
     @Override
     protected void updateActionState(final boolean pending) {
+        if (this.reset != null) this.reset.active = this.resettable();
         if (this.undo != null) this.undo.active = pending;
         if (this.apply != null) this.apply.active = pending;
         if (this.done != null) this.done.active = !pending;
