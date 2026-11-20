@@ -28,6 +28,10 @@ public class ChlorideConfig {
     @Comment("Hides non-performance pages and options from the Sodium settings screen (for modpack makers)")
     public static boolean modpackMode = false;
 
+    @Spec.Field
+    @Comment("Option ids locked on the settings screen (for modpack makers), like 'chloride:fast_chests'; 'modid:all' locks a whole mod")
+    public static List<ResourceLocation> lockedOptions = toId();
+
     // SECTIONS
     @Spec.Field public static final FullscreenConfig fullscreen = new FullscreenConfig();
     @Spec.Field public static final OverlayConfig overlay = new OverlayConfig();

@@ -1,7 +1,6 @@
 package me.srrapero720.chloride.mixins.impl.sodium;
 
 import me.srrapero720.chloride.impl.sodium.OptionInsertions;
-import me.srrapero720.chloride.impl.sodium.salty.SaltyOptionBuilderImpl;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionGroupBuilder;
@@ -18,8 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.config.builder.OptionGroupBuilderImpl")
 public class OptionGroupBuilderMixin {
     @ModifyVariable(method = "addOption", at = @At("HEAD"), argsOnly = true)
-    private OptionBuilder chloride$unwrapSalty(final OptionBuilder option) {
-        return option instanceof SaltyOptionBuilderImpl<?> salty ? salty.delegate() : option;
+    private OptionBuilder chloride$delegate(final OptionBuilder option) {
+        return SaltyOptions.delegate(option);
     }
 
     @Inject(method = "addOption", at = @At("HEAD"), cancellable = true)

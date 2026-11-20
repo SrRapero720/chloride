@@ -112,6 +112,9 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
         if (ChlorideConfig.modpackMode) {
             LOGGER.info("Modpack Mode is enabled, skipping chloride True Darkness and Zoom page registration");
         }
+        if (!ChlorideConfig.lockedOptions.isEmpty()) {
+            LOGGER.info("Options locked by the config: {}", ChlorideConfig.lockedOptions);
+        }
     }
 
     // ONLY TRUE FULLSCREEN PICKS A VIDEO MODE, AND ONLY WHERE THE PLATFORM LETS THE GAME CHANGE IT

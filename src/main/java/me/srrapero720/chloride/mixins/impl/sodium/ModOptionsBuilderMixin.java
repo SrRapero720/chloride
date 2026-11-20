@@ -1,6 +1,5 @@
 package me.srrapero720.chloride.mixins.impl.sodium;
 
-import me.srrapero720.chloride.impl.sodium.salty.SaltyOptionBuilderImpl;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.PageBuilder;
@@ -20,8 +19,8 @@ public class ModOptionsBuilderMixin {
 
     // THE * ALSO COVERS THE PRIORITY OVERLOAD OF SODIUM 0.8.13, THE ONE THAT CASTS THE BUILDER
     @ModifyVariable(method = "registerOptionReplacement*", at = @At("HEAD"), argsOnly = true)
-    private OptionBuilder chloride$unwrapSalty(final OptionBuilder replacement) {
-        return replacement instanceof SaltyOptionBuilderImpl<?> salty ? salty.delegate() : replacement;
+    private OptionBuilder chloride$delegate(final OptionBuilder replacement) {
+        return SaltyOptions.delegate(replacement);
     }
 
     // A PAGE ANOTHER MOD USES TO JUMP INTO ITS OWN SCREEN CAN BE TRADED FOR ONE THAT LIVES IN THE SETTINGS

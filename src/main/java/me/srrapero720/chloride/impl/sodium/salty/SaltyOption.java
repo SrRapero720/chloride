@@ -20,6 +20,7 @@ public abstract class SaltyOption<V> extends SaltyEntry {
     private final Consumer<V> save;
     private final V fallback;
     private final Supplier<V> load;
+    private final boolean locked;
     private V applied;
     private V pending;
 
@@ -30,6 +31,7 @@ public abstract class SaltyOption<V> extends SaltyEntry {
         this.save = save;
         this.load = load;
         this.fallback = fallback;
+        this.locked = SaltyOptions.locked(id);
         this.undo();
     }
 
@@ -39,6 +41,7 @@ public abstract class SaltyOption<V> extends SaltyEntry {
     }
 
     public void value(final V value) {
+        if (this.locked) return;
         this.pending = value;
     }
 
@@ -62,9 +65,10 @@ public abstract class SaltyOption<V> extends SaltyEntry {
         this.pending = this.copy(this.applied);
     }
 
+    // A LOCKED OPTION NEVER COUNTS AS CHANGED, WHICH ALSO KEEPS apply() FROM WRITING A LIST EDITED IN PLACE
     @Override
     public boolean changed() {
-        return !Objects.equals(this.pending, this.applied);
+        return !this.locked && !Objects.equals(this.pending, this.applied);
     }
 
     /** Writes the pending value through the binding; the storage handler is flushed by {@link SaltyOptions}. */
@@ -86,6 +90,7 @@ public abstract class SaltyOption<V> extends SaltyEntry {
 
     @Override
     public void reset() {
+        if (this.locked) return;
         this.pending = this.copy(this.fallback);
     }
 

@@ -1,6 +1,11 @@
 package me.srrapero720.chloride.impl.sodium.salty;
 
+import me.srrapero720.chloride.Chloride;
+import me.srrapero720.chloride.ChlorideConfig;
+import me.srrapero720.chloride.impl.EntityCulling;
+import me.srrapero720.chloride.mixins.impl.sodium.OptionBuilderAccessor;
 import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
+import net.caffeinemc.mods.sodium.api.config.structure.OptionBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.PageBuilder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -43,6 +48,22 @@ public final class SaltyOptions {
 
     public static boolean hidden(final ResourceLocation id) {
         return HIDDEN.contains(id);
+    }
+
+    /** True for an option the config locks: it is shown disabled and refuses every change. */
+    public static boolean locked(final ResourceLocation id) {
+        return EntityCulling.isWhitelisted(id, ChlorideConfig.lockedOptions);
+    }
+
+    /** Returns the builder Sodium takes for {@code option}: its placeholder when it is one of Chloride's, disabled when locked. */
+    public static OptionBuilder delegate(final OptionBuilder option) {
+        final OptionBuilder sodium = option instanceof final SaltyOptionBuilderImpl<?> salty ? salty.delegate() : option;
+        // A LOCKED OPTION STAYS IN THE STRUCTURE, SO THE OPTIONS DEPENDING ON IT REMAIN VALID
+        if (sodium instanceof final OptionBuilderAccessor built && locked(built.chloride$id())) {
+            sodium.setEnabled(false);
+            Chloride.LOGGER.debug(Chloride.IT, "Locked option {}", built.chloride$id());
+        }
+        return sodium;
     }
 
     /** Swaps the page named {@code name} of the mod {@code configId} for one of Chloride's own. */

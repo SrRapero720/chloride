@@ -60,6 +60,7 @@
     "sodium.OptionPageBuilderMixin",
     "sodium.PageBuilderAccessor",
     "sodium.SodiumConfigBuilderMixin",
+    "sodium.StatefulOptionMixin",
     "sodium.VideoSettingsScreenMixin"
   ]
 }
