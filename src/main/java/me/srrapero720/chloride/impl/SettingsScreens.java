@@ -14,26 +14,20 @@ import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
 
-/**
- * Settings screen styles for Sodium's video settings. Sodium's own screen and Chloride's are selectable
- * anywhere; alternative styles remain locked to dev environments while they are polished.
- */
+/** Settings screen styles for Sodium's video settings, all of them selectable from the style button of each screen. */
 public class SettingsScreens {
     /** True while the active style is one of Chloride's, the only ones that draw the extended option types. */
     public static boolean extended() {
-        // A STYLE THAT CANNOT OPEN (A HAND-EDITED CONFIG ON PRODUCTION) FALLS BACK TO SODIUM'S SCREEN, AND SO DO ITS PAGES
-        final Style style = ChlorideConfig.ui.settingsScreen;
-        return style != Style.SODIUM;
+        return ChlorideConfig.ui.settingsScreen != Style.SODIUM;
     }
 
     /**
-     * Switches from the current settings screen style to the next selectable one, persisting the choice and
-     * rebuilding Sodium's config, since the pages a style gets are decided while they are being built.
+     * Switches from the current settings screen style to the next one, persisting the choice and rebuilding
+     * Sodium's config, since the pages a style gets are decided while they are being built.
      */
     public static void next(final Style current, final Screen prev) {
         final Style[] styles = Style.values();
-        Style next = current;
-        next = styles[(next.ordinal() + 1) % styles.length];
+        final Style next = styles[(current.ordinal() + 1) % styles.length];
 
         ChlorideConfig.ui.settingsScreen = next;
         ChlorideConfig.write();
