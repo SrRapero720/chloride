@@ -19,6 +19,7 @@ public class WorldPage {
     private WorldPage() {}
 
     private static final ResourceLocation ANIMATIONS = Chloride.id("textureAnimations");
+    private static final ResourceLocation LIGHT_UPDATES = Chloride.id("lightUpdates");
 
     public static OptionPageBuilder build(final ConfigBuilder b) {
         final OptionPageBuilder page = b.createOptionPage().setName(Component.translatable("chloride.world"));
@@ -170,6 +171,20 @@ public class WorldPage {
                         .setImpact(OptionImpact.LOW)
                         .setDefaultValue(true)
                         .setBinding(v -> ChlorideConfig.world.pistonPush = v, () -> ChlorideConfig.world.pistonPush))
+                .addOption(b.createBooleanOption(LIGHT_UPDATES)
+                        .setName(Component.translatable("chloride.world.light_updates.title"))
+                        .setTooltip(Component.translatable("chloride.world.light_updates.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setImpact(OptionImpact.MEDIUM)
+                        .setDefaultValue(true)
+                        .setBinding(v -> ChlorideConfig.world.lightUpdates = v, () -> ChlorideConfig.world.lightUpdates))
+                .addOption(b.createBooleanOption(Chloride.id("lightUpdatesWarning"))
+                        .setName(Component.translatable("chloride.world.light_updates.warning.title"))
+                        .setTooltip(Component.translatable("chloride.world.light_updates.warning.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setDefaultValue(true)
+                        .setEnabledProvider(state -> !state.readBooleanOption(LIGHT_UPDATES), LIGHT_UPDATES)
+                        .setBinding(v -> ChlorideConfig.world.lightUpdatesWarning = v, () -> ChlorideConfig.world.lightUpdatesWarning))
         );
 
         page.addOptionGroup(b.createOptionGroup()

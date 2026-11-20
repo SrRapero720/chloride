@@ -24,6 +24,7 @@
     "FastSneakMixin",
     "FontShadowMixin",
     "FontShadowMixin$StringRenderOutputMixin",
+    "LightUpdatesMixin",
     "MinecraftMixin",
     "NameTagToggleMixin",
     "OverlayMixin",

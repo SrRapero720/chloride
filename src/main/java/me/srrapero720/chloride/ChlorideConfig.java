@@ -222,6 +222,14 @@ public class ChlorideConfig {
         @Comment("Renders the piston push animation; disabled makes pistons snap to their final state")
         public boolean pistonPush = true;
 
+        @Spec.Field
+        @Comment("Client light updates; disabled freezes the lighting, meant for benchmarks and screenshots")
+        public boolean lightUpdates = true;
+
+        @Spec.Field
+        @Comment("Shows a reminder on the debug screen while light updates are disabled")
+        public boolean lightUpdatesWarning = true;
+
         @Spec.Field public final FogConfig fog = new FogConfig();
         @Spec.Field public final AnimationsConfig animations = new AnimationsConfig();
         @Spec.Field public final SkyConfig sky = new SkyConfig();
