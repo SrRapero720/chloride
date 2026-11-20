@@ -237,6 +237,7 @@ publishMods {
         serverRequired = false
         requires('sodium')
         incompatible('smooth-skies')
+        incompatible('cubes-without-borders')
     }
 
     modrinth {
@@ -245,6 +246,7 @@ publishMods {
         minecraftVersions.add(mcversion)
         requires('sodium')
         incompatible('smooth-skies')
+        incompatible('cubes-without-borders')
     }
 }
 

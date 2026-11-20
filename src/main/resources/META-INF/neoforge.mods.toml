@@ -48,3 +48,11 @@ issueTrackerURL="https://github.com/$github/issues"
     versionRange="[0,)"
     ordering="NONE"
     side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="cwb"
+    type="incompatible"
+    reason="Chloride and Cubes Without Borders both replace Sodium's fullscreen option. Keep only one of them."
+    versionRange="[0,)"
+    ordering="NONE"
+    side="CLIENT"
