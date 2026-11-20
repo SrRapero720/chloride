@@ -1,58 +1,71 @@
 package me.srrapero720.chloride.mixins.impl.jei_rei_emi;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import me.srrapero720.chloride.ChlorideConfig;
-import mezz.jei.gui.elements.IconButton;
 import mezz.jei.gui.input.GuiTextFieldFilter;
 import mezz.jei.gui.overlay.IngredientListOverlay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// JEI GUI INTERNALS ARE NOT API AND CHANGE BETWEEN PATCH RELEASES (SEE ISSUE #172, JEI 19.32.0 REMOVED
-// screenPropertiesCache AND IngredientGridWithNavigation). ONLY SHADOW FIELDS PRESENT IN EVERY KNOWN
-// 1.21.1 BUILD AND KEEP EVERY INJECTOR require = 0 SO A FUTURE REFACTOR DEGRADES TO A NO-OP, NEVER A CRASH.
+// JEI GUI INTERNALS CHANGE BETWEEN RELEASES (ISSUES #172, #187, #191), SO EVERY HOOK IS OPTIONAL AND ONLY
+// searchField IS SHADOWED: THE ONE MEMBER EVERY 1.21.1 BUILD KEEPS WITH THE SAME TYPE
 @Mixin(value = IngredientListOverlay.class, remap = false)
 @Pseudo
 public class JeiOverlayMixin {
     @Shadow @Final private GuiTextFieldFilter searchField;
-    @Shadow @Final private IconButton configButton;
 
-    // JEI <= 19.21.x: contents drawn through IngredientGridWithNavigation
-    @Inject(method = "drawScreen", at = @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IngredientGridWithNavigation;draw(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphics;IIF)V"), cancellable = true, require = 0)
-    public void inject$renderOverlayLegacy(final Minecraft minecraft, final GuiGraphics guiGraphics, final int mouseX, final int mouseY, final float partialTicks, final CallbackInfo ci) {
-        this.chloride$hideOverlay(minecraft, guiGraphics, mouseX, mouseY, partialTicks, ci);
+    // GRID DRAW CALL: <= 19.28 (IngredientGridWithNavigation), 19.32-19.39 (draw) AND 19.42+ (drawForeground)
+    @WrapWithCondition(method = {"drawScreen", "drawForeground"}, at = {
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IngredientGridWithNavigation;draw(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IIngredientListOverlayContents;draw(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/ingredients/IIngredientListOverlayContents;drawForeground(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphics;IIF)V")
+    }, require = 0, expect = 0)
+    private boolean wrap$drawGrid(@Coerce final Object contents, final Minecraft minecraft, final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
+        return !this.chloride$hidden();
     }
 
-    // JEI >= 19.32.x: contents refactored behind IIngredientListOverlayContents
-    @Inject(method = "drawScreen", at = @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IIngredientListOverlayContents;draw(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphics;IIF)V"), cancellable = true, require = 0)
-    public void inject$renderOverlayModern(final Minecraft minecraft, final GuiGraphics guiGraphics, final int mouseX, final int mouseY, final float partialTicks, final CallbackInfo ci) {
-        this.chloride$hideOverlay(minecraft, guiGraphics, mouseX, mouseY, partialTicks, ci);
+    // GRID BACKGROUND: 19.42-19.4x DRAWS IT DIRECTLY, LATER BUILDS QUEUE A PANEL WHEN IT IS ENABLED
+    @WrapWithCondition(method = "drawBackground", at = @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/ingredients/IIngredientListOverlayContents;drawBackground(Lnet/minecraft/client/gui/GuiGraphics;)V"), require = 0, expect = 0)
+    private boolean wrap$drawGridBackground(@Coerce final Object contents, final GuiGraphics graphics) {
+        return !this.chloride$hidden();
     }
 
-    @Inject(method = "drawTooltips", at = @At(value = "HEAD"), cancellable = true, require = 0)
-    public void inject$renderTooltips(final Minecraft minecraft, final GuiGraphics guiGraphics, final int mouseX, final int mouseY, final CallbackInfo ci) {
-        if (!ChlorideConfig.ui.hideJREMI) return;
+    @ModifyExpressionValue(method = "drawBackground", at = @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/ingredients/IIngredientListOverlayContents;isBackgroundEnabled()Z"), require = 0, expect = 0)
+    private boolean modify$gridBackgroundEnabled(final boolean original) {
+        return original && !this.chloride$hidden();
+    }
 
-        if (this.searchField.getValue().isEmpty()) {
-            ci.cancel();
-        }
+    // IN THESE METHODS isListDisplayed() ONLY GUARDS THE GRID, SO A HIDDEN GRID SHOWS NO TOOLTIPS AND TAKES NO CLICKS.
+    // THE TRAILING * COVERS THE THREE getIngredientUnderMouse OVERLOADS, A BARE NAME ONLY SELECTS THE FIRST
+    @ModifyExpressionValue(method = {"drawTooltips", "drawOnForeground", "getIngredientUnderMouse*", "getDraggableIngredientUnderMouse", "getVisibleIngredients"},
+            at = @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IngredientListOverlay;isListDisplayed()Z"), require = 0, expect = 0)
+    private boolean modify$gridDisplayed(final boolean original) {
+        return original && !this.chloride$hidden();
+    }
+
+    // THE HINT RIDES ON THE SEARCH FIELD DRAW CALL, WHICH ONLY RUNS WHILE THE FIELD IS ON SCREEN
+    @Inject(method = {"drawScreen", "drawForeground"}, at = {
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/input/GuiTextFieldFilter;renderWidget(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/input/GuiTextFieldFilter;drawForeground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V")
+    }, require = 0, expect = 0)
+    private void inject$drawHint(final Minecraft minecraft, final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks, final CallbackInfo ci) {
+        if (ChlorideConfig.ui.hideJREMIHint || !this.chloride$hidden()) return;
+        graphics.drawCenteredString(minecraft.font, Component.translatable("chloride.jei.message"), this.searchField.getX() + (this.searchField.getWidth() / 2), graphics.guiHeight() / 2, 0xFFFFFF);
     }
 
     @Unique
-    private void chloride$hideOverlay(final Minecraft minecraft, final GuiGraphics guiGraphics, final int mouseX, final int mouseY, final float partialTicks, final CallbackInfo ci) {
-        if (!ChlorideConfig.ui.hideJREMI) return;
-        if (!this.searchField.getValue().isEmpty()) return;
-
-        if (minecraft.screen != null) {
-            this.configButton.draw(guiGraphics, mouseX, mouseY, partialTicks);
-            if (!ChlorideConfig.ui.hideJREMIHint) {
-                guiGraphics.drawCenteredString(minecraft.font, Component.translatable("chloride.jei.message"), this.searchField.getX() + (this.searchField.getWidth() / 2), guiGraphics.guiHeight() / 2, 0xFFFFFF);
-            }
-        }
-        ci.cancel();
+    private boolean chloride$hidden() {
+        return ChlorideConfig.ui.hideJREMI && this.searchField.getValue().isBlank();
     }
 }

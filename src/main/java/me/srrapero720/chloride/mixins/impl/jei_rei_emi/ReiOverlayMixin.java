@@ -15,10 +15,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 
+// REI INTERNALS, SO THE HOOK IS OPTIONAL: A REFACTOR DEGRADES TO A NO-OP INSTEAD OF A CRASH
 @Mixin(value = ScreenOverlayImpl.class, priority = 500, remap = false)
 @Pseudo
 public class ReiOverlayMixin {
-    @WrapOperation(method = "renderWidgets", at = @At(value = "INVOKE", target = "Lme/shedaniel/rei/api/client/gui/widgets/Widget;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"))
+    @WrapOperation(method = "renderWidgets", at = @At(value = "INVOKE", target = "Lme/shedaniel/rei/api/client/gui/widgets/Widget;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"), require = 0, expect = 0)
     private void redirect$rendering(final Widget instance, final GuiGraphics graphics, final int mouseX, final int mouseY, final float deltaTick, final Operation<Void> original) {
         if (instance instanceof final EntryListWidget widget) {
             if (!ChlorideConfig.ui.hideJREMI || !REIRuntimeImpl.getSearchField().getText().isEmpty()) {

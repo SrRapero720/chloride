@@ -158,6 +158,8 @@ dependencies {
 
     // RECIPE VIEWERS (FULL JARS — WE MIX INTO GUI INTERNALS): JEI RUNS, SWAP REI/EMI TO runtimeOnly TO TEST, ONE AT A TIME
     implementation("mezz.jei:jei-1.21.1-neoforge:$jeiversion") { transitive = false }
+    // JEI'S CONFIG LIBRARY, A SEPARATE MOD ITS RECENT BUILDS REQUIRE
+    runtimeOnly("net.mezzdev.config:mezz_config-1.21.1-neoforge:$mezzconfigversion") { transitive = false }
     compileOnly("me.shedaniel:RoughlyEnoughItems-neoforge:$reiversion") { transitive = false }
     compileOnly("dev.emi:emi-neoforge:$emiversion") { transitive = false }
 

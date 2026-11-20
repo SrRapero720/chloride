@@ -44,6 +44,7 @@
     "darkness.GameRendererMixin",
     "darkness.LightTextureMixin",
     "jei_rei_emi.EmiOverlayMixin",
+    "jei_rei_emi.JeiControllerMixin",
     "jei_rei_emi.JeiOverlayMixin",
     "jei_rei_emi.ReiOverlayMixin",
     "iris.IrisConfigMixin",
