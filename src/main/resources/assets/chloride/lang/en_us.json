@@ -261,7 +261,7 @@
   "chloride.world.leaves_culling.less": "Less",
   "chloride.world.leaves_culling.off": "OFF",
   "chloride.world.fade.title": "Chunk Fade in",
-  "chloride.world.fade.desc": "If enabled, chunks will fade in when loading.",
+  "chloride.world.fade.desc": "Chunks fade in from the fog color when they load instead of popping in. Has no effect while a shader pack is active",
 
   "chloride.darkness": "Darkness",
   "chloride.darkness.level.title": "Darkness Level",

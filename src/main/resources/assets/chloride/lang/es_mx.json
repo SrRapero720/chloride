@@ -260,8 +260,8 @@
   "chloride.world.leaves_culling.half": "Media",
   "chloride.world.leaves_culling.less": "Menos",
   "chloride.world.leaves_culling.off": "NO",
-  "chloride.world.fade.title": "Chunk Fade in",
-  "chloride.world.fade.desc": "If enabled, chunks will fade in when loading.",
+  "chloride.world.fade.title": "Aparición gradual de chunks",
+  "chloride.world.fade.desc": "Los chunks aparecen gradualmente desde el color de la niebla al cargar, en vez de aparecer de golpe. No tiene efecto mientras un shader pack está activo",
 
   "chloride.darkness": "Oscuridad",
   "chloride.darkness.level.title": "Nivel de Oscuridad",

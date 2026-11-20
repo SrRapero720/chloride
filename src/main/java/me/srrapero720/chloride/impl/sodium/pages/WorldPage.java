@@ -310,7 +310,7 @@ public class WorldPage {
                         .setBinding(v -> ChlorideConfig.world.animations.other = v, () -> ChlorideConfig.world.animations.other))
         );
 
-        // World "amazings" (chunk fade) — kept disabled, mirrors the previous behaviour.
+        // NO RENDERER RELOAD NEEDED, THE SPEED IS READ EVERY TIME A REGION IS DRAWN
         page.addOptionGroup(b.createOptionGroup()
                 .addOption(b.createEnumOption(Chloride.id("chunkFadeSpeed"), ChunkFade.Speed.class)
                         .setName(Component.translatable("chloride.world.fade.title"))
@@ -321,7 +321,6 @@ public class WorldPage {
                                 Component.translatable("options.graphics.fancy")))
                         .setStorageHandler(STORAGE)
                         .setImpact(OptionImpact.LOW)
-                        .setEnabled(false)
                         .setDefaultValue(ChunkFade.Speed.SLOW)
                         .setBinding(v -> ChlorideConfig.world.chunkFadeSpeed = v, () -> ChlorideConfig.world.chunkFadeSpeed))
         );
