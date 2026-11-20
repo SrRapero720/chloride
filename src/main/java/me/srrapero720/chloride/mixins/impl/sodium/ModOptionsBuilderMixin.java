@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public class ModOptionsBuilderMixin {
     @Shadow @Final private String configId;
 
-    // SODIUM 0.8.13 ADDED AN OVERLOAD TAKING A PRIORITY, THE ONE THAT CASTS THE BUILDER; * COVERS BOTH
+    // THE * ALSO COVERS THE PRIORITY OVERLOAD OF SODIUM 0.8.13, THE ONE THAT CASTS THE BUILDER
     @ModifyVariable(method = "registerOptionReplacement*", at = @At("HEAD"), argsOnly = true)
     private OptionBuilder chloride$unwrapSalty(final OptionBuilder replacement) {
         return replacement instanceof SaltyOptionBuilderImpl<?> salty ? salty.delegate() : replacement;
