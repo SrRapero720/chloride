@@ -59,6 +59,7 @@
     "jei_rei_emi.ReiOverlayMixin",
     "iris.IrisConfigMixin",
     "iris.ShaderPackScreenAccessor",
+    "leaves_culling.BuriedLeavesMixin",
     "leaves_culling.LeavesBlockMixin",
     "leaves_culling.LeavesDepthMixins$SodiumMixin",
     "leaves_culling.LeavesDepthMixins$VanillaMixin",
