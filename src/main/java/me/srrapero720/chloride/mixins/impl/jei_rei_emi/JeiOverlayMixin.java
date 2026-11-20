@@ -35,13 +35,17 @@ public class JeiOverlayMixin {
         return !this.chloride$hidden();
     }
 
-    // GRID BACKGROUND: 19.42-19.4x DRAWS IT DIRECTLY, LATER BUILDS QUEUE A PANEL WHEN IT IS ENABLED
+    // GRID BACKGROUND: 19.42-19.57 DRAWS IT DIRECTLY, 19.64+ QUEUES A PANEL WHEN IT IS ENABLED
     @WrapWithCondition(method = "drawBackground", at = @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/ingredients/IIngredientListOverlayContents;drawBackground(Lnet/minecraft/client/gui/GuiGraphics;)V"), require = 0, expect = 0)
     private boolean wrap$drawGridBackground(@Coerce final Object contents, final GuiGraphics graphics) {
         return !this.chloride$hidden();
     }
 
-    @ModifyExpressionValue(method = "drawBackground", at = @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/ingredients/IIngredientListOverlayContents;isBackgroundEnabled()Z"), require = 0, expect = 0)
+    // JEI 19.70 COMPILES THIS CALL AGAINST THE PARENT INTERFACE, SO BOTH OWNERS ARE LISTED
+    @ModifyExpressionValue(method = "drawBackground", at = {
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/ingredients/IIngredientListOverlayContents;isBackgroundEnabled()Z"),
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/ingredients/IIngredientGridView;isBackgroundEnabled()Z")
+    }, require = 0, expect = 0)
     private boolean modify$gridBackgroundEnabled(final boolean original) {
         return original && !this.chloride$hidden();
     }
