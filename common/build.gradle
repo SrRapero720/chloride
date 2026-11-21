@@ -1,0 +1,32 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+// VANILLA MINECRAFT WITHOUT A LOADER. THESE SOURCES ONLY COMPILE HERE TO PROVE THEY STAY LOADER-FREE,
+// THE JARS TAKE THEM FROM THE LOADER PROJECTS. PARCHMENT COMES FROM THE neoForge.parchment.* PROPERTIES
+neoForge {
+    neoFormVersion = neoformversion
+    accessTransformers.from(project(':neoforge').file('src/main/resources/META-INF/accesstransformer.cfg'))
+}
+
+dependencies {
+    compileOnly "org.spongepowered:mixin:$mixinversion"
+    compileOnly "org.ow2.asm:asm-tree:$asmversion"
+    compileOnly "io.github.llamalad7:mixinextras-common:$mixinextrasversion"
+    annotationProcessor "io.github.llamalad7:mixinextras-common:$mixinextrasversion"
+
+    compileOnly("com.github.SrRapero720:waterconfig:$waterconfigversion") { transitive = false }
+
+    // MOJMAP BUILDS OF EVERY MOD THE SHARED CODE MIXES INTO. THE NEOFORGE JARS ARE THE ONES PUBLISHED IN THOSE NAMES
+    compileOnly "net.caffeinemc:sodium-neoforge-api:$sodiumversion"
+    compileOnly "net.caffeinemc:sodium-neoforge-mod:$sodiumversion"
+    compileOnly("maven.modrinth:iris:$irisversion-neoforge") { transitive = false }
+    // JEI PUBLISHES ITS GUI MODULE WITHOUT A LOADER
+    compileOnly("mezz.jei:jei-$mcversion-gui:$jeiversion") { transitive = false }
+    compileOnly("me.shedaniel:RoughlyEnoughItems-neoforge:$reiversion") { transitive = false }
+    compileOnly("dev.emi:emi-neoforge:$emiversion") { transitive = false }
+    compileOnly "dev.architectury:architectury-neoforge:$archversion"
+    compileOnly("me.shedaniel.cloth:cloth-config-neoforge:$clothversion") { transitive = false }
+    compileOnly("dev.ryanhcode.sable:sable-neoforge-$mcversion:$sableversion") { transitive = false }
+    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-$mcversion:$sablecompanionversion") { transitive = false }
+}

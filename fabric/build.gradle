@@ -1,0 +1,64 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap'
+}
+
+loom {
+    // WRITTEN IN MOJMAP NAMES, LOOM REMAPS IT TO INTERMEDIARY FOR PRODUCTION
+    accessWidenerPath = file("src/main/resources/${modid}.accesswidener")
+
+    runs {
+        // BOTH LOADERS SHARE THE RUN DIRECTORY OF THE ROOT PROJECT
+        configureEach { runDirectory = rootProject.file('run') }
+    }
+
+    mods {
+        register(modid) {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    // MOJMAP WITH PARCHMENT, THE SAME NAMES THE COMMON AND NEOFORGE PROJECTS COMPILE AGAINST
+    minecraft "com.mojang:minecraft:$mcversion"
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment "org.parchmentmc.data:parchment-${property('neoForge.parchment.minecraftVersion')}:${property('neoForge.parchment.mappingsVersion')}@zip"
+    }
+
+    modImplementation "net.fabricmc:fabric-loader:$loaderversion"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:$fabricapiversion"
+
+    // CONFIG LIBRARY, LOOM WRAPS THE PLAIN JAR WITH A GENERATED DESCRIPTOR WHEN NESTING IT
+    implementation("com.github.SrRapero720:waterconfig:$waterconfigversion") { transitive = false }
+    include("com.github.SrRapero720:waterconfig:$waterconfigversion") { transitive = false }
+
+    modImplementation "net.caffeinemc:sodium-fabric:$sodiumversion"
+    // TODO IRIS 1.8.14-beta.1 FAILS TO APPLY ITS OWN MixinLevelRenderer IN THE DEV RUNTIME, SO IT ONLY COMPILES HERE.
+    //  SWAP TO modImplementation WITH A BUILD THAT BOOTS. NON-TRANSITIVE TO KEEP ITS BUNDLED SODIUM OUT
+    modCompileOnly("maven.modrinth:iris:$irisversion-fabric") { transitive = false }
+
+    // RECIPE VIEWERS, THE MIXINS TARGET THEIR GUI INTERNALS. SWAP REI OR EMI TO modRuntimeOnly TO TEST ONE AT A TIME
+    // TODO JEI FABRIC IS BUILT WITH LOOM 1.18, WHICH NEEDS GRADLE 9.7. UNTIL THEN ONLY ITS LOADER-FREE GUI MODULE
+    //  COMPILES HERE AND JEI STAYS OUT OF THE DEV RUNTIME (jei-$mcversion-fabric + mezz_config-$mcversion-fabric)
+    compileOnly("mezz.jei:jei-$mcversion-gui:$jeiversion") { transitive = false }
+    modCompileOnly("me.shedaniel:RoughlyEnoughItems-fabric:$reiversion") { transitive = false }
+    modCompileOnly("dev.emi:emi-fabric:$emiversion") { transitive = false }
+
+    // REI COMPILE DEPENDENCIES, ITS NON-TRANSITIVE JAR LEAVES me.shedaniel.math OUT
+    modCompileOnly "dev.architectury:architectury-fabric:$archversion"
+    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:$clothversion") { transitive = false }
+    compileOnly "me.shedaniel.cloth:basic-math:$basicmathversion"
+
+    // SABLE PULLS foundry.veil AT RUNTIME, WHICH CLASHES WITH THIS SODIUM, SO IT ONLY COMPILES HERE
+    modCompileOnly("dev.ryanhcode.sable:sable-fabric-$mcversion:$sableversion") { transitive = false }
+    // SABLE COMPANION IS NESTED INSIDE SABLE, SO IT IS INVISIBLE AT COMPILE WITHOUT THIS
+    modCompileOnly("dev.ryanhcode.sable-companion:sable-companion-common-$mcversion:$sablecompanionversion") { transitive = false }
+}
+
+publishMods {
+    // THE PRODUCTION JAR IS THE ONE REMAPPED TO INTERMEDIARY
+    file = remapJar.archiveFile
+    curseforge { requires('fabric-api') }
+    modrinth { requires('fabric-api') }
+}

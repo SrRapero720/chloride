@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "me.srrapero720.chloride.neoforge.mixins",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ParticleEngineMixin"
+  ]
+}

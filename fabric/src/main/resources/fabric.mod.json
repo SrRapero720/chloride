@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "$modid",
+  "version": "$modversion",
+  "name": "$modname",
+  "description": "$moddesc",
+  "authors": [ "$modauthor" ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/$modid",
+    "issues": "https://github.com/$github/issues",
+    "sources": "https://github.com/$github"
+  },
+  "license": "$modlicense",
+  "icon": "pack.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [ "me.srrapero720.chloride.fabric.ChlorideFabric" ],
+    "sodium:config_api_user": [ "me.srrapero720.chloride.impl.sodium.ChlorideConfigIntegration" ]
+  },
+  "mixins": [
+    { "config": "$modid.$mixin_file_suffix", "environment": "client" },
+    { "config": "${modid}.fabric.$mixin_file_suffix", "environment": "client" }
+  ],
+  "accessWidener": "${modid}.accesswidener",
+  "depends": {
+    "fabricloader": "$loaderrange",
+    "minecraft": "$minecraftdepends",
+    "fabric-api": "*",
+    "sodium": "$sodiumdepends"
+  },
+  "breaks": {
+    "smoothskies": "*",
+    "cwb": "*",
+    "watermedia": [ ">=3.0.0-beta.8 <3.0.0", ">3.0.0 <3.0.1" ]
+  }
+}
