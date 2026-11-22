@@ -2,9 +2,9 @@ name: Build Test
 
 on:
   push:
-    branches: ["1.20.1", "1.21.1", "1.21.11", "26.1.2", "26.2.x", "26.3.x"]
+    branches: ["**"]
   pull_request:
-    branches: ["1.20.1", "1.21.1", "1.21.11", "26.1.2", "26.2.x", "26.3.x"]
+    branches: ["**"]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,9 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up the build
         uses: ./.github/actions/setup-build
@@ -25,9 +27,9 @@ jobs:
         run: gradle build --warning-mode fail
 
       - name: Keep the mod jars
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: libs
-          path: "*/build/libs/chloride-*.jar"
+          path: "*/build/libs/*.jar"
           if-no-files-found: error
           compression-level: 0

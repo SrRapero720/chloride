@@ -23,10 +23,10 @@
   ],
   "accessWidener": "${modid}.accesswidener",
   "depends": {
-    "fabricloader": "$loaderrange",
-    "minecraft": "$minecraftdepends",
+    "fabricloader": "$fabricloaderrange",
+    "minecraft": "$fabricminecraftrange",
     "fabric-api": "*",
-    "sodium": "$sodiumdepends"
+    "sodium": "$fabricsodiumrange"
   },
   "breaks": {
     "smoothskies": "*",

@@ -16,7 +16,7 @@ runs:
 
     # THE LAST JDK LISTED RUNS GRADLE, THE FIRST ONE SERVES THE TOOLCHAIN OF THE MOD
     - name: Set up Java
-      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
         distribution: microsoft
         java-version: |
@@ -24,6 +24,6 @@ runs:
           ${{ steps.versions.outputs.gradlejava }}
 
     - name: Set up Gradle
-      uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb
+      uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
       with:
         gradle-version: ${{ steps.versions.outputs.gradleversion }}

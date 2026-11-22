@@ -1,6 +1,6 @@
 accessWidener v2 named
 
-# KEEP IN STEP WITH neoforge/src/main/resources/META-INF/accesstransformer.cfg
+# KEEP IN STEP WITH common/src/main/resources/META-INF/accesstransformer.cfg
 
 # CLASSES
 accessible	class	net/minecraft/client/gui/Font$StringRenderOutput

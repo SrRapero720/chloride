@@ -3,12 +3,14 @@ plugins {
 }
 
 loom {
-    // WRITTEN IN MOJMAP NAMES, LOOM REMAPS IT TO INTERMEDIARY FOR PRODUCTION
+    // WRITTEN IN MOJMAP NAMES, LOOM REMAPS IT TO INTERMEDIARY FOR PRODUCTION.
+    // IT MUST OPEN THE SAME MEMBERS AS THE ACCESS TRANSFORMER OF THE SHARED RESOURCES
     accessWidenerPath = file("src/main/resources/${modid}.accesswidener")
 
+    // THE IDE LAUNCHES THESE GRADLE TASKS THROUGH THE SHARED CONFIGS OF .run/
     runs {
-        // BOTH LOADERS SHARE THE RUN DIRECTORY OF THE ROOT PROJECT
-        configureEach { runDirectory = rootProject.file('run') }
+        client { runDirectory = rootProject.file('runs/fabric') }
+        server { runDirectory = rootProject.file('runs/fabric-server') }
     }
 
     mods {
@@ -26,7 +28,7 @@ dependencies {
         parchment "org.parchmentmc.data:parchment-${property('neoForge.parchment.minecraftVersion')}:${property('neoForge.parchment.mappingsVersion')}@zip"
     }
 
-    modImplementation "net.fabricmc:fabric-loader:$loaderversion"
+    modImplementation "net.fabricmc:fabric-loader:$fabricloaderversion"
     modImplementation "net.fabricmc.fabric-api:fabric-api:$fabricapiversion"
 
     // CONFIG LIBRARY, LOOM WRAPS THE PLAIN JAR WITH A GENERATED DESCRIPTOR WHEN NESTING IT
@@ -54,6 +56,11 @@ dependencies {
     modCompileOnly("dev.ryanhcode.sable:sable-fabric-$mcversion:$sableversion") { transitive = false }
     // SABLE COMPANION IS NESTED INSIDE SABLE, SO IT IS INVISIBLE AT COMPILE WITHOUT THIS
     modCompileOnly("dev.ryanhcode.sable-companion:sable-companion-common-$mcversion:$sablecompanionversion") { transitive = false }
+}
+
+// FABRIC HAS NO USE FOR THE ACCESS TRANSFORMER OF THE SHARED RESOURCES
+processResources {
+    exclude 'META-INF/accesstransformer.cfg'
 }
 
 publishMods {

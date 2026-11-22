@@ -2,18 +2,20 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
-// VANILLA MINECRAFT WITHOUT A LOADER. THESE SOURCES ONLY COMPILE HERE TO PROVE THEY STAY LOADER-FREE,
-// THE JARS TAKE THEM FROM THE LOADER PROJECTS. PARCHMENT COMES FROM THE neoForge.parchment.* PROPERTIES
+// VANILLA MINECRAFT WITHOUT A LOADER, SO A LOADER CLASS REFERENCED FROM THESE SOURCES FAILS TO COMPILE HERE.
+// PARCHMENT COMES FROM THE neoForge.parchment.* PROPERTIES AND THE ACCESS TRANSFORMER FROM META-INF
 neoForge {
     neoFormVersion = neoformversion
-    accessTransformers.from(project(':neoforge').file('src/main/resources/META-INF/accesstransformer.cfg'))
 }
 
+// THE JARS TAKE THESE SOURCES FROM THE LOADER PROJECTS, THIS ONE NEVER SHIPS
+jar.enabled = false
+
 dependencies {
-    compileOnly "org.spongepowered:mixin:$mixinversion"
-    compileOnly "org.ow2.asm:asm-tree:$asmversion"
-    compileOnly "io.github.llamalad7:mixinextras-common:$mixinextrasversion"
-    annotationProcessor "io.github.llamalad7:mixinextras-common:$mixinextrasversion"
+    // BOTH LOADERS BUNDLE MIXIN AND MIXINEXTRAS, THE SHARED CODE ONLY COMPILES AGAINST THEM
+    compileOnly "org.spongepowered:mixin:$mixin_version"
+    compileOnly "org.ow2.asm:asm-tree:$asm_version"
+    compileOnly "io.github.llamalad7:mixinextras-common:$mixinextra_version"
 
     compileOnly("com.github.SrRapero720:waterconfig:$waterconfigversion") { transitive = false }
 

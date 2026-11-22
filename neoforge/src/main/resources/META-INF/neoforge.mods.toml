@@ -30,7 +30,7 @@ issueTrackerURL="https://github.com/$github/issues"
 [[dependencies.$modid]]
     modId="neoforge"
     type="required"
-    versionRange="$forgerange"
+    versionRange="$neoforgerange"
     ordering="NONE"
     side="CLIENT"
 
