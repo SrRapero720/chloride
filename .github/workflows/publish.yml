@@ -40,7 +40,10 @@ jobs:
         run: |
           value() { tr -d '\r' < gradle.properties | sed -n "s/^$1[[:space:]]*[=:][[:space:]]*//p"; }
           tag="$(value mcversion)-$(value modversion)"
-          if found=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$tag" --jq .sha 2> /dev/null); then
+          # THE LISTING ANSWERS EMPTY FOR A FREE TAG, SO A FAILURE OF THE API STOPS THE RELEASE INSTEAD OF PASSING AS FREE
+          refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -qxF -- "refs/tags/$tag" <<< "$refs"; then
+            found=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$tag" --jq .sha)
             if [ "$found" != "$(git rev-parse HEAD)" ]; then echo "::error::Tag $tag already exists on commit $found"; exit 1; fi
           fi
 
