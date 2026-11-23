@@ -10,11 +10,11 @@ import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.api.v0.IrisApi;
 import net.irisshaders.iris.gui.screen.ShaderPackScreen;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -27,8 +27,8 @@ import java.util.List;
  */
 public final class IrisShaders {
     private static final String DOWNLOAD_URL = "https://www.curseforge.com/minecraft/search?class=shaders&page=1&pageSize=50&sortBy=popularity";
-    private static final ResourceLocation SHADER_PACK_LIST = ResourceLocation.fromNamespaceAndPath("iris", "settings");
-    private static final ResourceLocation SHADERS_ENABLED = Chloride.id("shadersEnabled");
+    private static final Identifier SHADER_PACK_LIST = Identifier.fromNamespaceAndPath("iris", "settings");
+    private static final Identifier SHADERS_ENABLED = Chloride.id("shadersEnabled");
     private static final Component PAGE_NAME = Component.translatable("options.iris.shaderPackSelection.title");
 
     /**

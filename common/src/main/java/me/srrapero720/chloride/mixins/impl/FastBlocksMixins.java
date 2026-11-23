@@ -4,12 +4,12 @@ import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.FastBlocks;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.EnderChestBlock;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,13 +22,6 @@ public class FastBlocksMixins {
     @Mixin(BedBlock.class)
     public static abstract class BedMixin extends BlockBehaviour {
         public BedMixin(final Properties pProperties) { super(pProperties); }
-
-        @Inject(method = "getRenderShape", at = @At("RETURN"), cancellable = true)
-        private void inject$replaceRenderShape(final BlockState state, final CallbackInfoReturnable<RenderShape> cir) {
-            if (ChlorideConfig.fastBlocks.beds) {
-                cir.setReturnValue(RenderShape.MODEL);
-            }
-        }
 
         // I DON'T LIKE DO THIS WITH MIXINS, BUT IS NECESSARY :P
         @Override
@@ -47,19 +40,12 @@ public class FastBlocksMixins {
                 cir.setReturnValue(null);
             }
         }
-
-        @Inject(method = "getRenderShape", at = @At("HEAD"), cancellable = true)
-        private void inject$replaceRenderShape(final BlockState state, final CallbackInfoReturnable<RenderShape> cir) {
-            if (FastBlocks.canUseOnChests() && ChlorideConfig.fastBlocks.chests) {
-                cir.setReturnValue(RenderShape.MODEL);
-            }
-        }
     }
 
     @Mixin(BlockEntityRenderDispatcher.class)
     public static class TileRenderMixin {
-        @Inject(method = "getRenderer", at = @At("HEAD"), cancellable = true)
-        private <E extends BlockEntity> void inject$disableRenderer(final E blockEntity, final CallbackInfoReturnable<BlockEntityRenderer<E>> cir) {
+        @Inject(method = "getRenderer(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;", at = @At("HEAD"), cancellable = true)
+        private <E extends BlockEntity, S extends BlockEntityRenderState> void inject$disableRenderer(final E blockEntity, final CallbackInfoReturnable<BlockEntityRenderer<E, S>> cir) {
             // FAST CHESTS (needs FLYWHEEL HANDLING)
             final Class<?> beClass = blockEntity.getClass();
             if (ChlorideConfig.fastBlocks.chests && FastBlocks.canUseOnChests()) {

@@ -1,7 +1,6 @@
 package me.srrapero720.chloride.impl;
 
 import me.srrapero720.chloride.ChlorideConfig;
-import net.caffeinemc.mods.sodium.client.SodiumClientMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,7 +15,7 @@ public class LeavesCulling {
         final int depth = ChlorideConfig.world.leavesCulling.depth;
         // DEPTH 1 ONLY ASKS FOR THE NEIGHBOR AND FAST LEAVES ARE OPAQUE, NEITHER NEEDS THE SCAN
         if (depth <= 1 || !(state.getBlock() instanceof LeavesBlock)) return false;
-        if (!SodiumClientMod.options().quality.leavesQuality.isFancy(Minecraft.getInstance().options.graphicsMode().get())) return false;
+        if (!Minecraft.getInstance().options.cutoutLeaves().get()) return false;
 
         // SODIUM'S SLICE HOLDS 2 BLOCKS AROUND THE SECTION, ANYTHING FARTHER READS AS AIR AND KEEPS THE FACE.
         // A NULL CURSOR IS FOR CALLERS WITHOUT A SCRATCH POSITION, WHICH THEN ONLY GETS CREATED FOR THE SCAN

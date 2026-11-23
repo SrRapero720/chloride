@@ -232,6 +232,7 @@
   "chloride.entities.culling.tile.distance.vertical.desc": "Esconde entidades de bloco abaixo desta quantidade de blocos, melhorando o desempenho acima de cavernas (se você tiver suas máquinas em cavernas, por algum motivo). Este valor deve ser menor que a distância horizontal.",
 
   "chloride.zoom": "Zoom",
+  "key.category.chloride.chloride": "Chloride",
   "chloride.zoom.title": "Ativar Zoom",
   "chloride.zoom.desc": "Ativa o recurso de Zoom, pode ser ativado pressionando",
   "chloride.zoom.forbidden": "JustZoom ou Zume detectado, o zoom do chloride agora está desativado",

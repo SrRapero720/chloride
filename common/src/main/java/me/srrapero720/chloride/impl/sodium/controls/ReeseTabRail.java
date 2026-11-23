@@ -8,6 +8,7 @@ import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractParentWidget;
 import net.caffeinemc.mods.sodium.client.gui.widgets.ScrollbarWidget;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -95,22 +96,22 @@ public final class ReeseTabRail extends AbstractParentWidget {
     }
 
     @Override
-    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-        if (!this.isMouseOver(mouseX, mouseY)) return false;
-        return this.scrollbar.canScroll() && this.scrollbar.mouseClicked(mouseX, mouseY, button)
-                || super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        if (!this.isMouseOver(event.x(), event.y())) return false;
+        return this.scrollbar.canScroll() && this.scrollbar.mouseClicked(event, doubleClick)
+                || super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean mouseDragged(final double mouseX, final double mouseY, final int button, final double deltaX, final double deltaY) {
-        return this.scrollbar.canScroll() && this.scrollbar.mouseDragged(mouseX, mouseY, button, deltaX, deltaY)
-                || super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    public boolean mouseDragged(final MouseButtonEvent event, final double deltaX, final double deltaY) {
+        return this.scrollbar.canScroll() && this.scrollbar.mouseDragged(event, deltaX, deltaY)
+                || super.mouseDragged(event, deltaX, deltaY);
     }
 
     @Override
-    public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
-        return this.scrollbar.canScroll() && this.scrollbar.mouseReleased(mouseX, mouseY, button)
-                || super.mouseReleased(mouseX, mouseY, button);
+    public boolean mouseReleased(final MouseButtonEvent event) {
+        return this.scrollbar.canScroll() && this.scrollbar.mouseReleased(event)
+                || super.mouseReleased(event);
     }
 
     @Override

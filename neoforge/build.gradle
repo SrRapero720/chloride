@@ -104,37 +104,27 @@ dependencies {
     waterconfig "com.github.SrRapero720:waterconfig:$waterconfigversion"
     runtimeOnly files(repackWaterConfig)
 
-    // IRIS IS NON-TRANSITIVE TO KEEP ITS BUNDLED SODIUM OUT
+    // IRIS IS NON-TRANSITIVE TO KEEP ITS BUNDLED SODIUM OUT. IT AND SODIUM CRASH WITH THE BLAZE3D VALIDATION LAYER
+    // NEOFORGE TURNS ON IN DEV, SET enableB3DValidationLayer = false IN runs/neoforge/config/neoforge-client.toml
     implementation("maven.modrinth:iris:$irisversion-neoforge") { transitive = false }
 
     // SODIUM SHIPS 3 ARTIFACTS: -neoforge (PRODUCTION SHELL THAT JARJARS THE REAL MOD), -neoforge-mod (THE REAL MOD)
     // AND -neoforge-api. ON THE DEV CLASSPATH THE SHELL BINDS MODID "sodium" AS A LIBRARY, SO THE RUN LOADS -mod
-    // DIRECTLY, THE SHELL CLASSES WITHOUT MOD METADATA AND THE FORGIFIED FABRIC API SHIMS THE SHELL WOULD NEST
+    // DIRECTLY PLUS THE SHELL CLASSES WITHOUT MOD METADATA. THE 1.21.11 SHELL NESTS NO FORGIFIED FABRIC API
     compileOnly "net.caffeinemc:sodium-neoforge-api:$sodiumversion"
     implementation "net.caffeinemc:sodium-neoforge-mod:$sodiumversion"
     sodiumShell "net.caffeinemc:sodium-neoforge:$sodiumversion"
     runtimeOnly files(stripSodiumShell)
-    runtimeOnly "org.sinytra.forgified-fabric-api:fabric-api-base:$ffapibaseversion"
-    runtimeOnly "org.sinytra.forgified-fabric-api:fabric-renderer-api-v1:$ffapirendererversion"
-    runtimeOnly "org.sinytra.forgified-fabric-api:fabric-rendering-data-attachment-v1:$ffapirenderdataversion"
-    runtimeOnly "org.sinytra.forgified-fabric-api:fabric-block-view-api-v2:$ffapiblockviewversion"
 
-    // RECIPE VIEWERS, THE MIXINS TARGET THEIR GUI INTERNALS. JEI RUNS, SWAP REI OR EMI TO runtimeOnly ONE AT A TIME
+    // RECIPE VIEWERS, THE MIXINS TARGET THEIR GUI INTERNALS. JEI RUNS, SWAP REI TO runtimeOnly TO TEST IT
     implementation("mezz.jei:jei-$mcversion-neoforge:$jeiversion") { transitive = false }
     // JEI CONFIG LIBRARY, A SEPARATE MOD ITS RECENT BUILDS REQUIRE
     runtimeOnly("net.mezzdev.config:mezz_config-$mcversion-neoforge:$mezzconfigversion") { transitive = false }
     compileOnly("me.shedaniel:RoughlyEnoughItems-neoforge:$reiversion") { transitive = false }
-    compileOnly("dev.emi:emi-neoforge:$emiversion") { transitive = false }
 
     // REI COMPILE DEPENDENCIES, CLOTH ALSO SUPPLIES me.shedaniel.math
     compileOnly "dev.architectury:architectury-neoforge:$archversion"
     compileOnly("me.shedaniel.cloth:cloth-config-neoforge:$clothversion") { transitive = false }
-
-    // SABLE FULL MERGED JAR (JARJARS VEIL, RAPIER AND THE COMPANION). ALONE AND NON-TRANSITIVE
-    // IT AVOIDS THE UNHOSTED foundry.veil AND DUPLICATE COMMON CLASSES
-    implementation("dev.ryanhcode.sable:sable-neoforge-$mcversion:$sableversion") { transitive = false }
-    // SABLE COMPANION IS JARJAR'D INSIDE SABLE, SO IT IS INVISIBLE AT COMPILE WITHOUT THIS
-    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-$mcversion:$sablecompanionversion") { transitive = false }
 }
 
 // THE JAR NESTS WATERCONFIG THROUGH JAR-IN-JAR

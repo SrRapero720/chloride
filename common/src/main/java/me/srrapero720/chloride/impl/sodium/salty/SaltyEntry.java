@@ -1,7 +1,7 @@
 package me.srrapero720.chloride.impl.sodium.salty;
 
 import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -13,10 +13,10 @@ import java.util.function.Consumer;
  * value (plain actions) inherit the no-op state handling, so the registry treats every kind the same way.
  */
 public abstract class SaltyEntry {
-    public final ResourceLocation id;
+    public final Identifier id;
     private final Consumer<List<Path>> fileDrop;
 
-    SaltyEntry(final ResourceLocation id, @Nullable final Consumer<List<Path>> fileDrop) {
+    SaltyEntry(final Identifier id, @Nullable final Consumer<List<Path>> fileDrop) {
         this.id = id;
         this.fileDrop = fileDrop;
     }

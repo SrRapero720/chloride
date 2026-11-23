@@ -4,7 +4,6 @@
   "package": "me.srrapero720.chloride.fabric.mixins",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "DebugTextMixin",
     "FastBlocksPackMixin",
     "NameTagToggleMixin",
     "ZoomMixins$GameRendererMixin",

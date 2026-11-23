@@ -5,7 +5,7 @@ import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.EnumOptionBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.PageBuilder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Sodium's config builder extended with the option types Chloride's settings screens can draw. The builder
@@ -37,7 +37,7 @@ public interface SaltyConfigBuilder extends ConfigBuilder {
      *
      * @param id The unique identifier for this option.
      */
-    StringOptionBuilder createStringOption(ResourceLocation id);
+    StringOptionBuilder createStringOption(Identifier id);
 
     /**
      * Creates a list-of-identifiers option, drawn as a collapsible list with an entry per identifier plus an
@@ -45,14 +45,14 @@ public interface SaltyConfigBuilder extends ConfigBuilder {
      *
      * @param id The unique identifier for this option.
      */
-    IdentifierListOptionBuilder createIdentifierListOption(ResourceLocation id);
+    IdentifierListOptionBuilder createIdentifierListOption(Identifier id);
 
     /**
      * Creates a string option limited to a set of values, drawn as a dropdown.
      *
      * @param id The unique identifier for this option.
      */
-    StringListOptionBuilder createStringListOption(ResourceLocation id);
+    StringListOptionBuilder createStringListOption(Identifier id);
 
     /**
      * Creates an enum option drawn as a dropdown instead of Sodium's cycling bars. The returned builder is
@@ -61,14 +61,14 @@ public interface SaltyConfigBuilder extends ConfigBuilder {
      * @param id        The unique identifier for this option.
      * @param enumClass The enum class for this option.
      */
-    <E extends Enum<E>> EnumOptionBuilder<E> createDropdownEnumOption(ResourceLocation id, Class<E> enumClass);
+    <E extends Enum<E>> EnumOptionBuilder<E> createDropdownEnumOption(Identifier id, Class<E> enumClass);
 
     /**
      * Creates an option that runs something instead of holding a value, drawn as a button.
      *
      * @param id The unique identifier for this option.
      */
-    ActionOptionBuilder createActionOption(ResourceLocation id);
+    ActionOptionBuilder createActionOption(Identifier id);
 
     /**
      * Hides an option registered by another mod. The group that held it is dropped too when nothing else is
@@ -76,7 +76,7 @@ public interface SaltyConfigBuilder extends ConfigBuilder {
      *
      * @param id The id of the option to hide.
      */
-    void hideOption(ResourceLocation id);
+    void hideOption(Identifier id);
 
     /**
      * Replaces a page of another mod with one of your own, which is how a screen another mod opens externally

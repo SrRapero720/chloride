@@ -8,7 +8,7 @@ import net.caffeinemc.mods.sodium.api.config.structure.ExternalButtonOptionBuild
 import net.caffeinemc.mods.sodium.api.config.structure.OptionBuilder;
 import net.caffeinemc.mods.sodium.client.gui.options.control.ExternalButtonControl;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.Validate;
 
 import java.nio.file.Path;
@@ -26,33 +26,33 @@ import java.util.function.Supplier;
  */
 public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> implements SaltyOptionBuilder<B> {
     private final ConfigBuilder builder;
-    final ResourceLocation id;
+    final Identifier id;
     StorageEventHandler storage;
     Consumer<List<Path>> fileDrop;
     private Component name;
     private Component tooltip;
     private Boolean enabled;
     private Function<ConfigState, Boolean> enabledProvider;
-    private ResourceLocation[] dependencies = new ResourceLocation[0];
+    private Identifier[] dependencies = new Identifier[0];
 
-    private SaltyOptionBuilderImpl(final ConfigBuilder builder, final ResourceLocation id) {
+    private SaltyOptionBuilderImpl(final ConfigBuilder builder, final Identifier id) {
         this.builder = builder;
         this.id = id;
     }
 
-    public static StringOptionBuilder text(final ConfigBuilder builder, final ResourceLocation id) {
+    public static StringOptionBuilder text(final ConfigBuilder builder, final Identifier id) {
         return new Text(builder, id);
     }
 
-    public static IdentifierListOptionBuilder identifiers(final ConfigBuilder builder, final ResourceLocation id) {
+    public static IdentifierListOptionBuilder identifiers(final ConfigBuilder builder, final Identifier id) {
         return new Identifiers(builder, id);
     }
 
-    public static StringListOptionBuilder choices(final ConfigBuilder builder, final ResourceLocation id) {
+    public static StringListOptionBuilder choices(final ConfigBuilder builder, final Identifier id) {
         return new Choices(builder, id);
     }
 
-    public static ActionOptionBuilder action(final ConfigBuilder builder, final ResourceLocation id) {
+    public static ActionOptionBuilder action(final ConfigBuilder builder, final Identifier id) {
         return new Action(builder, id);
     }
 
@@ -109,7 +109,7 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
     }
 
     @Override
-    public B setEnabledProvider(final Function<ConfigState, Boolean> provider, final ResourceLocation... dependencies) {
+    public B setEnabledProvider(final Function<ConfigState, Boolean> provider, final Identifier... dependencies) {
         this.enabledProvider = provider;
         this.dependencies = dependencies;
         return this.self();
@@ -123,7 +123,7 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
         private String fallback;
         private int maxLength = DEFAULT_MAX_LENGTH;
 
-        private Text(final ConfigBuilder builder, final ResourceLocation id) {
+        private Text(final ConfigBuilder builder, final Identifier id) {
             super(builder, id);
         }
 
@@ -161,7 +161,7 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
         private Supplier<String> load;
         private String fallback;
 
-        private Choices(final ConfigBuilder builder, final ResourceLocation id) {
+        private Choices(final ConfigBuilder builder, final Identifier id) {
             super(builder, id);
         }
 
@@ -202,7 +202,7 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
         private Component label = ExternalButtonControl.BASE_BUTTON_TEXT;
         private Runnable action;
 
-        private Action(final ConfigBuilder builder, final ResourceLocation id) {
+        private Action(final ConfigBuilder builder, final Identifier id) {
             super(builder, id);
         }
 
@@ -226,11 +226,11 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
     }
 
     private static final class Identifiers extends SaltyOptionBuilderImpl<IdentifierListOptionBuilder> implements IdentifierListOptionBuilder {
-        private Consumer<List<ResourceLocation>> save;
-        private Supplier<List<ResourceLocation>> load;
-        private List<ResourceLocation> fallback;
+        private Consumer<List<Identifier>> save;
+        private Supplier<List<Identifier>> load;
+        private List<Identifier> fallback;
 
-        private Identifiers(final ConfigBuilder builder, final ResourceLocation id) {
+        private Identifiers(final ConfigBuilder builder, final Identifier id) {
             super(builder, id);
         }
 
@@ -242,13 +242,13 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
         }
 
         @Override
-        public IdentifierListOptionBuilder setDefaultValue(final List<ResourceLocation> entries) {
+        public IdentifierListOptionBuilder setDefaultValue(final List<Identifier> entries) {
             this.fallback = entries;
             return this;
         }
 
         @Override
-        public IdentifierListOptionBuilder setBinding(final Consumer<List<ResourceLocation>> save, final Supplier<List<ResourceLocation>> load) {
+        public IdentifierListOptionBuilder setBinding(final Consumer<List<Identifier>> save, final Supplier<List<Identifier>> load) {
             this.save = save;
             this.load = load;
             return this;

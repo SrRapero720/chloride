@@ -10,6 +10,8 @@ import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 
@@ -74,18 +76,18 @@ public class EnhancedSearchBar extends AbstractParentWidget {
     }
 
     @Override
-    public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
+    public boolean keyPressed(final KeyEvent event) {
         // ESCAPE DROPS THE QUERY INSTEAD OF CLOSING THE SCREEN, BUT ONLY WHILE THE BOX IS BEING TYPED INTO
-        if (keyCode == InputConstants.KEY_ESCAPE && this.getFocused() == this.box && !this.box.getValue().isEmpty()) {
+        if (event.key() == InputConstants.KEY_ESCAPE && this.getFocused() == this.box && !this.box.getValue().isEmpty()) {
             this.clear();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
-    public boolean charTyped(final char codePoint, final int modifiers) {
-        return this.box.charTyped(codePoint, modifiers);
+    public boolean charTyped(final CharacterEvent event) {
+        return this.box.charTyped(event);
     }
 
     @Override

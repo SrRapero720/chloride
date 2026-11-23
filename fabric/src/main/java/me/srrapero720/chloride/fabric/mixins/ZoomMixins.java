@@ -16,8 +16,8 @@ public class ZoomMixins {
     @Mixin(GameRenderer.class)
     public static class GameRendererMixin {
         @ModifyReturnValue(method = "getFov", at = @At("RETURN"))
-        private double chloride$zoom(final double fov) {
-            if (Zoom.canUseZoom() && ChlorideConfig.zoom.enabled) return Zoom.zoom(fov);
+        private float chloride$zoom(final float fov) {
+            if (Zoom.canUseZoom() && ChlorideConfig.zoom.enabled) return (float) Zoom.zoom(fov);
             return fov;
         }
     }

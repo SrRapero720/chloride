@@ -14,7 +14,7 @@ import net.caffeinemc.mods.sodium.api.config.structure.OptionPageBuilder;
 import net.caffeinemc.mods.sodium.client.gui.SodiumConfigBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -34,7 +34,7 @@ public class SodiumConfigBuilderMixin {
     // THESE BELONG NEXT TO THE SODIUM OPTION THEY EXTEND, SO THEY ARE QUEUED HERE AND SLOTTED IN WHILE SODIUM IS STILL FILLING THAT GROUP.
     @Inject(method = "buildGeneralPage", at = @At("HEAD"))
     private void chloride$queueInsertions(final ConfigBuilder b, final CallbackInfoReturnable<OptionPageBuilder> callback) {
-        OptionInsertions.after(ResourceLocation.parse("sodium:general.fullscreen_resolution"),
+        OptionInsertions.after(Identifier.parse("sodium:general.fullscreen_resolution"),
                 b.createBooleanOption(id("disableBorderlessOptimizations"))
                         .setName(Component.translatable("chloride.general.screen.borderless.optimization"))
                         .setTooltip(Component.translatable("chloride.general.screen.borderless.optimization.desc"))
@@ -46,7 +46,7 @@ public class SodiumConfigBuilderMixin {
                             Borderless.reloadFullscreenMode();
                         }, () -> ChlorideConfig.fullscreen.disableBorderlessOptimizations));
 
-        OptionInsertions.after(ResourceLocation.parse("sodium:general.gamma"),
+        OptionInsertions.after(Identifier.parse("sodium:general.gamma"),
                 b.createIntegerOption(id("extendedBrightness"))
                         .setName(Component.translatable("chloride.general.brightness.title"))
                         .setTooltip(Component.translatable("chloride.general.brightness.desc"))

@@ -1,18 +1,23 @@
 package me.srrapero720.chloride.mixins.impl;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import me.srrapero720.chloride.ChlorideConfig;
-import net.minecraft.Util;
+import me.srrapero720.chloride.impl.LightUpdates;
+import net.minecraft.util.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
@@ -21,9 +26,9 @@ import java.util.List;
 @Mixin(DebugScreenOverlay.class)
 public class SteadyDebugMixin {
     @Unique private static final long TICK_MS = 50L;
+    @Unique private static final String RENDER_LINES = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;renderLines(Lnet/minecraft/client/gui/GuiGraphics;Ljava/util/List;Z)V";
 
-    @Shadow private HitResult block;
-    @Shadow private HitResult liquid;
+    @Shadow @Final private Minecraft minecraft;
     @Unique private List<String> chloride$game;
     @Unique private List<String> chloride$system;
     @Unique private long chloride$refreshedMs;
@@ -42,24 +47,27 @@ public class SteadyDebugMixin {
         if (this.chloride$refresh) this.chloride$refreshedMs = now;
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;pick(DFZ)Lnet/minecraft/world/phys/HitResult;"))
-    private HitResult wrap$pickTarget(final Entity entity, final double distance, final float partialTick, final boolean fluids, final Operation<HitResult> original) {
-        if (this.chloride$refresh) return original.call(entity, distance, partialTick, fluids);
-        return fluids ? this.liquid : this.block;
+    // EVERY LINE COMES FROM AN ENTRY, THE TARGET RAYCASTS INCLUDED, SO NO ENTRY RUNS BETWEEN TWO REFRESHES
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/debug/DebugScreenEntry;display(Lnet/minecraft/client/gui/components/debug/DebugScreenDisplayer;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/chunk/LevelChunk;Lnet/minecraft/world/level/chunk/LevelChunk;)V"))
+    private void wrap$displayEntry(final DebugScreenEntry entry, final DebugScreenDisplayer displayer, final Level level, final LevelChunk clientChunk, final LevelChunk serverChunk, final Operation<Void> original) {
+        if (this.chloride$refresh) original.call(entry, displayer, level, clientChunk, serverChunk);
     }
 
-    // THE LISTS ARE HANDED OUT AS COPIES, VANILLA AND NEOFORGE APPEND MORE LINES TO THEM EVERY FRAME
-    @WrapMethod(method = "getGameInformation")
-    private List<String> wrap$collectGame(final Operation<List<String>> original) {
-        if (!ChlorideConfig.ui.debug.steady) return original.call();
-        if (this.chloride$refresh || this.chloride$game == null) this.chloride$game = original.call();
-        return new ArrayList<>(this.chloride$game);
+    // THE LISTS ARE HANDED OUT AS COPIES, THE LIGHT UPDATES REMINDER IS APPENDED TO THEM EVERY FRAME
+    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = RENDER_LINES, ordinal = 0), index = 1)
+    private List<String> wrap$collectGame(final List<String> lines) {
+        final boolean steady = ChlorideConfig.ui.debug.steady;
+        if (steady && (this.chloride$refresh || this.chloride$game == null)) this.chloride$game = lines;
+        final List<String> shown = steady ? new ArrayList<>(this.chloride$game) : lines;
+        // THE DEBUG TEXT EVENT OF NEOFORGE IS GONE, SO BOTH LOADERS ADD THE REMINDER HERE, ONLY WHILE F3 IS OPEN
+        if (this.minecraft.debugEntries.isOverlayVisible()) LightUpdates.warn(shown);
+        return shown;
     }
 
-    @WrapMethod(method = "getSystemInformation")
-    private List<String> wrap$collectSystem(final Operation<List<String>> original) {
-        if (!ChlorideConfig.ui.debug.steady) return original.call();
-        if (this.chloride$refresh || this.chloride$system == null) this.chloride$system = original.call();
+    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = RENDER_LINES, ordinal = 1), index = 1)
+    private List<String> wrap$collectSystem(final List<String> lines) {
+        if (!ChlorideConfig.ui.debug.steady) return lines;
+        if (this.chloride$refresh || this.chloride$system == null) this.chloride$system = lines;
         return new ArrayList<>(this.chloride$system);
     }
 }

@@ -12,15 +12,15 @@ import net.caffeinemc.mods.sodium.client.gui.options.control.ExternalButtonContr
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
-import net.minecraft.client.gui.navigation.CommonInputs;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -129,21 +129,20 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
                     empty.active = false;
                     control = empty;
                 } else {
-                    control = CycleButton.builder(Component::literal)
+                    control = CycleButton.builder(Component::literal, choices.value())
                             .withValues(values)
-                            .withInitialValue(choices.value())
                             .create(0, 0, 150, 20, option.getName(), (button, value) -> choices.value(value));
                 }
             }
             case final SaltyOption.Identifiers identifiers -> {
-                final ResourceLocation id = idOf(option);
+                final Identifier id = idOf(option);
                 final Component value = Component.translatable("chloride.settings.list.entries", identifiers.value().size());
                 control = Button.builder(CommonComponents.optionNameValue(option.getName(), value),
                         button -> this.screen.toggleExpanded(id)).build();
                 this.addControl(option, control, OptionRows.state(identifiers));
                 if (this.screen.expanded(id) && option.isEnabled()) {
                     this.pending = null;
-                    for (final ResourceLocation entry: List.copyOf(identifiers.value())) {
+                    for (final Identifier entry: List.copyOf(identifiers.value())) {
                         this.addControl(option, Button.builder(Component.literal(entry + "  ×"), button -> {
                                     identifiers.value().remove(entry);
                                     this.screen.refresh();
@@ -185,7 +184,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
         this.pending.add(option, control, state == null ? null : new ResetButton(() -> !locked && state.appliedNonDefault().getAsBoolean(), () -> {
             state.reset().run();
             // THE CONTROLS ARE BUILT FROM THE VALUES, SO THE LIST IS REBUILT AND PUT BACK WHERE IT WAS
-            final double scroll = this.getScrollAmount();
+            final double scroll = this.scrollAmount();
             this.screen.refresh();
             this.setScrollAmount(scroll);
         }));
@@ -199,13 +198,12 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
             empty.active = false;
             return empty;
         }
-        return CycleButton.builder(option::getElementName)
+        return CycleButton.builder(option::getElementName, option.getValidatedValue())
                 .withValues(values)
-                .withInitialValue(option.getValidatedValue())
                 .create(0, 0, 150, 20, option.getName(), (button, value) -> option.modifyValue(value));
     }
 
-    private static ResourceLocation idOf(final Option option) {
+    private static Identifier idOf(final Option option) {
         return ((OptionAccessor) option).chloride$id();
     }
 
@@ -220,9 +218,9 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
         }
 
         @Override
-        public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
-            if (!CommonInputs.selected(keyCode)) return super.keyPressed(keyCode, scanCode, modifiers);
-            final ResourceLocation entry = ResourceLocation.tryParse(this.getValue());
+        public boolean keyPressed(final KeyEvent event) {
+            if (!event.isSelection()) return super.keyPressed(event);
+            final Identifier entry = Identifier.tryParse(this.getValue());
             if (entry == null || this.identifiers.value().contains(entry)) return true;
             this.identifiers.value().add(entry);
             VanillaSettingsList.this.screen.refresh();
@@ -277,10 +275,9 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
 
         // THE MESSAGE ONLY FEEDS THE NARRATOR AND THE TOOLTIP, THE FACE OF THE BUTTON IS THE ICON
         @Override
-        public void renderString(final GuiGraphics graphics, final Font font, final int color) {
-            if (!this.active) graphics.setColor(1.0F, 1.0F, 1.0F, 0.4F);
-            graphics.blit(OptionActionButton.Type.RESET.icon, this.getX() + 2, this.getY() + 2, 0.0F, 0.0F, 16, 16, 16, 16);
-            graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+            this.renderDefaultSprite(graphics);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, OptionActionButton.Type.RESET.icon, this.getX() + 2, this.getY() + 2, 0.0F, 0.0F, 16, 16, 16, 16, this.active ? 0xFFFFFFFF : 0x66FFFFFF);
         }
     }
 
@@ -317,8 +314,12 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
         }
 
         @Override
-        public void render(final GuiGraphics graphics, final int index, final int top, final int left, final int width, final int height,
-                           final int mouseX, final int mouseY, final boolean hovering, final float delta) {
+        public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovering, final float delta) {
+            // THE CONTENT BOX OF THE ENTRY IS THE ROW THE LIST USED TO HAND OVER
+            final int top = this.getContentY();
+            final int left = this.getX();
+            final int width = this.getWidth();
+            final int height = this.getContentHeight();
             final var font = Minecraft.getInstance().font;
             if (this.header != null) {
                 graphics.drawCenteredString(font, this.header, left + width / 2, top + (height - font.lineHeight) / 2, 0xFFFFFFFF);

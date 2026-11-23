@@ -1,24 +1,24 @@
 package me.srrapero720.chloride.mixins.impl;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.llamalad7.mixinextras.sugar.Local;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.api.IRenderableEntity;
 import me.srrapero720.chloride.impl.EntityCulling;
-import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.phys.Vec3;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,7 +27,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
@@ -40,7 +39,7 @@ public class EntityDistanceCullingMixin {
 
     @Mixin(LevelRenderer.class)
     public static class LevelRendererEntityMixin {
-        @Redirect(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;entitiesForRendering()Ljava/lang/Iterable;"))
+        @Redirect(method = "extractVisibleEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;entitiesForRendering()Ljava/lang/Iterable;"))
         public Iterable<Entity> redirect$entitiesForRendering(final ClientLevel instance) {
             // UNLIMITED
             if (ChlorideConfig.entities.culling.entityLimit >= 512) return instance.entitiesForRendering();
@@ -138,7 +137,7 @@ public class EntityDistanceCullingMixin {
         }
 
         @Unique
-        public ResourceLocation embPlus$resourceLocation() {
+        public Identifier embPlus$resourceLocation() {
             return BuiltInRegistries.ENTITY_TYPE.getKey(this.embPlus$cast());
         }
 
@@ -150,18 +149,19 @@ public class EntityDistanceCullingMixin {
 
     @Mixin(BlockEntityRenderDispatcher.class)
     public static class TileDispatcherMixin {
-        @Shadow public Camera camera;
+        @Shadow private Vec3 cameraPos;
 
-        @Inject(at = @At("HEAD"), method = "render", cancellable = true)
-        public <E extends BlockEntity> void render(final E tile, final float val, final PoseStack matrix, final MultiBufferSource bufferSource, final CallbackInfo ci) {
+        // NEOFORGE ADDS A Frustum PARAMETER, SO THE HOOK MATCHES EVERY OVERLOAD BY NAME AND ONLY TAKES THE BLOCK ENTITY
+        @Inject(at = @At("HEAD"), method = "tryExtractRenderState*", cancellable = true)
+        public void render(final CallbackInfoReturnable<BlockEntityRenderState> cir, @Local(argsOnly = true) final BlockEntity tile) {
             // RENDER DETAILS: THE WHOLE RENDERER OF THESE TWO IS THE BOOK AND THE BEAM
             final BlockEntityType<?> type = tile.getType();
             if (!ChlorideConfig.entities.details.enchantingBook && type == BlockEntityType.ENCHANTING_TABLE) {
-                ci.cancel();
+                cir.setReturnValue(null);
                 return;
             }
             if (!ChlorideConfig.entities.details.beaconBeam && type == BlockEntityType.BEACON) {
-                ci.cancel();
+                cir.setReturnValue(null);
                 return;
             }
 
@@ -170,11 +170,11 @@ public class EntityDistanceCullingMixin {
             final boolean isWhitelisted = ((IRenderableEntity) tile.getType()).chloride$whitelisted();
             // IF IT NOT WHITELISTED AND (DISTX AND DISTY IS ZERO OR THE TILE IS NOT IN RANGE)
             // CANCEL RENDERING
-            if (!isWhitelisted && (ChlorideConfig.entities.culling.tileEntityDistanceY + ChlorideConfig.entities.culling.tileEntityDistanceX == 0 || !EntityCulling.isEntityInRange(tile, this.camera.getPosition(),
+            if (!isWhitelisted && (ChlorideConfig.entities.culling.tileEntityDistanceY + ChlorideConfig.entities.culling.tileEntityDistanceX == 0 || !EntityCulling.isEntityInRange(tile, this.cameraPos,
                     ChlorideConfig.entities.culling.tileEntityDistanceY,
                     ChlorideConfig.entities.culling.tileEntityDistanceX)
             )) {
-                ci.cancel();
+                cir.setReturnValue(null);
             }
         }
     }
@@ -188,7 +188,7 @@ public class EntityDistanceCullingMixin {
         @Override
         public boolean chloride$whitelisted() {
             if (this.chloride$checked) return this.chloride$whitelisted;
-            final ResourceLocation resource = BlockEntityType.getKey((BlockEntityType<?>) ((Object) this));
+            final Identifier resource = BlockEntityType.getKey((BlockEntityType<?>) ((Object) this));
             if (resource == null) {
                 LOGGER.warn(e$IT, "BlockEntity key for '{}' is null, not whitelisting a broken mod block", this.getClass().getName());
                 return false;

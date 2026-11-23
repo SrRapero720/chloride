@@ -15,10 +15,10 @@ import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.EnumOptionBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.ModOptionsBuilder;
 import net.caffeinemc.mods.sodium.client.gui.options.control.ControlValueFormatterImpls;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,10 +31,10 @@ import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.STORAGE;
 // EACH LOADER NAMES THIS CLASS AS ITS sodium:config_api_user ENTRY POINT IN THE MOD METADATA
 public class ChlorideConfigIntegration implements ConfigEntryPoint {
 
-    private static final ResourceLocation SODIUM_FULLSCREEN = ResourceLocation.parse("sodium:general.fullscreen");
-    private static final ResourceLocation SODIUM_FULLSCREEN_RESOLUTION = ResourceLocation.parse("sodium:general.fullscreen_resolution");
-    private static final ResourceLocation SODIUM_VSYNC = ResourceLocation.parse("sodium:general.vsync");
-    private static final ResourceLocation FULL_SCREEN = id("fullScreen");
+    private static final Identifier SODIUM_FULLSCREEN = Identifier.parse("sodium:general.fullscreen");
+    private static final Identifier SODIUM_FULLSCREEN_RESOLUTION = Identifier.parse("sodium:general.fullscreen_resolution");
+    private static final Identifier SODIUM_VSYNC = Identifier.parse("sodium:general.vsync");
+    private static final Identifier FULL_SCREEN = id("fullScreen");
     private static final int NEON_GREEN = 0x39FF14;
 
     @Override

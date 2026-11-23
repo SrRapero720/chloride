@@ -1,7 +1,7 @@
 package me.srrapero720.chloride.impl.sodium.salty;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -13,7 +13,7 @@ public final class SaltyAction extends SaltyEntry {
     private final Component label;
     private final Runnable action;
 
-    SaltyAction(final ResourceLocation id, @Nullable final Consumer<List<Path>> fileDrop, final Component label, final Runnable action) {
+    SaltyAction(final Identifier id, @Nullable final Consumer<List<Path>> fileDrop, final Component label, final Runnable action) {
         super(id, fileDrop);
         this.label = label;
         this.action = action;

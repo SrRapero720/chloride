@@ -17,9 +17,11 @@ import net.caffeinemc.mods.sodium.client.gui.widgets.KeyBoundButtonWidget;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,7 +44,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     private final Screen prev;
     private final List<ModOptions> mods;
     /** Identifier list options currently showing their entries. */
-    private final Set<ResourceLocation> expanded = new HashSet<>();
+    private final Set<Identifier> expanded = new HashSet<>();
 
     private Dim2i dim = new Dim2i(0, 0, 0, 0);
     /** Floating choice list of the open dropdown, drawn over the body and outside the layout. */
@@ -137,33 +139,39 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         if (tooltip != null) this.drawTooltip(graphics, tooltip, mouseX, mouseY);
     }
 
+    // THE GAME DRAWS THE BLUR AND THE DIMMED BACKGROUND BEFORE render, SO HIDE UI SKIPS THEM HERE
+    @Override
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+        if (!this.peeking) super.renderBackground(graphics, mouseX, mouseY, delta);
+    }
+
     protected void renderBackgroundLayout(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {}
 
     protected void renderLayout(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {}
 
     @Override
-    public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
+    public boolean keyPressed(final KeyEvent event) {
         // ESCAPE DISMISSES THE FLOATING LIST BEFORE IT GETS ANYWHERE NEAR CLOSING THE SCREEN
-        if (keyCode == InputConstants.KEY_ESCAPE && this.dropdown != null) {
+        if (event.key() == InputConstants.KEY_ESCAPE && this.dropdown != null) {
             this.dropdown = null;
             return true;
         }
         // THE BAR EATS ESCAPE WHILE IT HOLDS A QUERY, SO CLEARING THE SEARCH DOES NOT CLOSE THE SCREEN
-        return this.handleSearchKey(keyCode, scanCode, modifiers) || super.keyPressed(keyCode, scanCode, modifiers);
+        return this.handleSearchKey(event) || super.keyPressed(event);
     }
 
     @Override
-    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-        if (this.dropdown == null) return super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        if (this.dropdown == null) return super.mouseClicked(event, doubleClick);
         // PICKING A CHOICE OR CLICKING ANYWHERE ELSE BOTH DISMISS THE LIST, AND NEITHER REACHES THE BODY
-        if (!this.dropdown.mouseClicked(mouseX, mouseY, button)) this.dropdown = null;
+        if (!this.dropdown.mouseClicked(event, doubleClick)) this.dropdown = null;
         return true;
     }
 
     @Override
-    public boolean mouseDragged(final double mouseX, final double mouseY, final int button, final double deltaX, final double deltaY) {
-        if (this.dropdown != null) return this.dropdown.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    public boolean mouseDragged(final MouseButtonEvent event, final double deltaX, final double deltaY) {
+        if (this.dropdown != null) return this.dropdown.mouseDragged(event, deltaX, deltaY);
+        return super.mouseDragged(event, deltaX, deltaY);
     }
 
     @Override
@@ -175,17 +183,17 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     }
 
     @Override
-    public boolean keyReleased(final int keyCode, final int scanCode, final int modifiers) {
+    public boolean keyReleased(final KeyEvent event) {
         for (final KeyBoundButtonWidget button: this.shortcuts) {
-            if (button.tryActivateShortcut(keyCode, modifiers)) return true;
+            if (button.tryActivateShortcut(event)) return true;
         }
-        return super.keyReleased(keyCode, scanCode, modifiers);
+        return super.keyReleased(event);
     }
 
     @Override
-    public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
+    public boolean mouseReleased(final MouseButtonEvent event) {
         this.peeking = false;
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     @Override
@@ -248,24 +256,24 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         return this.done;
     }
 
-    public boolean expanded(final ResourceLocation id) {
+    public boolean expanded(final Identifier id) {
         return this.expanded.contains(id);
     }
 
-    public final Set<ResourceLocation> expandedOptions() {
+    public final Set<Identifier> expandedOptions() {
         return Set.copyOf(this.expanded);
     }
 
-    public boolean dropdownOpen(final ResourceLocation id) {
+    public boolean dropdownOpen(final Identifier id) {
         return this.dropdown != null && this.dropdown.id().equals(id);
     }
 
     /** Opens the floating choice list of {@code row}, or closes it when that row already owns it. */
-    public void openDropdown(final OptionRows.Row row, final ResourceLocation id, final OptionRows.Choices choices) {
+    public void openDropdown(final OptionRows.Row row, final Identifier id, final OptionRows.Choices choices) {
         this.dropdown = this.dropdownOpen(id) ? null : new DropdownOverlay(row, id, choices, this.dim, this.mod.theme());
     }
 
-    public void toggleExpanded(final ResourceLocation id) {
+    public void toggleExpanded(final Identifier id) {
         if (!this.expanded.remove(id)) this.expanded.add(id);
         this.refresh();
     }
@@ -566,7 +574,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
             for (final Page page: mod.pages()) {
                 for (final OptionGroup group: page.groups()) {
                     for (final Option option: group.options()) {
-                        final ResourceLocation id = ((OptionAccessor) option).chloride$id();
+                        final Identifier id = ((OptionAccessor) option).chloride$id();
                         if (option instanceof final StatefulOption<?> stateful) {
                             if (Objects.equals(stateful.getAppliedValue(), stateful.getDefaultValue().get(ConfigManager.CONFIG)) || SaltyOptions.locked(id)) continue;
                             if (!reset) return true;
@@ -602,8 +610,8 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     }
 
     /** Gives a style's search control first chance to consume a key. */
-    protected boolean handleSearchKey(final int keyCode, final int scanCode, final int modifiers) {
-        return this.bar != null && this.bar.keyPressed(keyCode, scanCode, modifiers);
+    protected boolean handleSearchKey(final KeyEvent event) {
+        return this.bar != null && this.bar.keyPressed(event);
     }
 
     @Nullable
@@ -631,16 +639,14 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         if (boxY + boxHeight > this.getLimitY() - Layout.TOOLTIP_OUTER_MARGIN) boxY = mouseY - TOOLTIP_PADDING - boxHeight;
         boxY = Math.max(this.getY() + Layout.TOOLTIP_OUTER_MARGIN, boxY);
 
-        graphics.pose().pushPose();
-        // SAME LIFT SODIUM'S TOOLTIPS USE SO THE BOX DRAWS OVER EVERY WIDGET
-        graphics.pose().translate(0.0f, 0.0f, 400.0f);
+        // A LAYER OF ITS OWN, LIKE SODIUM'S TOOLTIPS, SO THE BOX DRAWS OVER EVERY WIDGET
+        graphics.nextStratum();
         graphics.fill(boxX, boxY, boxX + boxWidth, boxY + boxHeight, Colors.BACKGROUND_OVERLAY);
         // ACCENT BAR ALONG THE BOTTOM CONNECTS THE TOOLTIP TO ITS SOURCE THEME
         graphics.fill(boxX, boxY + boxHeight - 1, boxX + boxWidth, boxY + boxHeight, tip.accent());
         for (int i = 0; i < lines.size(); i++) {
             graphics.drawString(this.font, lines.get(i), boxX + TOOLTIP_PADDING, boxY + TOOLTIP_PADDING + i * lineHeight, Colors.FOREGROUND);
         }
-        graphics.pose().popPose();
     }
 
     /** Tooltip text plus the accent of whatever it belongs to. */

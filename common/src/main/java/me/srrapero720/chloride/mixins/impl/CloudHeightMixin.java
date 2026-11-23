@@ -1,21 +1,21 @@
 package me.srrapero720.chloride.mixins.impl;
 
 import me.srrapero720.chloride.ChlorideConfig;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
-import org.spongepowered.asm.mixin.Final;
+import net.minecraft.client.renderer.CloudRenderer;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-@Mixin(value = DimensionSpecialEffects.class)
+@Mixin(CloudRenderer.class)
 public class CloudHeightMixin {
-    @Shadow @Final private float cloudLevel;
+    // DEFAULT OF THE CLOUD_HEIGHT ATTRIBUTE, DIMENSIONS AND BIOMES WITH THEIR OWN HEIGHT ARE LEFT ALONE
+    @Unique private static final float CHLORIDE_VANILLA_CLOUD_HEIGHT = 192.33F;
+    @Unique private static final int CHLORIDE_DEFAULT_HEIGHT = 192; // THE CONFIG DEFAULT, THE OPTION MOVES THE CLOUDS BY ITS DISTANCE TO IT
 
-    @Inject(method = "getCloudHeight", at = @At("HEAD"), cancellable = true)
-    private void inject$cloudHeight(final CallbackInfoReturnable<Float> cir) {
-        if (this.cloudLevel == 192.0F)
-            cir.setReturnValue((float) ChlorideConfig.world.cloudsHeight);
+    // AN OFFSET KEEPS THE FRACTION OF VANILLA, WHICH STOPS THE CLOUDS FROM FLICKERING AGAINST THE TOP OF BLOCKS
+    @ModifyVariable(method = "render", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private float inject$cloudHeight(final float height) {
+        return height == CHLORIDE_VANILLA_CLOUD_HEIGHT ? height + (ChlorideConfig.world.cloudsHeight - CHLORIDE_DEFAULT_HEIGHT) : height;
     }
 }

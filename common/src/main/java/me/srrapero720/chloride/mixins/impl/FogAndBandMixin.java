@@ -3,95 +3,98 @@ package me.srrapero720.chloride.mixins.impl;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.shaders.FogShape;
 import me.srrapero720.chloride.ChlorideConfig;
+import me.srrapero720.chloride.impl.FogShape;
 import me.srrapero720.chloride.impl.Weather;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.FogRenderer;
-import net.minecraft.util.CubicSampler;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.client.renderer.fog.FogData;
+import net.minecraft.client.renderer.fog.FogRenderer;
+import net.minecraft.client.renderer.fog.environment.AtmosphericFogEnvironment;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FogType;
-import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = FogRenderer.class, priority = 910)
 public abstract class FogAndBandMixin {
     @Unique private static final float FOG_END = 1_000_000.0F;
 
-    @Shadow
-    private static FogRenderer.MobEffectFogFunction getPriorityFogFunction(final Entity entity, final float partialTick) {
-        throw new AssertionError();
-    }
-
-    // VANILLA BYTECODE ONLY KEEPS THE FogData LOCAL ALIVE AT THIS POINT, THE REST IS READ AGAIN FROM THE CAMERA
-    @Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderFogStart(F)V", shift = At.Shift.BEFORE))
-    private static void inject$fogToggle_fogDistance(final Camera camera, final FogRenderer.FogMode fogType, final float viewDistance, final boolean thickFog, final float tickDelta, final CallbackInfo ci, @Local final FogRenderer.FogData fogrenderer$fogdata) {
+    // RUNS AFTER EVERY ENVIRONMENT AND THE NEOFORGE FOG EVENT FILLED THE FogData AND BEFORE THE BUFFER READS IT,
+    // SODIUM COPIES IT LATER FOR ITS TERRAIN. FLUIDS, BLINDNESS AND DARKNESS PICK OTHER ENVIRONMENTS AND STAY UNTOUCHED
+    @Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getDevice()Lcom/mojang/blaze3d/systems/GpuDevice;"))
+    private void inject$fogToggle_fogDistance(final Camera camera, final int renderDistance, final DeltaTracker deltaTracker, final float darkenWorldAmount, final ClientLevel clientLevel, final CallbackInfoReturnable<Vector4f> cir, @Local final FogData fogData) {
         if (camera.getFluidInCamera() != FogType.NONE) return;
-        if (getPriorityFogFunction(camera.getEntity(), tickDelta) != null) return;
+        if (camera.entity() instanceof final LivingEntity entity && (entity.hasEffect(MobEffects.BLINDNESS) || entity.hasEffect(MobEffects.DARKNESS))) return;
 
         if (!ChlorideConfig.world.fog.enabled) { // FOG IS DISABLED
-            fogrenderer$fogdata.start = FOG_END;
-            fogrenderer$fogdata.end = FOG_END;
-            fogrenderer$fogdata.shape = FogShape.SPHERE;
+            chloride$override(fogData, FOG_END, FOG_END, FogShape.SPHERE);
             return;
         } else if (ChlorideConfig.world.fog.custom) { // OVERRIDE FOG AT ALL
-            fogrenderer$fogdata.start = ChlorideConfig.world.fog.start;
-            fogrenderer$fogdata.end = ChlorideConfig.world.fog.end;
-            fogrenderer$fogdata.shape = ChlorideConfig.world.fog.shape;
+            chloride$override(fogData, ChlorideConfig.world.fog.start, ChlorideConfig.world.fog.end, ChlorideConfig.world.fog.shape);
             return;
         }
 
         // TOGGLE PER LEVEL
-        if (camera.getEntity() instanceof final Player player) {
+        if (camera.entity() instanceof final Player player) {
             final Level level = player.level();
             if ((level.dimension() == Level.OVERWORLD && !ChlorideConfig.world.fog.onOverworld)
                     || (level.dimension() == Level.NETHER && !ChlorideConfig.world.fog.onNether)
                     || (level.dimension() == Level.END && !ChlorideConfig.world.fog.onEnd)) {
-                fogrenderer$fogdata.start = FOG_END;
-                fogrenderer$fogdata.end = FOG_END;
-                fogrenderer$fogdata.shape = FogShape.SPHERE;
+                chloride$override(fogData, FOG_END, FOG_END, FogShape.SPHERE);
             }
 
         }
     }
 
-    @WrapOperation(method = "setupColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/CubicSampler;gaussianSampleVec3(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;)Lnet/minecraft/world/phys/Vec3;"))
-    private static Vec3 redirect$blueband_gaussianSampleColor(final Vec3 vec, final CubicSampler.Vec3Fetcher fetcher, final Operation<Vec3> original) {
-        if (!ChlorideConfig.world.fog.blueBand) {
-            final Minecraft mc = Minecraft.getInstance();
+    // THE SHADERS MEASURE THE ENVIRONMENTAL RANGE AS A SPHERE AND THE RENDER DISTANCE ONE AS A CYLINDER, SO THE SHAPE
+    // PICKS THE RANGE THAT CARRIES THE VALUES AND THE OTHER ONE GETS NO FOG. SKY AND CLOUDS END WHERE THE FOG ENDS
+    @Unique
+    private static void chloride$override(final FogData data, final float start, final float end, final FogShape shape) {
+        final boolean sphere = shape == FogShape.SPHERE;
+        data.environmentalStart = sphere ? start : FOG_END;
+        data.environmentalEnd = sphere ? end : FOG_END;
+        data.renderDistanceStart = sphere ? FOG_END : start;
+        data.renderDistanceEnd = sphere ? FOG_END : end;
+        data.skyEnd = end;
+        data.cloudEnd = end;
+    }
 
-            if (mc.level.dimensionType().hasSkyLight())
-                return mc.level.getSkyColor(mc.gameRenderer.getMainCamera().getPosition(), mc.getFrameTimeNs());
+    // THE FOG COLOR OF THE ATMOSPHERE: BIOME FOG COLOR, SUNRISE TINT, WEATHER DARKENED SKY COLOR AND A DISTANCE BLEND
+    @Mixin(AtmosphericFogEnvironment.class)
+    public static class BandMixin {
+        @Inject(method = "getBaseColor", at = @At("HEAD"), cancellable = true)
+        private void inject$blueband_skyColor(final ClientLevel level, final Camera camera, final int renderDistance, final float partialTick, final CallbackInfoReturnable<Integer> cir) {
+            if (!ChlorideConfig.world.fog.blueBand && level.dimensionType().hasSkyLight())
+                cir.setReturnValue(camera.attributeProbe().getValue(EnvironmentAttributes.SKY_COLOR, partialTick));
         }
-        return original.call(vec, fetcher);
-    }
 
-    @WrapOperation(method = "setupColor", at = @At(value = "INVOKE", target = "Lorg/joml/Vector3f;dot(Lorg/joml/Vector3fc;)F", remap = false))
-    private static float redirect$blueband_dot(final Vector3f instance, final Vector3fc v, final Operation<Float> original) {
-        if (!ChlorideConfig.world.fog.blueBand) return 0;
-        return original.call(instance, v);
-    }
+        @WrapOperation(method = "getBaseColor", at = @At(value = "INVOKE", target = "Lorg/joml/Vector3fc;dot(FFF)F", remap = false))
+        private float redirect$blueband_dot(final Vector3fc instance, final float x, final float y, final float z, final Operation<Float> original) {
+            if (!ChlorideConfig.world.fog.blueBand) return 0;
+            return original.call(instance, x, y, z);
+        }
 
-    @WrapOperation(method = "setupColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getRainLevel(F)F"))
-    private static float redirect$blueband_getRainLevel(final ClientLevel instance, final float v, final Operation<Float> original) {
-        if (!ChlorideConfig.world.fog.blueBand || !Weather.darkens()) return 0;
-        return original.call(instance, v);
-    }
+        @WrapOperation(method = "getBaseColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getRainLevel(F)F"))
+        private float redirect$blueband_getRainLevel(final ClientLevel instance, final float v, final Operation<Float> original) {
+            if (!ChlorideConfig.world.fog.blueBand || !Weather.darkens()) return 0;
+            return original.call(instance, v);
+        }
 
-    @WrapOperation(method = "setupColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getThunderLevel(F)F"))
-    private static float redirect$blueband_getThunderLevel(final ClientLevel instance, final float v, final Operation<Float> original) {
-        if (!ChlorideConfig.world.fog.blueBand || !Weather.darkens()) return 0;
-        return original.call(instance, v);
+        @WrapOperation(method = "getBaseColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getThunderLevel(F)F"))
+        private float redirect$blueband_getThunderLevel(final ClientLevel instance, final float v, final Operation<Float> original) {
+            if (!ChlorideConfig.world.fog.blueBand || !Weather.darkens()) return 0;
+            return original.call(instance, v);
+        }
     }
 }

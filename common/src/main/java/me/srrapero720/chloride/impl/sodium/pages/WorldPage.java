@@ -1,17 +1,15 @@
 package me.srrapero720.chloride.impl.sodium.pages;
 
-import com.mojang.blaze3d.shaders.FogShape;
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
-import me.srrapero720.chloride.impl.ChunkFade;
+import me.srrapero720.chloride.impl.FogShape;
 import me.srrapero720.chloride.impl.LeavesCulling;
 import net.caffeinemc.mods.sodium.api.config.option.OptionFlag;
 import net.caffeinemc.mods.sodium.api.config.option.OptionImpact;
 import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.EnumOptionBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionPageBuilder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Locale;
 
@@ -20,10 +18,10 @@ import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.*;
 public class WorldPage {
     private WorldPage() {}
 
-    private static final ResourceLocation ANIMATIONS = Chloride.id("textureAnimations");
-    private static final ResourceLocation LIGHT_UPDATES = Chloride.id("lightUpdates");
-    private static final ResourceLocation SHADOWYNESS = Chloride.id("shadowyness");
-    public static final ResourceLocation WEATHER = Chloride.id("weather");
+    private static final Identifier ANIMATIONS = Chloride.id("textureAnimations");
+    private static final Identifier LIGHT_UPDATES = Chloride.id("lightUpdates");
+    private static final Identifier SHADOWYNESS = Chloride.id("shadowyness");
+    public static final Identifier WEATHER = Chloride.id("weather");
     private static final LeavesCulling.Mode[] LEAVES_MODES = LeavesCulling.Mode.values();
 
     public static OptionPageBuilder build(final ConfigBuilder b) {
@@ -308,21 +306,6 @@ public class WorldPage {
                         .setDefaultValue(true)
                         .setEnabledProvider(state -> state.readBooleanOption(ANIMATIONS), ANIMATIONS)
                         .setBinding(v -> ChlorideConfig.world.animations.other = v, () -> ChlorideConfig.world.animations.other))
-        );
-
-        // NO RENDERER RELOAD NEEDED, THE SPEED IS READ EVERY TIME A REGION IS DRAWN
-        page.addOptionGroup(b.createOptionGroup()
-                .addOption(b.createEnumOption(Chloride.id("chunkFadeSpeed"), ChunkFade.Speed.class)
-                        .setName(Component.translatable("chloride.world.fade.title"))
-                        .setTooltip(Component.translatable("chloride.world.fade.desc"))
-                        .setElementNameProvider(EnumOptionBuilder.nameProviderFrom(
-                                Component.translatable("options.off"),
-                                Component.translatable("options.graphics.fast"),
-                                Component.translatable("options.graphics.fancy")))
-                        .setStorageHandler(STORAGE)
-                        .setImpact(OptionImpact.LOW)
-                        .setDefaultValue(ChunkFade.Speed.SLOW)
-                        .setBinding(v -> ChlorideConfig.world.chunkFadeSpeed = v, () -> ChlorideConfig.world.chunkFadeSpeed))
         );
 
         return page;

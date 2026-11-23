@@ -1,14 +1,17 @@
 package me.srrapero720.chloride.mixins.impl.leaves_culling;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import me.srrapero720.chloride.impl.LeavesCulling;
-import net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockOcclusionCache;
+import net.caffeinemc.mods.sodium.client.render.model.AbstractBlockRenderContext;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -18,23 +21,29 @@ import org.spongepowered.asm.mixin.injection.At;
  * deep enough.
  */
 public class LeavesDepthMixins {
-    // EVERY BLOCK SODIUM RENDERS, TERRAIN OR NOT, ASKS THIS CACHE
-    @Mixin(BlockOcclusionCache.class)
-    public static class SodiumMixin {
+    // EVERY BLOCK SODIUM RENDERS ASKS ITS BLOCK RENDER CONTEXT
+    @Mixin(AbstractBlockRenderContext.class)
+    public static abstract class SodiumMixin {
+        @Shadow protected BlockAndTintGetter level;
+        @Shadow protected BlockState state;
+        @Shadow protected BlockPos pos;
         @Unique private final BlockPos.MutableBlockPos chloride$cursor = new BlockPos.MutableBlockPos();
 
         @ModifyExpressionValue(method = "shouldDrawSide", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;skipRendering(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;)Z"))
-        private boolean chloride$keepShallowLeaves(final boolean skip, final BlockState state, final BlockGetter level, final BlockPos pos, final Direction facing) {
-            return skip && !LeavesCulling.shallow(state, level, pos, facing, this.chloride$cursor);
+        private boolean chloride$keepShallowLeaves(final boolean skip, final Direction facing) {
+            return skip && !LeavesCulling.shallow(this.state, this.level, this.pos, facing, this.chloride$cursor);
         }
     }
 
-    // THE VANILLA BLOCK RENDERER, STILL USED BY THE MODS THAT DRAW BLOCKS ON THEIR OWN
-    @Mixin(Block.class)
+    // THE VANILLA BLOCK RENDERER, STILL USED BY THE MODS THAT DRAW BLOCKS ON THEIR OWN. VANILLA Block#shouldRenderFace
+    // KNOWS NO POSITION, SO THE FACE COMES BACK HERE. NEOFORGE RENDERS THROUGH ITS OWN OVERLOAD (LeavesDepthMixin THERE)
+    @Mixin(ModelBlockRenderer.class)
     public static class VanillaMixin {
-        @ModifyExpressionValue(method = "shouldRenderFace", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;skipRendering(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;)Z"))
-        private static boolean chloride$keepShallowLeaves(final boolean skip, final BlockState state, final BlockGetter level, final BlockPos offset, final Direction face, final BlockPos pos) {
-            return skip && !LeavesCulling.shallow(state, level, offset, face, null);
+        @ModifyReturnValue(method = "shouldRenderFace(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;ZLnet/minecraft/core/Direction;Lnet/minecraft/core/BlockPos;)Z", at = @At("RETURN"))
+        private static boolean chloride$keepShallowLeaves(final boolean render, final BlockAndTintGetter level, final BlockState state, final boolean checkSides, final Direction face, final BlockPos neighbor) {
+            // THE CHEAP TESTS GO FIRST, THE LEAVES CHECK ALSO SPARES THE POSITION OF EVERY OTHER BLOCK
+            return render || (state.getBlock() instanceof LeavesBlock && LeavesCulling.shallow(state, level, neighbor.relative(face.getOpposite()), face, null)
+                    && state.skipRendering(level.getBlockState(neighbor), face));
         }
     }
 }

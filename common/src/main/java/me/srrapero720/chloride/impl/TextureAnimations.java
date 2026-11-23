@@ -1,7 +1,7 @@
 package me.srrapero720.chloride.impl;
 
 import me.srrapero720.chloride.ChlorideConfig;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class TextureAnimations {
     private TextureAnimations() {}
@@ -26,7 +26,7 @@ public final class TextureAnimations {
     }
 
     /** Resolves the group of a sprite from its texture name. */
-    public static Kind kind(final ResourceLocation sprite) {
+    public static Kind kind(final Identifier sprite) {
         final String path = sprite.getPath();
         final String file = path.substring(path.lastIndexOf('/') + 1);
         // FRAGMENTS REACH MODDED TEXTURES TOO, AND "fire" ALSO COVERS THE CAMPFIRE FLAMES AND LIT LOGS

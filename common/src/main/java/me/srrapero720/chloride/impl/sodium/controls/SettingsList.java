@@ -23,10 +23,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -189,9 +190,9 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
     }
 
     @Override
-    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
         // ROWS SCROLLED PAST THE VIEWPORT STILL COVER SCREEN SPACE, SO CLICKS ARE GATED BY THE BODY BOX
-        return this.isMouseOver(mouseX, mouseY) && super.mouseClicked(mouseX, mouseY, button);
+        return this.isMouseOver(event.x(), event.y()) && super.mouseClicked(event, doubleClick);
     }
 
     @Override
@@ -203,7 +204,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
     }
 
     // SODIUM KEEPS THE OPTION ID PACKAGE-PRIVATE, SO IT COMES THROUGH THE ACCESSOR MIXIN
-    private static ResourceLocation idOf(final Option option) {
+    private static Identifier idOf(final Option option) {
         return ((OptionAccessor) (Object) option).chloride$id();
     }
 
@@ -257,7 +258,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
     }
 
     private void addOption(final ModOptions owner, final Option option, final ColorTheme theme) {
-        final ResourceLocation id = idOf(option);
+        final Identifier id = idOf(option);
         final Component note = this.note(owner, id);
         final int accent = theme.theme;
         final int inset = this.chevronWidth;
@@ -276,7 +277,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
             case SaltyOption.Identifiers list -> {
                 this.add(accent, note, this.rowHeight, dim -> new OptionRows.Identifiers(this, dim.insetLeft(inset), option, id, list, theme));
                 if (!this.screen.expanded(id) || !option.isEnabled()) return;
-                for (final ResourceLocation entry: list.value()) {
+                for (final Identifier entry: list.value()) {
                     this.add(accent, null, this.rowHeight, dim -> new OptionRows.Entry(this, dim.insetLeft(nested), list, entry, theme));
                 }
                 this.add(accent, null, this.rowHeight, dim -> new OptionRows.Input(this, dim.insetLeft(nested), list, theme));
@@ -318,7 +319,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
     }
 
     // THE CHOICES ARE NOT PART OF THE LAYOUT: THE SCREEN FLOATS THEM OVER THE BODY WHEN THE ROW IS CLICKED
-    private void addDropdown(final Option option, final ResourceLocation id, final ColorTheme theme, @Nullable final Component note,
+    private void addDropdown(final Option option, final Identifier id, final ColorTheme theme, @Nullable final Component note,
                              final OptionRows.Choices choices, final OptionRows.OptionState state) {
         this.add(theme.theme, note, this.rowHeight, dim -> new OptionRows.Dropdown(this, dim.insetLeft(this.chevronWidth),
                 option, id, choices, state, theme));
@@ -332,7 +333,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
 
     // OPTIONS INJECTED BY ANOTHER MOD KEEP THEIR OWN NAMESPACE, WHICH IS HOW THEIR OWNER IS TOLD APART
     @Nullable
-    private Component note(final ModOptions owner, final ResourceLocation id) {
+    private Component note(final ModOptions owner, final Identifier id) {
         if (id.getNamespace().equals(owner.configId())) return null;
         return Component.translatable("chloride.settings.modified_by", this.modName(id.getNamespace())).withStyle(ChatFormatting.GRAY);
     }
@@ -392,11 +393,11 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         private final Component label;
         private final int textColor;
         private final int background;
-        private final ResourceLocation icon;
+        private final Identifier icon;
         private final boolean monochrome;
 
         Header(final Dim2i dim, final Component label, final int textColor, final int background,
-               @Nullable final ResourceLocation icon, final boolean monochrome) {
+               @Nullable final Identifier icon, final boolean monochrome) {
             super(dim);
             this.label = label.copy().withStyle(ChatFormatting.BOLD);
             this.textColor = textColor;

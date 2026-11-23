@@ -1,7 +1,7 @@
 package me.srrapero720.chloride.impl.sodium.salty;
 
 import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -24,7 +24,7 @@ public abstract class SaltyOption<V> extends SaltyEntry {
     private V applied;
     private V pending;
 
-    private SaltyOption(final ResourceLocation id, @Nullable final Consumer<List<Path>> fileDrop, @Nullable final StorageEventHandler storage,
+    private SaltyOption(final Identifier id, @Nullable final Consumer<List<Path>> fileDrop, @Nullable final StorageEventHandler storage,
                         final Consumer<V> save, final Supplier<V> load, final V fallback) {
         super(id, fileDrop);
         this.storage = storage;
@@ -101,7 +101,7 @@ public abstract class SaltyOption<V> extends SaltyEntry {
     public static final class Text extends SaltyOption<String> {
         public final int maxLength;
 
-        Text(final ResourceLocation id, final Consumer<List<Path>> fileDrop, final StorageEventHandler storage, final Consumer<String> save,
+        Text(final Identifier id, final Consumer<List<Path>> fileDrop, final StorageEventHandler storage, final Consumer<String> save,
              final Supplier<String> load, final String fallback, final int maxLength) {
             super(id, fileDrop, storage, save, load, fallback);
             this.maxLength = maxLength;
@@ -118,7 +118,7 @@ public abstract class SaltyOption<V> extends SaltyEntry {
         private final Supplier<List<String>> entries;
         private final boolean radio;
 
-        Choices(final ResourceLocation id, final Consumer<List<Path>> fileDrop, final StorageEventHandler storage, final Consumer<String> save,
+        Choices(final Identifier id, final Consumer<List<Path>> fileDrop, final StorageEventHandler storage, final Consumer<String> save,
                 final Supplier<String> load, final String fallback, final Supplier<List<String>> entries, final boolean radio) {
             super(id, fileDrop, storage, save, load, fallback);
             this.entries = entries;
@@ -142,15 +142,15 @@ public abstract class SaltyOption<V> extends SaltyEntry {
     }
 
     /** List of identifiers, edited entry by entry. */
-    public static final class Identifiers extends SaltyOption<List<ResourceLocation>> {
-        Identifiers(final ResourceLocation id, final Consumer<List<Path>> fileDrop, final StorageEventHandler storage,
-                    final Consumer<List<ResourceLocation>> save, final Supplier<List<ResourceLocation>> load,
-                    final List<ResourceLocation> fallback) {
+    public static final class Identifiers extends SaltyOption<List<Identifier>> {
+        Identifiers(final Identifier id, final Consumer<List<Path>> fileDrop, final StorageEventHandler storage,
+                    final Consumer<List<Identifier>> save, final Supplier<List<Identifier>> load,
+                    final List<Identifier> fallback) {
             super(id, fileDrop, storage, save, load, fallback);
         }
 
         @Override
-        protected List<ResourceLocation> copy(final List<ResourceLocation> value) {
+        protected List<Identifier> copy(final List<Identifier> value) {
             return new ArrayList<>(value);
         }
     }

@@ -4,10 +4,10 @@ import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.FastBlocks;
 import me.srrapero720.chloride.impl.HideNametag;
-import me.srrapero720.chloride.impl.LightUpdates;
 import me.srrapero720.chloride.impl.Overlay;
 import me.srrapero720.chloride.impl.Zoom;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.util.TriState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -15,21 +15,19 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.loading.FMLLoader;
-import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 
 @Mod(Chloride.ID)
 public class ChlorideNeoForge {
 
     public ChlorideNeoForge() {
-        if (FMLLoader.getDist().isClient()) Chloride.LOGGER.info(Chloride.IT, "Chloride is here, lets make your experience taste-able");
+        if (FMLLoader.getCurrent().getDist().isClient()) Chloride.LOGGER.info(Chloride.IT, "Chloride is here, lets make your experience taste-able");
         else Chloride.LOGGER.info(Chloride.IT, "Chloride is not intended to be on servers, loaded in inner mode");
     }
 
@@ -46,6 +44,7 @@ public class ChlorideNeoForge {
         @SubscribeEvent
         public static void keys(final RegisterKeyMappingsEvent e) {
             Zoom.KEY.setKeyConflictContext(KeyConflictContext.IN_GAME);
+            e.registerCategory(Zoom.CATEGORY);
             e.register(Zoom.KEY);
         }
 
@@ -59,13 +58,8 @@ public class ChlorideNeoForge {
             Overlay.render(e.getGuiGraphics());
         }
 
-        @SubscribeEvent
-        public static void debugText(final CustomizeGuiOverlayEvent.DebugText e) {
-            LightUpdates.warn(e.getLeft());
-        }
-
         @SubscribeEvent(priority = EventPriority.LOWEST)
-        public static void nametag(final RenderNameTagEvent e) {
+        public static void nametag(final RenderNameTagEvent.CanRender e) {
             if (HideNametag.hidden(e.getEntityRenderer())) e.setCanRender(TriState.FALSE);
         }
 
@@ -76,7 +70,7 @@ public class ChlorideNeoForge {
 
         @SubscribeEvent
         public static void fov(final ViewportEvent.ComputeFov e) {
-            if (Zoom.canUseZoom() && ChlorideConfig.zoom.enabled) e.setFOV(Zoom.zoom(e.getFOV()));
+            if (Zoom.canUseZoom() && ChlorideConfig.zoom.enabled) e.setFOV((float) Zoom.zoom(e.getFOV()));
         }
     }
 }

@@ -65,7 +65,7 @@ public class JeiOverlayMixin {
     }, require = 0, expect = 0)
     private void inject$drawHint(final Minecraft minecraft, final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks, final CallbackInfo ci) {
         if (ChlorideConfig.ui.hideJREMIHint || !this.chloride$hidden()) return;
-        graphics.drawCenteredString(minecraft.font, Component.translatable("chloride.jei.message"), this.searchField.getX() + (this.searchField.getWidth() / 2), graphics.guiHeight() / 2, 0xFFFFFF);
+        graphics.drawCenteredString(minecraft.font, Component.translatable("chloride.jei.message"), this.searchField.getX() + (this.searchField.getWidth() / 2), graphics.guiHeight() / 2, 0xFFFFFFFF);
     }
 
     @Unique

@@ -1,7 +1,6 @@
 package me.srrapero720.chloride.impl.sodium.screens;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
 import me.srrapero720.chloride.impl.SettingsScreens;
 import me.srrapero720.chloride.impl.sodium.controls.VanillaSettingsList;
 import net.caffeinemc.mods.sodium.client.config.structure.ModOptions;
@@ -15,6 +14,8 @@ import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
@@ -104,9 +105,8 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
                 .bounds(x, area.y() + 2, styleWidth, 20).build());
         style.setTooltip(Tooltip.create(Component.translatable("chloride.settings.design", SettingsScreens.Style.VANILLA.title())));
 
-        final CycleButton<ModOptions> mods = CycleButton.<ModOptions>builder(mod -> Component.literal(mod.name()))
+        final CycleButton<ModOptions> mods = CycleButton.<ModOptions>builder(mod -> Component.literal(mod.name()), this.mod())
                 .withValues(this.mods())
-                .withInitialValue(this.mod())
                 .displayOnlyValue()
                 .create(x + styleWidth + GAP, area.y() + 2, modWidth, 20, Component.translatable("chloride.settings.mod"),
                         (button, mod) -> {
@@ -149,23 +149,21 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
     }
 
     @Override
-    protected boolean handleSearchKey(final int keyCode, final int scanCode, final int modifiers) {
-        if (keyCode != InputConstants.KEY_ESCAPE || this.search == null || this.search.getValue().isEmpty()) return false;
+    protected boolean handleSearchKey(final KeyEvent event) {
+        if (event.key() != InputConstants.KEY_ESCAPE || this.search == null || this.search.getValue().isEmpty()) return false;
         this.search.setValue("");
         return true;
     }
 
     @Override
-    public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
-        return this.tabs != null && this.tabs.keyPressed(keyCode) || super.keyPressed(keyCode, scanCode, modifiers);
+    public boolean keyPressed(final KeyEvent event) {
+        return this.tabs != null && this.tabs.keyPressed(event) || super.keyPressed(event);
     }
 
     @Override
     protected void renderLayout(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
-        RenderSystem.enableBlend();
-        graphics.blit(this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR,
+        graphics.blit(RenderPipelines.GUI_TEXTURED, this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR,
                 0, this.height - FOOTER_HEIGHT - 2, 0.0f, 0.0f, this.width, 2, 32, 2);
-        RenderSystem.disableBlend();
     }
 
     private void clearVanillaSearch() {
@@ -176,6 +174,11 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
         @Override
         public Component getTabTitle() {
             return SaltySettingsScreen.pageLabel(this.page);
+        }
+
+        @Override
+        public Component getTabExtraNarration() {
+            return Component.empty();
         }
 
         @Override

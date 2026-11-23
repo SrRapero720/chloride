@@ -7,7 +7,7 @@ import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BooleanSupplier;
@@ -20,7 +20,7 @@ public final class PopuliTabButton extends TabButton {
     private final ModOptions mod;
     private final Component label;
     private final Component version;
-    private final ResourceLocation icon;
+    private final Identifier icon;
     private final boolean page;
     private final boolean iconOnly;
 
@@ -39,7 +39,7 @@ public final class PopuliTabButton extends TabButton {
     }
 
     private PopuliTabButton(final Dim2i dim, final ModOptions mod, @Nullable final Component label,
-                            @Nullable final Component version, @Nullable final ResourceLocation icon,
+                            @Nullable final Component version, @Nullable final Identifier icon,
                             final Component tooltip, final BooleanSupplier selected, final Runnable action,
                             final boolean page, final boolean iconOnly) {
         super(dim, mod.theme(), tooltip, null, selected, action);
@@ -72,7 +72,7 @@ public final class PopuliTabButton extends TabButton {
     }
 
     @Nullable
-    public ResourceLocation icon() {
+    public Identifier icon() {
         return this.icon;
     }
 

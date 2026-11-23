@@ -1,6 +1,9 @@
 {
   "pack": {
     "description": "$modname translations and textures",
-    "pack_format": $modpackformat
+    "pack_format": $modpackformat,
+    "supported_formats": [$modlegacypackformat, $moddatapackformat],
+    "min_format": $modlegacypackformat,
+    "max_format": $moddatapackformat
   }
 }

@@ -36,26 +36,22 @@ dependencies {
     include("com.github.SrRapero720:waterconfig:$waterconfigversion") { transitive = false }
 
     modImplementation "net.caffeinemc:sodium-fabric:$sodiumversion"
-    // TODO IRIS 1.8.14-beta.1 FAILS TO APPLY ITS OWN MixinLevelRenderer IN THE DEV RUNTIME, SO IT ONLY COMPILES HERE.
-    //  SWAP TO modImplementation WITH A BUILD THAT BOOTS. NON-TRANSITIVE TO KEEP ITS BUNDLED SODIUM OUT
-    modCompileOnly("maven.modrinth:iris:$irisversion-fabric") { transitive = false }
+    // IRIS IS NON-TRANSITIVE TO KEEP ITS BUNDLED SODIUM OUT. LOOM DROPS THE LIBRARIES IT NESTS, SO THEY ARE LISTED HERE
+    modImplementation("maven.modrinth:iris:$irisversion-fabric") { transitive = false }
+    runtimeOnly "org.antlr:antlr4-runtime:$antlrversion"
+    runtimeOnly "io.github.douira:glsl-transformer:$glsltransformerversion"
+    runtimeOnly "org.anarres:jcpp:$jcppversion"
 
-    // RECIPE VIEWERS, THE MIXINS TARGET THEIR GUI INTERNALS. SWAP REI OR EMI TO modRuntimeOnly TO TEST ONE AT A TIME
-    // TODO JEI FABRIC IS BUILT WITH LOOM 1.18, WHICH NEEDS GRADLE 9.7. UNTIL THEN ONLY ITS LOADER-FREE GUI MODULE
-    //  COMPILES HERE AND JEI STAYS OUT OF THE DEV RUNTIME (jei-$mcversion-fabric + mezz_config-$mcversion-fabric)
-    compileOnly("mezz.jei:jei-$mcversion-gui:$jeiversion") { transitive = false }
+    // RECIPE VIEWERS, THE MIXINS TARGET THEIR GUI INTERNALS. JEI RUNS, SWAP REI TO modRuntimeOnly TO TEST IT
+    modImplementation("mezz.jei:jei-$mcversion-fabric:$jeiversion") { transitive = false }
+    // JEI CONFIG LIBRARY, A SEPARATE MOD ITS RECENT BUILDS REQUIRE
+    modRuntimeOnly("net.mezzdev.config:mezz_config-$mcversion-fabric:$mezzconfigversion") { transitive = false }
     modCompileOnly("me.shedaniel:RoughlyEnoughItems-fabric:$reiversion") { transitive = false }
-    modCompileOnly("dev.emi:emi-fabric:$emiversion") { transitive = false }
 
     // REI COMPILE DEPENDENCIES, ITS NON-TRANSITIVE JAR LEAVES me.shedaniel.math OUT
     modCompileOnly "dev.architectury:architectury-fabric:$archversion"
     modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:$clothversion") { transitive = false }
     compileOnly "me.shedaniel.cloth:basic-math:$basicmathversion"
-
-    // SABLE PULLS foundry.veil AT RUNTIME, WHICH CLASHES WITH THIS SODIUM, SO IT ONLY COMPILES HERE
-    modCompileOnly("dev.ryanhcode.sable:sable-fabric-$mcversion:$sableversion") { transitive = false }
-    // SABLE COMPANION IS NESTED INSIDE SABLE, SO IT IS INVISIBLE AT COMPILE WITHOUT THIS
-    modCompileOnly("dev.ryanhcode.sable-companion:sable-companion-common-$mcversion:$sablecompanionversion") { transitive = false }
 }
 
 // FABRIC HAS NO USE FOR THE ACCESS TRANSFORMER OF THE SHARED RESOURCES

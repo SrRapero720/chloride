@@ -8,7 +8,7 @@ import net.caffeinemc.mods.sodium.api.config.structure.OptionGroupBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionPageBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
@@ -54,8 +54,8 @@ public class ParticlesPage {
         // WHICH CULL OFF-SCREEN ROWS, GET THEM INLINE.
         if (SettingsScreens.extended()) {
             final OptionGroupBuilder group = b.createOptionGroup().setName(Component.translatable("chloride.particles.list"));
-            final List<ResourceLocation> disabled = ChlorideConfig.particles.disabled;
-            for (final ResourceLocation id: BuiltInRegistries.PARTICLE_TYPE.keySet().stream().sorted().toList()) {
+            final List<Identifier> disabled = ChlorideConfig.particles.disabled;
+            for (final Identifier id: BuiltInRegistries.PARTICLE_TYPE.keySet().stream().sorted().toList()) {
                 group.addOption(b.createBooleanOption(id)
                         .setName(Component.literal(id.toString()))
                         .setTooltip(Component.translatable("chloride.particles.toggle.desc"))

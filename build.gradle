@@ -52,14 +52,6 @@ subprojects {
             url = 'https://maven.caffeinemc.net/releases'
             content { includeGroupAndSubgroups 'net.caffeinemc' }
         }
-        maven { // FORGIFIED FABRIC API
-            url = 'https://maven.sinytra.org/'
-            content { includeGroupAndSubgroups 'org.sinytra' }
-        }
-        maven { // SABLE + SABLE COMPANION
-            url = 'https://maven.ryanhcode.dev/releases'
-            content { includeGroupAndSubgroups 'dev.ryanhcode' }
-        }
         maven { // JEI + ITS CONFIG LIBRARY
             url = 'https://maven.blamejared.com'
             content {
@@ -77,10 +69,6 @@ subprojects {
                 includeGroupAndSubgroups 'dev.architectury'
                 includeGroupAndSubgroups 'me.shedaniel'
             }
-        }
-        maven { // EMI
-            url = 'https://maven.terraformersmc.com/releases'
-            content { includeGroup 'dev.emi' }
         }
         maven { // IRIS
             url = 'https://api.modrinth.com/maven'

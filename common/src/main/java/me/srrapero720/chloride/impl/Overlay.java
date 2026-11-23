@@ -2,16 +2,15 @@ package me.srrapero720.chloride.impl;
 
 import me.srrapero720.chloride.ChlorideConfig;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -90,7 +89,7 @@ public class Overlay {
     public static void render(final GuiGraphics graphics) {
         final var mc = Minecraft.getInstance();
 
-        if (mc.gui.getDebugOverlay().showDebugScreen() || mc.options.hideGui) return;
+        if (mc.debugEntries.isOverlayVisible() || mc.options.hideGui) return;
 
         // PRECALCULATE
         fps = mc.getFps();
@@ -102,7 +101,7 @@ public class Overlay {
     }
 
     private static void renderOverlays(final Minecraft mc, final GuiGraphics graphics, final Font font, final double guiScale) {
-        if (mc.getDebugOverlay().showDebugScreen() || mc.getDebugOverlay().showProfilerChart()) return; // No render when F3 is open
+        if (mc.debugEntries.isOverlayVisible() || mc.getDebugOverlay().showProfilerChart()) return; // No render when F3 is open
 
         final var player = mc.player;
         final long now = Util.getMillis();
@@ -112,8 +111,8 @@ public class Overlay {
         final float availW = graphics.guiWidth() / scale;
         final float availH = graphics.guiHeight() / scale;
 
-        graphics.pose().pushPose();
-        graphics.pose().scale(scale, scale, 1f);
+        graphics.pose().pushMatrix();
+        graphics.pose().scale(scale, scale);
 
         // FPS AND SYSTEM STATS
         final var fpsCfg = ChlorideConfig.overlay.fps;
@@ -219,7 +218,7 @@ public class Overlay {
             final ResourceKey<Biome> key = holder.unwrapKey().orElse(null);
             if (key != biomeKey) {
                 biomeKey = key;
-                biomeName = (key == null) ? "?" : Component.translatable(key.location().toLanguageKey("biome")).getString();
+                biomeName = (key == null) ? "?" : Component.translatable(key.identifier().toLanguageKey("biome")).getString();
                 biomeColor = biomeColor(holder, key);
                 biomeChange = now;
             }
@@ -250,7 +249,7 @@ public class Overlay {
         }
 
         DISPLAY.release();
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 
     // SHARED SINGLE-LINE DRAW FOR THE SIMPLE OVERLAYS
@@ -265,12 +264,13 @@ public class Overlay {
             // BOX ALPHA FOLLOWS THE TEXT ALPHA, SCALED TO THE F3-STYLE BASE (0x90)
             final int box = ((argb >>> 24) * 144 / 255) << 24 | 0x505050;
             graphics.fill((int) x - 2, (int) y - 2, (int) (x + font.width(text)) + 2, (int) y + font.lineHeight + 1, box);
-            graphics.flush();
         }
 
-        // VANILLA GuiGraphics ONLY TAKES INT POSITIONS, THE FONT KEEPS THE SUB-PIXEL ONES
-        font.drawInBatch(text, x, y, argb, ChlorideConfig.overlay.contrast != Contrast.NONE, graphics.pose().last().pose(), graphics.bufferSource(), Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
-        graphics.flush();
+        // VANILLA GuiGraphics ONLY TAKES INT POSITIONS, A TRANSLATION KEEPS THE SUB-PIXEL ONES
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.drawString(font, text, 0, 0, argb, ChlorideConfig.overlay.contrast != Contrast.NONE);
+        graphics.pose().popMatrix();
     }
 
     private static float posX(final float width, final FPSAlign align, final float margin, final float availW) {
@@ -325,7 +325,7 @@ public class Overlay {
     }
 
     private static TagKey<Biome> biomeTag(final String path) {
-        return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("c", path));
+        return TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("c", path));
     }
 
     private static String fix(final int value) {

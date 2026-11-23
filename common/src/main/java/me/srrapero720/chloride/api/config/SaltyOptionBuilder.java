@@ -4,7 +4,7 @@ import net.caffeinemc.mods.sodium.api.config.ConfigState;
 import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionBuilder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -39,5 +39,5 @@ public interface SaltyOptionBuilder<B extends SaltyOptionBuilder<B>> extends Opt
     B setEnabled(boolean available);
 
     @Override
-    B setEnabledProvider(Function<ConfigState, Boolean> provider, ResourceLocation... dependencies);
+    B setEnabledProvider(Function<ConfigState, Boolean> provider, Identifier... dependencies);
 }

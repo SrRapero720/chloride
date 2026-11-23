@@ -9,7 +9,8 @@ import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.CommonInputs;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -95,15 +96,15 @@ public abstract class TabButton extends AbstractWidget {
     }
 
     @Override
-    public final boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-        if (button != 0 || !this.isMouseOver(mouseX, mouseY)) return false;
+    public final boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        if (event.button() != 0 || !this.isMouseOver(event.x(), event.y())) return false;
         this.activate();
         return true;
     }
 
     @Override
-    public final boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
-        if (!this.isFocused() || !CommonInputs.selected(keyCode)) return false;
+    public final boolean keyPressed(final KeyEvent event) {
+        if (!this.isFocused() || !event.isSelection()) return false;
         this.activate();
         return true;
     }

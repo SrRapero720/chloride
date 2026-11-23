@@ -2,6 +2,7 @@ package me.srrapero720.chloride.impl.sodium.controls;
 
 import me.srrapero720.chloride.impl.SettingsScreens;
 import me.srrapero720.chloride.impl.sodium.SodiumFeatures;
+import me.srrapero720.chloride.mixins.impl.GuiGraphicsAccessor;
 import net.caffeinemc.mods.sodium.client.gui.Colors;
 import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
 import net.caffeinemc.mods.sodium.client.gui.widgets.FlatButtonWidget;
@@ -31,14 +32,13 @@ public class StyleSwitchButton extends FlatButtonWidget {
         VideoSettingsScreen.renderIconWithSpacing(graphics, SodiumFeatures.LOGO, this.getTextColor(), true, this.getX(), this.getY(), this.getHeight(), 2);
 
         if (this.isHovered()) {
-            // SAME FLAT LOOK AS SODIUM'S TOOLTIPS, LIFTED +400 SO IT DRAWS OVER SIBLING WIDGETS
+            // SAME FLAT LOOK AS SODIUM'S TOOLTIPS, DRAWN IN THE TOOLTIP SLOT SO IT GOES OVER THE WIDGETS RENDERED AFTER THIS ONE
             final int x = this.getX();
             final int y = this.getLimitY() + 3;
-            graphics.pose().pushPose();
-            graphics.pose().translate(0.0f, 0.0f, 400.0f);
-            graphics.fill(x, y, x + this.font.width(this.tooltip) + 8, y + this.font.lineHeight + 8, Colors.BACKGROUND_OVERLAY);
-            this.drawString(graphics, this.tooltip, x + 4, y + 4, Colors.FOREGROUND);
-            graphics.pose().popPose();
+            ((GuiGraphicsAccessor) graphics).chloride$deferredTooltip(() -> {
+                graphics.fill(x, y, x + this.font.width(this.tooltip) + 8, y + this.font.lineHeight + 8, Colors.BACKGROUND_OVERLAY);
+                this.drawString(graphics, this.tooltip, x + 4, y + 4, Colors.FOREGROUND);
+            });
         }
     }
 }

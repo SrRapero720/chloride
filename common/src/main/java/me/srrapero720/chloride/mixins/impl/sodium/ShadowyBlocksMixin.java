@@ -6,14 +6,15 @@ import net.caffeinemc.mods.sodium.client.model.light.data.LightDataAccess;
 import net.caffeinemc.mods.sodium.client.model.light.data.QuadLightData;
 import net.caffeinemc.mods.sodium.client.model.light.smooth.SmoothLightPipeline;
 import net.caffeinemc.mods.sodium.client.model.quad.ModelQuadView;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.DirtPathBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -21,8 +22,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.BitSet;
 
 /**
  * Gives back the vanilla shadows of the faces that sit inside their block (path tops, slabs, stairs). Vanilla
@@ -32,10 +31,11 @@ import java.util.BitSet;
 @Mixin(SmoothLightPipeline.class)
 public class ShadowyBlocksMixin {
     @Shadow @Final private LightDataAccess lightCache;
-    @Unique private final ModelBlockRenderer.AmbientOcclusionFace chloride$vanillaFace = new ModelBlockRenderer.AmbientOcclusionFace();
-    @Unique private final int[] chloride$vertices = new int[32];
-    @Unique private final float[] chloride$shape = new float[12];
-    @Unique private final BitSet chloride$shapeFlags = new BitSet(3);
+    // CREATED BY THE THREAD THAT LIGHTS, ITS LIGHT CACHE IS THE THREAD LOCAL ONE OF ModelBlockRenderer
+    @Unique private ModelBlockRenderer.AmbientOcclusionRenderStorage chloride$vanillaFace;
+    @Unique private final Vector3f[] chloride$vertices = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
+    // ONE QUAD PER FACING ON THE VERTICES ABOVE, WHICH EVERY PATH QUAD REWRITES. SAFE AS THE PIPELINE NEVER LEAVES ITS THREAD
+    @Unique private final BakedQuad[] chloride$shapes = new BakedQuad[6];
     @Unique private float chloride$shadowyness; // OF THE BLOCK BEING LIT, 0 LEAVES SODIUM'S BLEND AS IS
 
     @Inject(method = "calculate", at = @At("HEAD"), cancellable = true)
@@ -48,16 +48,15 @@ public class ShadowyBlocksMixin {
         final BlockState state = level.getBlockState(pos);
         final boolean path = state.getBlock() instanceof DirtPathBlock;
         if (path && config.vanillaPaths) {
-            // VANILLA READS THE QUAD SHAPE FROM ITS OWN VERTEX FORMAT, 8 INTS PER VERTEX STARTING WITH THE POSITION
-            final int[] vertices = this.chloride$vertices;
-            for (int i = 0; i < 4; i++) {
-                vertices[i * 8] = Float.floatToRawIntBits(quad.getX(i));
-                vertices[i * 8 + 1] = Float.floatToRawIntBits(quad.getY(i));
-                vertices[i * 8 + 2] = Float.floatToRawIntBits(quad.getZ(i));
-            }
-            final ModelBlockRenderer.AmbientOcclusionFace face = this.chloride$vanillaFace;
-            Minecraft.getInstance().getBlockRenderer().getModelRenderer().calculateShape(level, state, pos, vertices, lightFace, this.chloride$shape, this.chloride$shapeFlags);
-            face.calculate(level, state, pos, lightFace, this.chloride$shape, this.chloride$shapeFlags, shade);
+            // VANILLA READS THE SHAPE OF THE FACE FROM A BAKED QUAD, ONLY ITS POSITIONS AND DIRECTION MATTER THERE
+            final Vector3f[] vertices = this.chloride$vertices;
+            for (int i = 0; i < 4; i++) vertices[i].set(quad.getX(i), quad.getY(i), quad.getZ(i));
+            final int side = lightFace.ordinal();
+            if (this.chloride$shapes[side] == null) this.chloride$shapes[side] = new BakedQuad(vertices[0], vertices[1], vertices[2], vertices[3], 0L, 0L, 0L, 0L, -1, lightFace, null, false, 0);
+            if (this.chloride$vanillaFace == null) this.chloride$vanillaFace = new ModelBlockRenderer.AmbientOcclusionRenderStorage();
+            final ModelBlockRenderer.AmbientOcclusionRenderStorage face = this.chloride$vanillaFace;
+            ModelBlockRenderer.calculateShape(level, state, pos, this.chloride$shapes[side], face);
+            face.calculate(level, state, pos, lightFace, shade);
             System.arraycopy(face.brightness, 0, out.br, 0, 4);
             System.arraycopy(face.lightmap, 0, out.lm, 0, 4);
             ci.cancel();

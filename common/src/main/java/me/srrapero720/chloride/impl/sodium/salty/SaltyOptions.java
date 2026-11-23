@@ -8,7 +8,7 @@ import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.PageBuilder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -21,9 +21,9 @@ import java.util.Set;
  * drawn as dropdowns, the options hidden from other mods and the pages replaced on them.
  */
 public final class SaltyOptions {
-    private static final Map<ResourceLocation, SaltyEntry> ENTRIES = new HashMap<>();
-    private static final Set<ResourceLocation> DROPDOWNS = new HashSet<>();
-    private static final Set<ResourceLocation> HIDDEN = new HashSet<>();
+    private static final Map<Identifier, SaltyEntry> ENTRIES = new HashMap<>();
+    private static final Set<Identifier> DROPDOWNS = new HashSet<>();
+    private static final Set<Identifier> HIDDEN = new HashSet<>();
     private static final Map<PageKey, PageBuilder> PAGES = new HashMap<>();
 
     private SaltyOptions() {}
@@ -33,25 +33,25 @@ public final class SaltyOptions {
     }
 
     /** Marks an enum option as drawn with the dropdown style instead of Sodium's cycling bars. */
-    public static void markDropdown(final ResourceLocation id) {
+    public static void markDropdown(final Identifier id) {
         DROPDOWNS.add(id);
     }
 
-    public static boolean dropdown(final ResourceLocation id) {
+    public static boolean dropdown(final Identifier id) {
         return DROPDOWNS.contains(id);
     }
 
     /** Hides an option of another mod; the group it belongs to is dropped as well when it ends up empty. */
-    public static void hide(final ResourceLocation id) {
+    public static void hide(final Identifier id) {
         HIDDEN.add(id);
     }
 
-    public static boolean hidden(final ResourceLocation id) {
+    public static boolean hidden(final Identifier id) {
         return HIDDEN.contains(id);
     }
 
     /** True for an option the config locks: it is shown disabled and refuses every change. */
-    public static boolean locked(final ResourceLocation id) {
+    public static boolean locked(final Identifier id) {
         return EntityCulling.isWhitelisted(id, ChlorideConfig.lockedOptions);
     }
 
@@ -85,7 +85,7 @@ public final class SaltyOptions {
     }
 
     @Nullable
-    public static SaltyEntry get(final ResourceLocation id) {
+    public static SaltyEntry get(final Identifier id) {
         return ENTRIES.get(id);
     }
 

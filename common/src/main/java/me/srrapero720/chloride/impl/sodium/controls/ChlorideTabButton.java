@@ -8,7 +8,7 @@ import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BooleanSupplier;
@@ -26,7 +26,7 @@ public class ChlorideTabButton extends TabButton {
 
     private final Component label;
     private final Component version;
-    private final ResourceLocation icon;
+    private final Identifier icon;
     private final boolean monochrome;
     private final boolean centered;
     /** Tab for a mod: icon, name and version, trimmed down to whatever the ribbon has room for. */
@@ -46,7 +46,7 @@ public class ChlorideTabButton extends TabButton {
         return new ChlorideTabButton(dim, label, null, null, false, true, theme, null, y, selected, action);
     }
 
-    private ChlorideTabButton(final Dim2i dim, @Nullable final Component label, @Nullable final Component version, @Nullable final ResourceLocation icon,
+    private ChlorideTabButton(final Dim2i dim, @Nullable final Component label, @Nullable final Component version, @Nullable final Identifier icon,
                       final boolean monochrome, final boolean centered, final ColorTheme theme, @Nullable final Component tooltip,
                       @Nullable final IntSupplier y, final BooleanSupplier selected, final Runnable action) {
         super(dim, theme, tooltip, y, selected, action);
@@ -79,7 +79,7 @@ public class ChlorideTabButton extends TabButton {
     }
 
     @Nullable
-    public ResourceLocation icon() {
+    public Identifier icon() {
         return this.icon;
     }
 

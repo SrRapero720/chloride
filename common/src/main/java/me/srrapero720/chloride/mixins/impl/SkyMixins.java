@@ -1,23 +1,22 @@
 package me.srrapero720.chloride.mixins.impl;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.VertexBuffer;
 import me.srrapero720.chloride.ChlorideConfig;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.util.CubicSampler;
-import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
+import net.minecraft.client.renderer.SkyRenderer;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.EnvironmentAttributeLayer;
+import net.minecraft.world.attribute.EnvironmentAttributeSystem;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 public class SkyMixins {
     @Mixin(ClientLevel.ClientLevelData.class)
@@ -42,50 +41,50 @@ public class SkyMixins {
         }
     }
 
-    @Mixin(LevelRenderer.class)
+    @Mixin(SkyRenderer.class)
     public static class RenderMixin {
-        // SKY DOME (0) AND DARK PLANE UNDER THE HORIZON (2), THE STARS (1) GO THROUGH THEIR BRIGHTNESS
-        @WrapWithCondition(method = "renderSky", require = 2, at = {
-                @At(value = "INVOKE", ordinal = 0, target = "Lcom/mojang/blaze3d/vertex/VertexBuffer;drawWithShader(Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lnet/minecraft/client/renderer/ShaderInstance;)V"),
-                @At(value = "INVOKE", ordinal = 2, target = "Lcom/mojang/blaze3d/vertex/VertexBuffer;drawWithShader(Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lnet/minecraft/client/renderer/ShaderInstance;)V")
-        })
-        private boolean wrap$drawDome(final VertexBuffer buffer, final Matrix4f pose, final Matrix4f projection, final ShaderInstance shader) {
-            return ChlorideConfig.world.sky.dome;
+        // SKY DOME AND DARK PLANE UNDER THE HORIZON
+        @Inject(method = {"renderSkyDisc", "renderDarkDisc"}, require = 2, at = @At("HEAD"), cancellable = true)
+        private void wrap$drawDome(final CallbackInfo ci) {
+            if (!ChlorideConfig.world.sky.dome) ci.cancel();
         }
 
-        // A SKIPPED MESH STILL HAS TO BE CLOSED, IT HOLDS A SLICE OF THE SHARED TESSELATOR BUFFER
-        @WrapOperation(method = "renderSky", at = @At(value = "INVOKE", ordinal = 0, target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/MeshData;)V"))
-        private void wrap$drawSunrise(final MeshData mesh, final Operation<Void> original) {
-            if (ChlorideConfig.world.sky.dome) original.call(mesh);
-            else mesh.close();
+        // THE SUNRISE FAN BELONGS TO THE DOME
+        @Inject(method = "renderSunriseAndSunset", at = @At("HEAD"), cancellable = true)
+        private void wrap$drawSunrise(final CallbackInfo ci) {
+            if (!ChlorideConfig.world.sky.dome) ci.cancel();
         }
 
-        @WrapOperation(method = "renderSky", at = @At(value = "INVOKE", ordinal = 1, target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/MeshData;)V"))
-        private void wrap$drawSun(final MeshData mesh, final Operation<Void> original) {
-            if (ChlorideConfig.world.sky.sun) original.call(mesh);
-            else mesh.close();
+        @Inject(method = "renderSun", at = @At("HEAD"), cancellable = true)
+        private void wrap$drawSun(final CallbackInfo ci) {
+            if (!ChlorideConfig.world.sky.sun) ci.cancel();
         }
 
-        @WrapOperation(method = "renderSky", at = @At(value = "INVOKE", ordinal = 2, target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/MeshData;)V"))
-        private void wrap$drawMoon(final MeshData mesh, final Operation<Void> original) {
-            if (ChlorideConfig.world.sky.moon) original.call(mesh);
-            else mesh.close();
+        @Inject(method = "renderMoon", at = @At("HEAD"), cancellable = true)
+        private void wrap$drawMoon(final CallbackInfo ci) {
+            if (!ChlorideConfig.world.sky.moon) ci.cancel();
         }
 
-        @ModifyExpressionValue(method = "renderSky", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getStarBrightness(F)F"))
-        private float modify$starBrightness(final float original) {
-            return ChlorideConfig.world.sky.stars ? original : 0.0F;
+        // VANILLA ONLY DRAWS THE STARS WITH A BRIGHTNESS ABOVE 0
+        @Inject(method = "renderStars", at = @At("HEAD"), cancellable = true)
+        private void modify$starBrightness(final CallbackInfo ci) {
+            if (!ChlorideConfig.world.sky.stars) ci.cancel();
         }
     }
 
-    @Mixin(ClientLevel.class)
+    // THE BIOMES REACH THE SKY COLOR AS A POSITIONAL LAYER OF ITS ATTRIBUTE, ONE PER ATTRIBUTE THE BIOMES DEFINE
+    @Mixin(EnvironmentAttributeSystem.class)
     public static class ColorMixin {
         // SKY COLOR OF THE PLAINS, THE ONE MOST OVERWORLD BIOMES ARE CLOSE TO
-        @Unique private static final Vec3 chloride$SKY_COLOR = Vec3.fromRGB24(0x78_A7_FF);
+        @Unique private static final int chloride$SKY_COLOR = ARGB.opaque(0x78_A7_FF);
 
-        @WrapOperation(method = "getSkyColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/CubicSampler;gaussianSampleVec3(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;)Lnet/minecraft/world/phys/Vec3;"))
-        private Vec3 wrap$sampleSkyColor(final Vec3 position, final CubicSampler.Vec3Fetcher fetcher, final Operation<Vec3> original) {
-            return ChlorideConfig.world.sky.biomeColors ? original.call(position, fetcher) : chloride$SKY_COLOR;
+        @SuppressWarnings("unchecked")
+        @WrapOperation(method = "addBiomeLayerForAttribute", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/EnvironmentAttributeSystem$Builder;addPositionalLayer(Lnet/minecraft/world/attribute/EnvironmentAttribute;Lnet/minecraft/world/attribute/EnvironmentAttributeLayer$Positional;)Lnet/minecraft/world/attribute/EnvironmentAttributeSystem$Builder;"))
+        private static <V> EnvironmentAttributeSystem.Builder wrap$sampleSkyColor(final EnvironmentAttributeSystem.Builder builder, final EnvironmentAttribute<V> attribute, final EnvironmentAttributeLayer.Positional<V> layer, final Operation<EnvironmentAttributeSystem.Builder> original) {
+            if (attribute != EnvironmentAttributes.SKY_COLOR) return original.call(builder, attribute, layer);
+            final EnvironmentAttributeLayer.Positional<Integer> biomes = (EnvironmentAttributeLayer.Positional<Integer>) layer;
+            final EnvironmentAttributeLayer.Positional<Integer> sky = (value, pos, interpolator) -> ChlorideConfig.world.sky.biomeColors ? biomes.applyPositional(value, pos, interpolator) : chloride$SKY_COLOR;
+            return original.call(builder, attribute, sky);
         }
     }
 }

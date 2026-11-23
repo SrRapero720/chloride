@@ -2,7 +2,7 @@ package me.srrapero720.chloride;
 
 import me.srrapero720.chloride.impl.Borderless;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
@@ -45,13 +45,13 @@ public class Chloride {
     }
 
     /** Builds a stable, unique option id from a config field name (camelCase -&gt; chloride:snake_case). */
-    public static ResourceLocation id(final String field) {
+    public static Identifier id(final String field) {
         final String path = field.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase();
-        return ResourceLocation.fromNamespaceAndPath(ID, path);
+        return Identifier.fromNamespaceAndPath(ID, path);
     }
 
     /** Builds a unique option id for a per-registry-entry option (e.g. one toggle per particle type). */
-    public static ResourceLocation id(final String prefix, final ResourceLocation key) {
-        return ResourceLocation.fromNamespaceAndPath(ID, prefix + "/" + key.getNamespace() + "/" + key.getPath());
+    public static Identifier id(final String prefix, final Identifier key) {
+        return Identifier.fromNamespaceAndPath(ID, prefix + "/" + key.getNamespace() + "/" + key.getPath());
     }
 }

@@ -26,9 +26,6 @@ dependencies {
     // JEI PUBLISHES ITS GUI MODULE WITHOUT A LOADER
     compileOnly("mezz.jei:jei-$mcversion-gui:$jeiversion") { transitive = false }
     compileOnly("me.shedaniel:RoughlyEnoughItems-neoforge:$reiversion") { transitive = false }
-    compileOnly("dev.emi:emi-neoforge:$emiversion") { transitive = false }
     compileOnly "dev.architectury:architectury-neoforge:$archversion"
     compileOnly("me.shedaniel.cloth:cloth-config-neoforge:$clothversion") { transitive = false }
-    compileOnly("dev.ryanhcode.sable:sable-neoforge-$mcversion:$sableversion") { transitive = false }
-    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-$mcversion:$sablecompanionversion") { transitive = false }
 }

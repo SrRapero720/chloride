@@ -1,22 +1,17 @@
 package me.srrapero720.chloride.fabric.mixins;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import me.srrapero720.chloride.impl.HideNametag;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// STANDS IN FOR THE RenderNameTagEvent OF NEOFORGE
+// STANDS IN FOR THE RenderNameTagEvent OF NEOFORGE: A HIDDEN NAME LEAVES THE RENDER STATE WITHOUT A NAME TAG
+// THE CALL SITE COVERS EVERY RENDERER, PLAYERS OVERRIDE submitNameTag WITHOUT CALLING THE BASE ONE
 @Mixin(EntityRenderer.class)
-public class NameTagToggleMixin<T extends Entity> {
-
-    @Inject(method = "renderNameTag", at = @At("HEAD"), cancellable = true)
-    private void chloride$hide(final T entity, final Component displayName, final PoseStack poseStack, final MultiBufferSource buffer, final int packedLight, final float partialTick, final CallbackInfo ci) {
-        if (HideNametag.hidden((EntityRenderer<?>) (Object) this)) ci.cancel();
+public class NameTagToggleMixin {
+    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;shouldShowName(Lnet/minecraft/world/entity/Entity;D)Z"))
+    private boolean chloride$hide(final boolean original) {
+        return original && !HideNametag.hidden((EntityRenderer<?, ?>) (Object) this);
     }
 }

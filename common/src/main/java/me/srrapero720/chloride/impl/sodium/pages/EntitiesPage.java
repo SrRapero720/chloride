@@ -11,7 +11,7 @@ import net.caffeinemc.mods.sodium.api.config.structure.OptionGroupBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionPageBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.BLOCKS;
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.STORAGE;
@@ -19,10 +19,10 @@ import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.STORAGE;
 public class EntitiesPage {
     private EntitiesPage() {}
 
-    private static final ResourceLocation ENTITY_CULLING = Chloride.id("entityDistanceCulling");
-    private static final ResourceLocation MONSTER_CULLING = Chloride.id("monsterDistanceCulling");
-    private static final ResourceLocation TILE_CULLING = Chloride.id("tileEntityDistanceCulling");
-    private static final ResourceLocation BEACON_BEAM = Chloride.id("beaconBeamRendering");
+    private static final Identifier ENTITY_CULLING = Chloride.id("entityDistanceCulling");
+    private static final Identifier MONSTER_CULLING = Chloride.id("monsterDistanceCulling");
+    private static final Identifier TILE_CULLING = Chloride.id("tileEntityDistanceCulling");
+    private static final Identifier BEACON_BEAM = Chloride.id("beaconBeamRendering");
 
     public static OptionPageBuilder build(final ConfigBuilder b) {
         final OptionPageBuilder page = b.createOptionPage().setName(Component.translatable("chloride.entities"));

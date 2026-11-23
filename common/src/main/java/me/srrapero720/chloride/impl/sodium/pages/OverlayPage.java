@@ -9,16 +9,16 @@ import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionPageBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.*;
 
 public class OverlayPage {
-    private static final ResourceLocation FPS_MODE = Chloride.id("fpsDisplayMode");
-    private static final ResourceLocation SYSTEM_MODE = Chloride.id("fpsDisplaySystemMode");
-    private static final ResourceLocation COORDINATES = Chloride.id("overlayCoordinates");
-    private static final ResourceLocation BIOME = Chloride.id("overlayBiome");
-    private static final ResourceLocation RUNNING = Chloride.id("overlayRunning");
+    private static final Identifier FPS_MODE = Chloride.id("fpsDisplayMode");
+    private static final Identifier SYSTEM_MODE = Chloride.id("fpsDisplaySystemMode");
+    private static final Identifier COORDINATES = Chloride.id("overlayCoordinates");
+    private static final Identifier BIOME = Chloride.id("overlayBiome");
+    private static final Identifier RUNNING = Chloride.id("overlayRunning");
 
     private OverlayPage() {}
 

@@ -7,8 +7,9 @@ import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractWidget;
 import net.caffeinemc.mods.sodium.client.gui.widgets.ScrollbarWidget;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Floating list of choices a dropdown row unfolds. It sits outside the layout: the screen draws it last, over
@@ -17,13 +18,13 @@ import net.minecraft.resources.ResourceLocation;
 public class DropdownOverlay extends AbstractWidget {
     /** How many choices the list shows before it starts scrolling. */
     public static final int MAX_ROWS = 8;
-    private final ResourceLocation id;
+    private final Identifier id;
     private final OptionRows.Choices choices;
     private final ColorTheme theme;
     private final ScrollbarWidget scrollbar;
     private final int rowHeight;
 
-    public DropdownOverlay(final OptionRows.Row row, final ResourceLocation id, final OptionRows.Choices choices, final Dim2i frame,
+    public DropdownOverlay(final OptionRows.Row row, final Identifier id, final OptionRows.Choices choices, final Dim2i frame,
                            final ColorTheme theme) {
         super(dimension(row, choices, frame));
         this.id = id;
@@ -44,7 +45,7 @@ public class DropdownOverlay extends AbstractWidget {
         return new Dim2i(x, y, row.contentLimitX() - x, height);
     }
 
-    public ResourceLocation id() {
+    public Identifier id() {
         return this.id;
     }
 
@@ -66,9 +67,8 @@ public class DropdownOverlay extends AbstractWidget {
 
     @Override
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
-        graphics.pose().pushPose();
-        // OVER EVERY WIDGET OF THE BODY, BUT UNDER THE TOOLTIP THE SCREEN DRAWS AFTERWARDS
-        graphics.pose().translate(0.0f, 0.0f, 300.0f);
+        // OVER EVERY WIDGET OF THE BODY, BUT UNDER THE TOOLTIP THE SCREEN DRAWS AFTERWARDS ON A LAYER OF ITS OWN
+        graphics.nextStratum();
         this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), Colors.BACKGROUND_OVERLAY);
         this.drawBorder(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), this.theme.theme);
 
@@ -94,16 +94,15 @@ public class DropdownOverlay extends AbstractWidget {
         graphics.disableScissor();
 
         this.scrollbar.render(graphics, mouseX, mouseY, delta);
-        graphics.pose().popPose();
     }
 
     /** Picks the choice under the cursor; {@code false} means the click landed outside and should dismiss it. */
     @Override
-    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-        if (button != 0 || !this.isMouseOver(mouseX, mouseY)) return false;
-        if (this.scrollbar.mouseClicked(mouseX, mouseY, button)) return true;
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        if (event.button() != 0 || !this.isMouseOver(event.x(), event.y())) return false;
+        if (this.scrollbar.mouseClicked(event, doubleClick)) return true;
 
-        final int index = this.indexAt((int) mouseX, (int) mouseY);
+        final int index = this.indexAt((int) event.x(), (int) event.y());
         if (index < 0) return true;
         this.playClickSound();
         this.choices.select().accept(index);
@@ -111,13 +110,13 @@ public class DropdownOverlay extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseDragged(final double mouseX, final double mouseY, final int button, final double deltaX, final double deltaY) {
-        return this.scrollbar.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    public boolean mouseDragged(final MouseButtonEvent event, final double deltaX, final double deltaY) {
+        return this.scrollbar.mouseDragged(event, deltaX, deltaY);
     }
 
     @Override
-    public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
-        return this.scrollbar.mouseReleased(mouseX, mouseY, button);
+    public boolean mouseReleased(final MouseButtonEvent event) {
+        return this.scrollbar.mouseReleased(event);
     }
 
     @Override

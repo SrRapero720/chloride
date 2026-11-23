@@ -3,17 +3,16 @@ accessWidener v2 named
 # KEEP IN STEP WITH common/src/main/resources/META-INF/accesstransformer.cfg
 
 # CLASSES
-accessible	class	net/minecraft/client/gui/Font$StringRenderOutput
 accessible	class	net/minecraft/client/gui/screens/options/LanguageSelectScreen$LanguageSelectionList
-accessible	class	net/minecraft/client/renderer/FogRenderer$FogData
-accessible	class	net/minecraft/client/renderer/FogRenderer$MobEffectFogFunction
 accessible	class	net/minecraft/client/resources/model/ModelManager$ReloadState
 accessible	class	net/minecraft/client/particle/FireworkParticles$SparkParticle
-accessible	class	net/minecraft/client/renderer/block/ModelBlockRenderer$AmbientOcclusionFace
+accessible	class	net/minecraft/client/renderer/block/ModelBlockRenderer$AmbientOcclusionRenderStorage
+accessible	class	net/minecraft/client/renderer/block/ModelBlockRenderer$CommonRenderStorage
 
 # METHODS
 accessible	method	net/minecraft/client/renderer/LevelRenderer	setSectionDirty	(IIIZ)V
-accessible	method	net/minecraft/client/renderer/block/ModelBlockRenderer	calculateShape	(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;[ILnet/minecraft/core/Direction;[FLjava/util/BitSet;)V
+accessible	method	net/minecraft/client/renderer/block/ModelBlockRenderer	calculateShape	(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/client/renderer/block/model/BakedQuad;Lnet/minecraft/client/renderer/block/ModelBlockRenderer$CommonRenderStorage;)V
+accessible	method	net/minecraft/client/multiplayer/ClientLevel	getSkyFlashTime	()I
 
 # FIELDS
 accessible	field	net/minecraft/client/Minecraft	fps	I
@@ -21,8 +20,6 @@ accessible	field	net/minecraft/client/Options	fullscreen	Lnet/minecraft/client/O
 accessible	field	net/minecraft/client/renderer/LightTexture	blockLightRedFlicker	F
 accessible	field	net/minecraft/client/renderer/LightTexture	updateLightTexture	Z
 accessible	field	net/minecraft/client/gui/components/DebugScreenOverlay	frameTimeLogger	Lnet/minecraft/util/debugchart/LocalSampleLogger;
-accessible	field	net/minecraft/client/renderer/block/ModelBlockRenderer$AmbientOcclusionFace	brightness	[F
-accessible	field	net/minecraft/client/renderer/block/ModelBlockRenderer$AmbientOcclusionFace	lightmap	[I
 # Borderless WRITES Window.dirty, SO IT ALSO LOSES ITS final
 accessible	field	com/mojang/blaze3d/platform/Window	dirty	Z
 mutable	field	com/mojang/blaze3d/platform/Window	dirty	Z

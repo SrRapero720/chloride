@@ -7,9 +7,10 @@ import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractWidget;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.resources.Identifier;
 
 import java.util.function.BooleanSupplier;
 
@@ -18,8 +19,8 @@ public class OptionActionButton extends AbstractWidget {
     public enum Type {
         UNDO(Chloride.id("textures/gui/undo.png")), RESET(Chloride.id("textures/gui/reset.png"));
 
-        public final ResourceLocation icon;
-        Type(final ResourceLocation icon) {
+        public final Identifier icon;
+        Type(final Identifier icon) {
             this.icon = icon;
         }
     }
@@ -81,15 +82,15 @@ public class OptionActionButton extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-        if (button != 0 || !this.shown() || !this.isMouseOver(mouseX, mouseY)) return false;
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        if (event.button() != 0 || !this.shown() || !this.isMouseOver(event.x(), event.y())) return false;
         this.activate();
         return true;
     }
 
     @Override
-    public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
-        if (!this.isFocused() || !this.shown() || !CommonInputs.selected(keyCode)) return false;
+    public boolean keyPressed(final KeyEvent event) {
+        if (!this.isFocused() || !this.shown() || !event.isSelection()) return false;
         this.activate();
         return true;
     }

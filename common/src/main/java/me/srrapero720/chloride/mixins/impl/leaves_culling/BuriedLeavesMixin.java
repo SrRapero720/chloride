@@ -3,7 +3,7 @@ package me.srrapero720.chloride.mixins.impl.leaves_culling;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.LeavesCulling;
-import net.caffeinemc.mods.sodium.client.render.frapi.render.AbstractBlockRenderContext;
+import net.caffeinemc.mods.sodium.client.render.model.AbstractBlockRenderContext;
 import net.caffeinemc.mods.sodium.client.util.DirectionUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.LeavesBlock;
