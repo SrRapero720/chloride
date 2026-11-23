@@ -103,7 +103,7 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.branches) }}
     permissions:
       contents: write
-    uses: ./.github/workflows/release-branch.yml
+    uses: ./.github/workflows/publish.yml
     with:
       commit: ${{ matrix.commit }}
     secrets:

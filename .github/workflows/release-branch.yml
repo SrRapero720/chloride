@@ -1,111 +1,29 @@
 name: Release a branch
 
-# PUBLISHES THE GITHUB RELEASE OF ONE COMMIT, THEN EACH STORE UPLOADS THE SAME FILES, SO A STORE THAT FAILS NEVER
-# HOLDS THE OTHER BACK. RUN BY HAND IT BUILDS AND RELEASES THE HEAD OF THE SELECTED BRANCH. THE RELEASE WORKFLOW
-# CALLS IT WITH A COMMIT IT ALREADY BUILT
+# RUN BY HAND FROM THE ACTIONS PAGE, IT BUILDS AND RELEASES THE HEAD OF THE SELECTED BRANCH.
+# FOR A BRANCH THE TAG OF THE DEFAULT BRANCH LEFT OUT OR FAILED TO PUBLISH
 on:
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      commit:
-        description: Commit to release, already built by the caller
-        type: string
-        required: true
-    secrets:
-      CURSEFORGE_TOKEN:
-        required: true
-      MODRINTH_TOKEN:
-        required: true
 
 permissions:
   contents: read
 
-env:
-  LIBS: libs-${{ inputs.commit || github.sha }}
+# A SECOND RUN OF THE SAME BRANCH WAITS FOR THE FIRST ONE, WHOSE GITHUB RELEASE THEN MAKES IT FAIL
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
-    if: ${{ !inputs.commit }}
     uses: ./.github/workflows/build-test.yml
 
-  # THE PUBLISH JOBS TAKE THE BUILT JARS, SO -Pprebuilt KEEPS GRADLE FROM COMPILING AND PACKAGING THEM AGAIN.
-  # A SKIPPED BUILD WOULD SKIP EVERY JOB BEHIND IT, SO EACH ONE STATES WHEN IT RUNS
-  github:
+  publish:
     needs: build
-    if: ${{ !cancelled() && !failure() }}
-    runs-on: ubuntu-22.04
     permissions:
       contents: write
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.commit }}
-          persist-credentials: false
-
-      - name: Set up the build
-        uses: ./.github/actions/setup-build
-
-      - name: Take the release files
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: ${{ env.LIBS }}
-          digest-mismatch: error
-
-      - name: Publish the GitHub release
-        run: gradle publishGithub -Pprebuilt --warning-mode fail
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  curseforge:
-    needs: github
-    if: ${{ !cancelled() && needs.github.result == 'success' }}
-    runs-on: ubuntu-22.04
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.commit }}
-          persist-credentials: false
-
-      - name: Set up the build
-        uses: ./.github/actions/setup-build
-
-      - name: Take the release files
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: ${{ env.LIBS }}
-          digest-mismatch: error
-
-      - name: Upload to CurseForge
-        run: gradle publishCurseforge -Pprebuilt --warning-mode fail
-        env:
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-
-  modrinth:
-    needs: github
-    if: ${{ !cancelled() && needs.github.result == 'success' }}
-    runs-on: ubuntu-22.04
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.commit }}
-          persist-credentials: false
-
-      - name: Set up the build
-        uses: ./.github/actions/setup-build
-
-      - name: Take the release files
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: ${{ env.LIBS }}
-          digest-mismatch: error
-
-      - name: Upload to Modrinth
-        run: gradle publishModrinth -Pprebuilt --warning-mode fail
-        env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+    uses: ./.github/workflows/publish.yml
+    with:
+      commit: ${{ github.sha }}
+    secrets:
+      CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
