@@ -21,4 +21,7 @@ public interface Platform {
 
     /** Announces that the Fast Blocks option of chests or beds changed. */
     void fastBlocksUpdated(boolean chests);
+
+    /** Resets the OpenGL state caches the loader adds next to the ones of the game, for a context that was just created. */
+    void resetGlCaches();
 }

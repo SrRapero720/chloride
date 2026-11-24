@@ -206,7 +206,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     public void onClose() {
         // NOTHING IS COMMITTED UNLESS APPLY WAS PRESSED, SO LEAVING ALWAYS DROPS WHATEVER WAS PENDING
         this.undo();
-        this.minecraft.setScreen(this.prev);
+        this.minecraft.gui.setScreen(this.prev);
     }
 
     @Override

@@ -49,7 +49,7 @@ public class Darkness {
         if (!world.dimensionType().hasSkyLight()) return 0; // alrweady checks for block light only
 
         // SUN_ANGLE IS 0 AT NOON AND 180 AT MIDNIGHT
-        final var probe = Minecraft.getInstance().gameRenderer.getMainCamera().attributeProbe();
+        final var probe = Minecraft.getInstance().gameRenderer.mainCamera().attributeProbe();
         final float angle = Mth.positiveModulo(probe.getValue(EnvironmentAttributes.SUN_ANGLE, 0f) / 360f, 1f);
         if (!(angle > 0.25f) || !(angle < 0.75f)) return 1;
 
@@ -98,7 +98,7 @@ public class Darkness {
 
         final float dimSkyFactor = Darkness.skyFactor(level);
         // SKY_LIGHT_FACTOR IS THE OLD getSkyDarken(1.0F) * 0.95 + 0.05, TURNED BACK INTO THE SKY DARKEN THIS CURVE WAS MADE FOR
-        final float ambient = (client.gameRenderer.getMainCamera().attributeProbe().getValue(EnvironmentAttributes.SKY_LIGHT_FACTOR, 1.0F) - 0.05F) / 0.95F;
+        final float ambient = (client.gameRenderer.mainCamera().attributeProbe().getValue(EnvironmentAttributes.SKY_LIGHT_FACTOR, 1.0F) - 0.05F) / 0.95F;
         final DimensionType dim = level.dimensionType();
         // EXTENDED BRIGHTNESS REPLACES THE VANILLA GAMMA HERE TOO, UNLIT PLACES STAY DARK BECAUSE THE CURVE SCALES IT BY THE LIGHT LEVEL
         final float brightness = ChlorideConfig.world.brightness > 100 ? ChlorideConfig.world.brightness / 100.0F : client.options.gamma().get().floatValue();
@@ -122,8 +122,8 @@ public class Darkness {
             float skyGreen = v;
             float skyBlue = skyBase;
 
-            if (gameRenderer.getBossOverlayWorldDarkening(tickDelta) > 0.0F) {
-                final float skyDarkness = gameRenderer.getBossOverlayWorldDarkening(tickDelta);
+            if (gameRenderer.bossOverlayWorldDarkening(tickDelta) > 0.0F) {
+                final float skyDarkness = gameRenderer.bossOverlayWorldDarkening(tickDelta);
                 skyRed = skyRed * (1.0F - skyDarkness) + skyRed * 0.7F * skyDarkness;
                 skyGreen = skyGreen * (1.0F - skyDarkness) + skyGreen * 0.6F * skyDarkness;
                 skyBlue = skyBlue * (1.0F - skyDarkness) + skyBlue * 0.6F * skyDarkness;

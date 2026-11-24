@@ -25,13 +25,11 @@ public class FastBlocks {
     /** Creates the source of the built-in packs, added to the client pack repository by each loader. */
     public static RepositorySource source() {
         Chloride.LOGGER.info("Registering CHLORIDE built-in packs");
-        final Pack beds = pack("solid_beds", "Chloride: Solid Beds");
         final Pack chests = pack("solid_chests", "Chloride: Solid Chests");
 
         // THE SOURCE RUNS ON EVERY REPOSITORY RELOAD AND THE PACKS ARE REQUIRED, SO EACH ONE FOLLOWS ITS
         // OPTION INSTEAD OF options.txt: A MISSING PACK LEFT CHESTS AND BEDS WITHOUT MODEL (ISSUE #189)
         return consumer -> {
-            if (ChlorideConfig.fastBlocks.beds) consumer.accept(beds);
             if (ChlorideConfig.fastBlocks.chests && CHESTS_USABLE) consumer.accept(chests);
         };
     }

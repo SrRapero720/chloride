@@ -57,6 +57,14 @@ public class SodiumConfigBuilderMixin {
                         .setStorageHandler(STORAGE)
                         .setDefaultValue(100)
                         .setBinding(v -> ChlorideConfig.world.brightness = v, () -> ChlorideConfig.world.brightness));
+
+        OptionInsertions.after(Identifier.parse("sodium:general.graphics_api"),
+                b.createBooleanOption(id("hotswap"))
+                        .setName(Component.translatable("chloride.general.hotswap"))
+                        .setTooltip(Component.translatable("chloride.general.hotswap.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setDefaultValue(false)
+                        .setBinding(v -> ChlorideConfig.fullscreen.hotswap = v, () -> ChlorideConfig.fullscreen.hotswap));
     }
 
     @ModifyReturnValue(method = "buildGeneralPage", at = @At("RETURN"))
@@ -88,17 +96,6 @@ public class SodiumConfigBuilderMixin {
                         .setBinding(v -> {
                             ChlorideConfig.fastBlocks.chests = v;
                             Chloride.PLATFORM.fastBlocksUpdated(true);
-                        }, () -> ChlorideConfig.fastBlocks.chests))
-                .addOption(b.createBooleanOption(id("fastBeds"))
-                        .setName(Component.translatable("chloride.performance.fastbeds.title"))
-                        .setTooltip(Component.translatable("chloride.performance.fastbeds.desc"))
-                        .setStorageHandler(STORAGE)
-                        .setImpact(OptionImpact.MEDIUM)
-                        .setFlags(OptionFlag.REQUIRES_ASSET_RELOAD, OptionFlag.REQUIRES_GAME_RESTART)
-                        .setDefaultValue(false)
-                        .setBinding(v -> {
-                            ChlorideConfig.fastBlocks.beds = v;
-                            Chloride.PLATFORM.fastBlocksUpdated(false);
-                        }, () -> ChlorideConfig.fastBlocks.beds)));
+                        }, () -> ChlorideConfig.fastBlocks.chests)));
     }
 }

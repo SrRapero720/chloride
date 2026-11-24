@@ -10,6 +10,7 @@ import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.api.v0.IrisApi;
 import net.irisshaders.iris.gui.screen.ShaderPackScreen;
+import net.irisshaders.iris.mixin.IrisMixinPlugin;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -47,7 +48,8 @@ public final class IrisShaders {
 
     /** Called while Iris registers its own options, so the swap is in place before its pages are built. */
     public static void integrate(final ConfigBuilder builder) {
-        if (!SaltyConfigBuilder.available()) return;
+        // A GAME THAT BOOTED ON VULKAN LEAVES IRIS WITHOUT ITS SHADER CODE, ITS OWN PAGE ONLY SAYS SO
+        if (!SaltyConfigBuilder.available() || IrisMixinPlugin.usingVulkan) return;
         final SaltyConfigBuilder salty = SaltyConfigBuilder.of(builder);
 
         // THE BUTTON THAT JUMPS INTO IRIS' SCREEN HAS NOTHING LEFT TO OPEN ONCE THE PAGE LIVES HERE
@@ -100,7 +102,7 @@ public final class IrisShaders {
         final ShaderPackScreen screen = new ShaderPackScreen(parent);
         screen.refreshForChangedPack();
         ((ShaderPackScreenAccessor) screen).chloride$optionMenuOpen(true);
-        Minecraft.getInstance().setScreen(screen);
+        Minecraft.getInstance().gui.setScreen(screen);
     }
 
     private static List<String> packs() {

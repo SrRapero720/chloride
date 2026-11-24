@@ -32,7 +32,7 @@ public class ProfilerPieMixin {
         @Inject(method = "extractRenderState", at = @At("HEAD"))
         private void inject$drawChart(final GuiGraphicsExtractor graphics, final CallbackInfo ci) {
             if (!ChlorideConfig.ui.profilerPie || !this.minecraft.debugEntries.getCurrentlyEnabled().isEmpty() || !this.minecraft.isGameLoadFinished()) return;
-            if (this.minecraft.options.hideGui && this.minecraft.screen == null) return;
+            if (this.minecraft.gui.hud.isHidden() && this.minecraft.gui.screen() == null) return;
             graphics.nextStratum();
             this.profilerPieChart.setBottomOffset(10);
             this.profilerPieChart.extractRenderState(graphics);

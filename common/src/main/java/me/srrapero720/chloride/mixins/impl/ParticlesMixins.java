@@ -40,14 +40,6 @@ public class ParticlesMixins {
 
     @Mixin(WeatherEffectRenderer.class)
     public static class LevelRendererMixin {
-        @Inject(method = "tickRainParticles", at = @At(value = "HEAD"), cancellable = true)
-        public void inject$tick(final CallbackInfo callbackInfo) {
-            // SPLASHES AND SOUND HAVE THEIR OWN CONDITIONS IN WeatherMixins, THE TICK ONLY STOPS WHEN NEITHER IS WANTED
-            if (!ChlorideConfig.world.weather.enabled || (!ChlorideConfig.particles.rainDrops && !ChlorideConfig.world.weather.sound)) {
-                callbackInfo.cancel();
-            }
-        }
-
         // THE STATE IS EMPTIED AFTER EVERY FRAME, SO SKIPPING ITS EXTRACTION DRAWS NO RAIN AND SAVES THE COLUMN SCAN
         @Inject(method = "extractRenderState", at = @At(value = "HEAD"), cancellable = true)
         private void inject$render(final CallbackInfo ci) {
@@ -60,6 +52,14 @@ public class ParticlesMixins {
     // THE BLOCK BREAK AND HIT PARTICLES LEFT ParticleEngine FOR ClientLevel
     @Mixin(ClientLevel.class)
     public static class ClientLevelMixin {
+        @Inject(method = "tickWeatherEffects", at = @At(value = "HEAD"), cancellable = true)
+        public void inject$tick(final CallbackInfo callbackInfo) {
+            // SPLASHES AND SOUND HAVE THEIR OWN CONDITIONS IN WeatherMixins, THE TICK ONLY STOPS WHEN NEITHER IS WANTED
+            if (!ChlorideConfig.world.weather.enabled || (!ChlorideConfig.particles.rainDrops && !ChlorideConfig.world.weather.sound)) {
+                callbackInfo.cancel();
+            }
+        }
+
         @Inject(method = "addDestroyBlockEffect", at = @At(value = "HEAD"), cancellable = true)
         public void inject$destroy(BlockPos pPos, BlockState pSide, CallbackInfo ci) {
             if (!ChlorideConfig.particles.blockDestroyed) {

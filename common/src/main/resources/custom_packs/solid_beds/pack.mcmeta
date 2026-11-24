@@ -1,7 +1,0 @@
-{
-  "pack": {
-    "description": "Solid beds pack",
-    "min_format": $modpackformat,
-    "max_format": $modpackformat
-  }
-}

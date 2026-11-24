@@ -33,4 +33,9 @@ public final class FabricPlatform implements Platform {
     public void fastBlocksUpdated(final boolean chests) {
         // FABRIC HAS NO EVENT BUS TO ANNOUNCE IT ON
     }
+
+    @Override
+    public void resetGlCaches() {
+        // FABRIC ADDS NO STATE CACHE TO THE ONES OF THE GAME
+    }
 }

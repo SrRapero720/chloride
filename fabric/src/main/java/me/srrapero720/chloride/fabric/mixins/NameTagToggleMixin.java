@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 // THE CALL SITE COVERS EVERY RENDERER, WHATEVER EACH ONE OVERRIDES TO SUBMIT THE NAME
 @Mixin(EntityRenderer.class)
 public class NameTagToggleMixin {
-    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;shouldShowName(Lnet/minecraft/world/entity/Entity;D)Z"))
+    @ModifyExpressionValue(method = "extractNameTags(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;FDD)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;shouldShowName(Lnet/minecraft/world/entity/Entity;D)Z"))
     private boolean chloride$hide(final boolean original) {
         return original && !HideNametag.hidden((EntityRenderer<?, ?>) (Object) this);
     }

@@ -89,7 +89,7 @@ public class Overlay {
     public static void render(final GuiGraphicsExtractor graphics) {
         final var mc = Minecraft.getInstance();
 
-        if (mc.debugEntries.isOverlayVisible() || mc.options.hideGui) return;
+        if (mc.debugEntries.isOverlayVisible() || mc.gui.hud.isHidden()) return;
 
         // PRECALCULATE
         fps = mc.getFps();

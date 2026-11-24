@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "FastBlocksPackMixin",
+    "FrameMixin",
     "NameTagToggleMixin",
     "ZoomMixins$CameraMixin",
     "ZoomMixins$MouseMixin"

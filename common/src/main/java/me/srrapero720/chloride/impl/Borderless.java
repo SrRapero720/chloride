@@ -14,6 +14,11 @@ public class Borderless {
     }
 
     public static void setFullScreenMode(final Mode value) {
+        setFullScreenMode(value, false);
+    }
+
+    /** Sets the window mode, {@code applying} when the settings Apply stores it with a pending graphics hotswap toggle. */
+    public static void setFullScreenMode(final Mode value, final boolean applying) {
         final Minecraft client = Minecraft.getInstance();
         final Options opts = client.options;
         final Window window = client.getWindow();
@@ -30,7 +35,8 @@ public class Borderless {
                 opts.exclusiveFullscreen().set(exclusive);
                 opts.save();
             }
-            if (exclusive != opts.initialExclusiveFullscreen && (changed || previousMode != value)) Config.onGameNeedsRestart();
+            // NO RESTART NOTICE WHILE THE HOTSWAP REBUILDS THE WINDOW WITH IT
+            if (exclusive != opts.exclusiveFullscreenFromStartup && (changed || previousMode != value) && !(applying ? GraphicsEngine.liveAfterApply() : GraphicsEngine.live())) Config.onGameNeedsRestart();
         }
 
         // options.fullscreen.set() ALREADY CALLS window.toggleFullscreen() AS A SIDE-EFFECT WHEN THE

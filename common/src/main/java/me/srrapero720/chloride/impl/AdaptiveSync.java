@@ -26,9 +26,9 @@ public class AdaptiveSync {
         ChlorideConfig.fullscreen.adaptiveSync = mode == Mode.ADAPTIVE;
 
         // THE VANILLA OPTION ONLY FIRES ITS CALLBACK ON VALUE CHANGES; RE-APPLY MANUALLY SO SWITCHING
-        // ON <-> ADAPTIVE (BOTH VSYNC=TRUE) STILL REACHES Window#updateVsync AND THE SWAP-INTERVAL HOOK
+        // ON <-> ADAPTIVE (BOTH VSYNC=TRUE) STILL RECONFIGURES THE SURFACE AND REACHES THE PRESENT MODE HOOKS
         mc.options.enableVsync().set(mode != Mode.OFF);
-        mc.getWindow().updateVsync(mode != Mode.OFF);
+        mc.invalidateSurfaceConfiguration();
     }
 
     public enum Mode { OFF, ON, ADAPTIVE }

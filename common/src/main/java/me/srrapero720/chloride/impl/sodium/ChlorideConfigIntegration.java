@@ -55,7 +55,7 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
                         Component.translatable("chloride.general.screen.exclusive_fullscreen")))
                 .setStorageHandler(STORAGE)
                 .setDefaultValue(Borderless.Mode.WINDOWED)
-                .setBinding(Borderless::setFullScreenMode, () -> ChlorideConfig.fullscreen.mode));
+                .setBinding(mode -> Borderless.setFullScreenMode(mode, true), () -> ChlorideConfig.fullscreen.mode));
 
         // The fullscreen-resolution option originally depended on sodium:general.fullscreen (a boolean). Re-point it
         // at our enum so it (a) keeps a valid dependency and (b) is only usable in true FULLSCREEN mode (borderless
@@ -103,7 +103,7 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
         if (!SettingsScreens.extended()) {
             mod.addPage(builder.createExternalPage()
                     .setName(Component.translatable("chloride.particles.list"))
-                    .setScreenConsumer(current -> Minecraft.getInstance().setScreen(new ParticleListScreen(current))));
+                    .setScreenConsumer(current -> Minecraft.getInstance().gui.setScreen(new ParticleListScreen(current))));
         }
         mod.addPage(EntitiesPage.build(builder));
         mod.addPage(PlayerPage.build(builder));
@@ -120,7 +120,7 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
     // ONLY EXCLUSIVE FULLSCREEN PICKS A VIDEO MODE, AND ONLY WHERE THE PLATFORM LETS THE GAME CHANGE IT
     private static boolean fullscreenResolutionUsable(final ConfigState state) {
         final Monitor monitor = Minecraft.getInstance().getWindow().findBestMonitor();
-        if (monitor == null || monitor.getModeCount() <= 0) return false;
+        if (monitor == null || monitor.modeCount() <= 0) return false;
         final Util.OS os = Util.getPlatform();
         if (os != Util.OS.WINDOWS && os != Util.OS.OSX) return false;
         return state.readEnumOption(FULL_SCREEN, Borderless.Mode.class) == Borderless.Mode.EXCLUSIVE_FULLSCREEN;
@@ -131,8 +131,8 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
         final Monitor monitor = Minecraft.getInstance().getWindow().findBestMonitor();
         if (monitor == null) return List.of();
         final ControlValueFormatter formatter = ControlValueFormatterImpls.resolution();
-        final List<String> entries = new ArrayList<>(monitor.getModeCount() + 1);
-        for (int mode = 0; mode <= monitor.getModeCount(); mode++) entries.add(formatter.format(mode).getString());
+        final List<String> entries = new ArrayList<>(monitor.modeCount() + 1);
+        for (int mode = 0; mode <= monitor.modeCount(); mode++) entries.add(formatter.format(mode).getString());
         return entries;
     }
 
@@ -141,7 +141,7 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
         final Monitor monitor = window.findBestMonitor();
         if (monitor == null) return;
         final int index = resolutions().indexOf(value);
-        window.setPreferredFullscreenVideoMode(index <= 0 ? Optional.empty() : Optional.of(monitor.getMode(index - 1)));
+        window.setPreferredFullscreenVideoMode(index <= 0 ? Optional.empty() : Optional.of(monitor.mode(index - 1)));
         // SODIUM RELIES ON ITS REQUIRES_VIDEOMODE_RELOAD FLAG FOR THIS, WHICH ONLY ITS OWN OPTIONS CARRY
         window.changeFullscreenVideoMode();
     }
@@ -151,7 +151,7 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
         if (entries.isEmpty()) return "";
         final Window window = Minecraft.getInstance().getWindow();
         final Monitor monitor = window.findBestMonitor();
-        final int index = window.getPreferredFullscreenVideoMode().map(mode -> monitor.getVideoModeIndex(mode) + 1).orElse(0);
+        final int index = window.getPreferredFullscreenVideoMode().map(mode -> monitor.indexOfMode(mode) + 1).orElse(0);
         return entries.get(Math.min(index, entries.size() - 1));
     }
 }

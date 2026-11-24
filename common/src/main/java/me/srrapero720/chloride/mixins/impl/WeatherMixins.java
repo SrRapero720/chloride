@@ -9,7 +9,6 @@ import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.Weather;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SkyRenderer;
-import net.minecraft.client.renderer.WeatherEffectRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.sounds.SoundEvent;
@@ -51,14 +50,15 @@ public class WeatherMixins {
         }
     }
 
-    @Mixin(WeatherEffectRenderer.class)
+    // THE RAIN SPLASHES AND SOUNDS OF THE WEATHER RENDERER ARE TICKED BY THE CLIENT LEVEL
+    @Mixin(ClientLevel.class)
     public static class RendererMixin {
-        @WrapWithCondition(method = "tickRainParticles", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V"))
+        @WrapWithCondition(method = "tickWeatherEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V"))
         private boolean wrap$addRainSplash(final ClientLevel level, final ParticleOptions particle, final double x, final double y, final double z, final double xSpeed, final double ySpeed, final double zSpeed) {
             return ChlorideConfig.particles.rainDrops;
         }
 
-        @WrapWithCondition(method = "tickRainParticles", require = 2, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;playLocalSound(Lnet/minecraft/core/BlockPos;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZ)V"))
+        @WrapWithCondition(method = "tickWeatherEffects", require = 2, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;playLocalSound(Lnet/minecraft/core/BlockPos;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZ)V"))
         private boolean wrap$playRainSound(final ClientLevel level, final BlockPos pos, final SoundEvent sound, final SoundSource source, final float volume, final float pitch, final boolean distanceDelay) {
             return Weather.sounds();
         }

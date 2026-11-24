@@ -5,7 +5,7 @@ import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.api.IRenderableEntity;
 import me.srrapero720.chloride.impl.EntityCulling;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.extract.LevelExtractor;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -14,10 +14,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.phys.Vec3;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
@@ -37,8 +39,8 @@ import static me.srrapero720.chloride.Chloride.LOGGER;
 
 public class EntityDistanceCullingMixin {
 
-    @Mixin(LevelRenderer.class)
-    public static class LevelRendererEntityMixin {
+    @Mixin(LevelExtractor.class)
+    public static class LevelExtractorEntityMixin {
         @Redirect(method = "extractVisibleEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;entitiesForRendering()Ljava/lang/Iterable;"))
         public Iterable<Entity> redirect$entitiesForRendering(final ClientLevel instance) {
             // UNLIMITED
@@ -73,16 +75,16 @@ public class EntityDistanceCullingMixin {
             // RENDER DETAILS: VANILLA DECORATIONS ARE SKIPPED HERE, BEFORE THEIR RENDERER DOES ANY WORK.
             // NAMED ARMOR STANDS (SERVER FLOATING TEXT) AND FRAMES HOLDING A MAP ALWAYS RENDER
             final EntityType<?> type = entity.getType();
-            if (!ChlorideConfig.entities.details.armorStands && type == EntityType.ARMOR_STAND && !entity.isCustomNameVisible()) {
+            if (!ChlorideConfig.entities.details.armorStands && type == EntityTypes.ARMOR_STAND && !entity.isCustomNameVisible()) {
                 cir.setReturnValue(false);
                 return;
             }
-            if (!ChlorideConfig.entities.details.paintings && type == EntityType.PAINTING) {
+            if (!ChlorideConfig.entities.details.paintings && type == EntityTypes.PAINTING) {
                 cir.setReturnValue(false);
                 return;
             }
             if (!ChlorideConfig.entities.details.itemFrames && entity instanceof final ItemFrame frame
-                    && (type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME) && frame.getFramedMapId(frame.getItem()) == null) {
+                    && (type == EntityTypes.ITEM_FRAME || type == EntityTypes.GLOW_ITEM_FRAME) && frame.getFramedMapId(frame.getItem()) == null) {
                 cir.setReturnValue(false);
                 return;
             }
@@ -156,11 +158,11 @@ public class EntityDistanceCullingMixin {
         public void render(final CallbackInfoReturnable<BlockEntityRenderState> cir, @Local(argsOnly = true) final BlockEntity tile) {
             // RENDER DETAILS: THE WHOLE RENDERER OF THESE TWO IS THE BOOK AND THE BEAM
             final BlockEntityType<?> type = tile.getType();
-            if (!ChlorideConfig.entities.details.enchantingBook && type == BlockEntityType.ENCHANTING_TABLE) {
+            if (!ChlorideConfig.entities.details.enchantingBook && type == BlockEntityTypes.ENCHANTING_TABLE) {
                 cir.setReturnValue(null);
                 return;
             }
-            if (!ChlorideConfig.entities.details.beaconBeam && type == BlockEntityType.BEACON) {
+            if (!ChlorideConfig.entities.details.beaconBeam && type == BlockEntityTypes.BEACON) {
                 cir.setReturnValue(null);
                 return;
             }

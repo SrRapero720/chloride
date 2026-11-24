@@ -9,9 +9,11 @@ import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.components.tabs.TabManager;
-import net.minecraft.client.gui.components.tabs.TabNavigationBar;
+import net.minecraft.client.gui.layouts.FrameLayout;
+import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -29,7 +31,7 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
     private static final int FOOTER_HEIGHT = 32;
     private static final int GAP = 4;
 
-    private TabNavigationBar tabs;
+    private MenuTabBar tabs;
     private EditBox search;
     private Button reset;
     private Button undo;
@@ -59,8 +61,8 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
             }
         };
         final PageTab[] pageTabs = pages.stream().map(PageTab::new).toArray(PageTab[]::new);
-        this.tabs = TabNavigationBar.builder(manager, this.width).addTabs(pageTabs).build();
-        this.tabs.arrangeElements();
+        this.tabs = MenuTabBar.builder(manager, this.width).addTabs(pageTabs).build();
+        this.tabs.arrangeElements(this.width);
         this.addRenderableWidget(this.tabs);
         this.tabs.selectTab(Math.max(0, pages.indexOf(this.page())), false);
         return TAB_HEIGHT;
@@ -186,5 +188,11 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
 
         @Override
         public void doLayout(final ScreenRectangle rectangle) {}
+
+        // ONLY THE FRIENDS OVERLAY ASKS A TAB FOR ITS LAYOUT, THE CONTROLS OF A PAGE LIVE IN THE LIST
+        @Override
+        public Layout getLayout() {
+            return new FrameLayout();
+        }
     }
 }

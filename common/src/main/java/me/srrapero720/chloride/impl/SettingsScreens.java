@@ -33,7 +33,7 @@ public class SettingsScreens {
         ChlorideConfig.write();
         SaltyOptions.clear();
         ConfigManager.registerConfigsLate();
-        Minecraft.getInstance().setScreen(next.screen(prev));
+        Minecraft.getInstance().gui.setScreen(next.screen(prev));
     }
 
     public enum Style {
