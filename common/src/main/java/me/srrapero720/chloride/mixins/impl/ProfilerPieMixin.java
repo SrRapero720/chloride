@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import me.srrapero720.chloride.ChlorideConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.client.gui.components.debugchart.ProfilerPieChart;
 import org.spongepowered.asm.mixin.Final;
@@ -29,13 +29,13 @@ public class ProfilerPieMixin {
         @Shadow @Final private Minecraft minecraft;
         @Shadow @Final private ProfilerPieChart profilerPieChart;
 
-        @Inject(method = "render", at = @At("HEAD"))
-        private void inject$drawChart(final GuiGraphics graphics, final CallbackInfo ci) {
+        @Inject(method = "extractRenderState", at = @At("HEAD"))
+        private void inject$drawChart(final GuiGraphicsExtractor graphics, final CallbackInfo ci) {
             if (!ChlorideConfig.ui.profilerPie || !this.minecraft.debugEntries.getCurrentlyEnabled().isEmpty() || !this.minecraft.isGameLoadFinished()) return;
             if (this.minecraft.options.hideGui && this.minecraft.screen == null) return;
             graphics.nextStratum();
             this.profilerPieChart.setBottomOffset(10);
-            this.profilerPieChart.render(graphics);
+            this.profilerPieChart.extractRenderState(graphics);
         }
     }
 }

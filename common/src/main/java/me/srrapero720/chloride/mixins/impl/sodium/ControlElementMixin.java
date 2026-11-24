@@ -8,7 +8,7 @@ import net.caffeinemc.mods.sodium.client.gui.ColorTheme;
 import net.caffeinemc.mods.sodium.client.gui.options.control.AbstractOptionList;
 import net.caffeinemc.mods.sodium.client.gui.options.control.ControlElement;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -25,9 +25,9 @@ public abstract class ControlElementMixin {
 
     @Shadow public abstract Option getOption();
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE",
-            target = "Lnet/caffeinemc/mods/sodium/client/gui/options/control/ControlElement;drawString(Lnet/minecraft/client/gui/GuiGraphics;Ljava/lang/String;III)V"))
-    private void chloride$accentHoveredLabel(final ControlElement self, final GuiGraphics graphics, final String label, final int x, final int y,
+    @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE",
+            target = "Lnet/caffeinemc/mods/sodium/client/gui/options/control/ControlElement;drawString(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Ljava/lang/String;III)V"))
+    private void chloride$accentHoveredLabel(final ControlElement self, final GuiGraphicsExtractor graphics, final String label, final int x, final int y,
                                              final int color, final Operation<Void> original) {
         if (!(this.list instanceof SettingsList) || !self.isHovered() || !this.getOption().isEnabled()) {
             original.call(self, graphics, label, x, y, color);

@@ -6,7 +6,7 @@ import net.caffeinemc.mods.sodium.client.gui.Layout;
 import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 import java.util.function.BooleanSupplier;
@@ -56,7 +56,7 @@ public final class ReeseTabButton extends TabButton {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
         this.hovered = this.isMouseOver(mouseX, mouseY);
         final boolean selected = this.selected();
         this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), this.header
@@ -72,7 +72,7 @@ public final class ReeseTabButton extends TabButton {
         this.drawFocus(graphics);
     }
 
-    private void renderHeader(final GuiGraphics graphics, final boolean selected) {
+    private void renderHeader(final GuiGraphicsExtractor graphics, final boolean selected) {
         final int color = selected ? this.mod.theme().themeLighter : Colors.FOREGROUND;
         final int offset = this.mod.icon() == null ? Layout.OPTION_TEXT_SIDE_PADDING
                 : VideoSettingsScreen.renderIconWithSpacing(graphics, this.mod.icon(), color, this.mod.iconMonochrome(),
@@ -84,7 +84,7 @@ public final class ReeseTabButton extends TabButton {
                 this.mod.theme().themeDarker);
     }
 
-    private void renderPage(final GuiGraphics graphics, final boolean selected) {
+    private void renderPage(final GuiGraphicsExtractor graphics, final boolean selected) {
         final int color = selected ? this.mod.theme().themeLighter
                 : this.hovered ? this.mod.theme().theme : this.mod.theme().themeDarker;
         final String text = this.truncateTextToFit(this.label.getString(), this.getWidth() - PAGE_TEXT_X - Layout.OPTION_TEXT_SIDE_PADDING);

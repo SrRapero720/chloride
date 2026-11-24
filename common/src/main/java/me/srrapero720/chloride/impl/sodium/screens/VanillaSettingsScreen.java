@@ -7,7 +7,7 @@ import net.caffeinemc.mods.sodium.client.config.structure.ModOptions;
 import net.caffeinemc.mods.sodium.client.config.structure.Page;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.components.tabs.TabManager;
@@ -161,7 +161,7 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
     }
 
     @Override
-    protected void renderLayout(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+    protected void renderLayout(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR,
                 0, this.height - FOOTER_HEIGHT - 2, 0.0f, 0.0f, this.width, 2, 32, 2);
     }

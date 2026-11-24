@@ -19,7 +19,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FogType;
 import org.joml.Vector3fc;
-import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,10 +29,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class FogAndBandMixin {
     @Unique private static final float FOG_END = 1_000_000.0F;
 
-    // RUNS AFTER EVERY ENVIRONMENT AND THE NEOFORGE FOG EVENT FILLED THE FogData AND BEFORE THE BUFFER READS IT,
-    // SODIUM COPIES IT LATER FOR ITS TERRAIN. FLUIDS, BLINDNESS AND DARKNESS PICK OTHER ENVIRONMENTS AND STAY UNTOUCHED
-    @Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getDevice()Lcom/mojang/blaze3d/systems/GpuDevice;"))
-    private void inject$fogToggle_fogDistance(final Camera camera, final int renderDistance, final DeltaTracker deltaTracker, final float darkenWorldAmount, final ClientLevel clientLevel, final CallbackInfoReturnable<Vector4f> cir, @Local final FogData fogData) {
+    // RUNS AFTER EVERY ENVIRONMENT AND THE NEOFORGE FOG EVENT FILLED THE FogData, WHICH THE RENDER STATE KEEPS FOR THE BUFFER
+    // SODIUM COPIES IT FOR ITS TERRAIN AT THE SAME RETURN, AFTER THIS LOWER PRIORITY
+    // FLUIDS, BLINDNESS AND DARKNESS PICK OTHER ENVIRONMENTS AND STAY UNTOUCHED
+    @Inject(method = "setupFog", at = @At("RETURN"))
+    private void inject$fogToggle_fogDistance(final Camera camera, final int renderDistance, final DeltaTracker deltaTracker, final float darkenWorldAmount, final ClientLevel clientLevel, final CallbackInfoReturnable<FogData> cir, @Local final FogData fogData) {
         if (camera.getFluidInCamera() != FogType.NONE) return;
         if (camera.entity() instanceof final LivingEntity entity && (entity.hasEffect(MobEffects.BLINDNESS) || entity.hasEffect(MobEffects.DARKNESS))) return;
 

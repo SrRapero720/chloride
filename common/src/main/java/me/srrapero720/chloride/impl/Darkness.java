@@ -5,9 +5,8 @@ import me.srrapero720.chloride.ChlorideConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.Lightmap;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffects;
@@ -83,7 +82,7 @@ public class Darkness {
 
 	public static void updateLuminance(final float tickDelta, final Minecraft client, final GameRenderer gameRenderer, final float prevFlicker) {
 		final ClientLevel level = client.level;
-        if (level == null) return;
+        if (level == null || client.player == null) return;
 
         final boolean isDarkOnLevel = Darkness.isDark(level);
 
@@ -115,7 +114,7 @@ public class Darkness {
             float min = Math.max(skyFactor * 0.05f, value);
             final float rawAmbient = ambient * skyFactor;
             final float minAmbient = rawAmbient * (1 - min) + min;
-            final float skyBase = LightTexture.getBrightness(dim, skyIndex) * minAmbient;
+            final float skyBase = Lightmap.getBrightness(dim, skyIndex) * minAmbient;
 
             min = Math.max(0.35f * skyFactor, value);
             final float v = skyBase * (rawAmbient * (1 - min) + min);
@@ -123,8 +122,8 @@ public class Darkness {
             float skyGreen = v;
             float skyBlue = skyBase;
 
-            if (gameRenderer.getDarkenWorldAmount(tickDelta) > 0.0F) {
-                final float skyDarkness = gameRenderer.getDarkenWorldAmount(tickDelta);
+            if (gameRenderer.getBossOverlayWorldDarkening(tickDelta) > 0.0F) {
+                final float skyDarkness = gameRenderer.getBossOverlayWorldDarkening(tickDelta);
                 skyRed = skyRed * (1.0F - skyDarkness) + skyRed * 0.7F * skyDarkness;
                 skyGreen = skyGreen * (1.0F - skyDarkness) + skyGreen * 0.6F * skyDarkness;
                 skyBlue = skyBlue * (1.0F - skyDarkness) + skyBlue * 0.6F * skyDarkness;
@@ -136,7 +135,7 @@ public class Darkness {
                 blockFactor = 1f - blockIndex / 15f;
                 blockFactor = 1 - blockFactor * blockFactor * blockFactor * blockFactor;
 
-                final float blockBase = blockFactor * LightTexture.getBrightness(dim, blockIndex) * (prevFlicker * 0.1F + 1.5F);
+                final float blockBase = blockFactor * Lightmap.getBrightness(dim, blockIndex) * (prevFlicker * 0.1F + 1.5F);
                 min = 0.4f * blockFactor;
                 final float blockGreen = blockBase * ((blockBase * (1 - min) + min) * (1 - min) + min);
                 final float blockBlue = blockBase * (blockBase * blockBase * (1 - min) + min);
@@ -196,54 +195,37 @@ public class Darkness {
     }
 
     /** Fills the 16x16 lightmap like lightmap.fsh does with the inputs of its LightmapInfo uniform, darkening every pixel. */
-    public static void fillLightmap(final NativeImage pixels, final float ambientLight, final float skyFactor, final float blockFactor, final float nightVision,
-                                    final float darknessScale, final float darkenWorld, final float brightness, final int skyLightColor, final Vector3fc ambientColor) {
-        final float skyR = ARGB.redFloat(skyLightColor);
-        final float skyG = ARGB.greenFloat(skyLightColor);
-        final float skyB = ARGB.blueFloat(skyLightColor);
+    public static void fillLightmap(final NativeImage pixels, final float skyFactor, final float blockFactor, final float nightVision, final float darknessScale,
+                                    final float darkenWorld, final float brightness, final Vector3fc blockLightTint, final Vector3fc skyLightColor,
+                                    final Vector3fc ambientColor, final Vector3fc nightVisionColor) {
+        // THE AMBIENT COLOR IS THE FLOOR OF EVERY PIXEL, THE NIGHT VISION COLOR WHERE THAT ONE IS BRIGHTER
+        final float ambientR = Math.max(ambientColor.x(), nightVisionColor.x() * nightVision);
+        final float ambientG = Math.max(ambientColor.y(), nightVisionColor.y() * nightVision);
+        final float ambientB = Math.max(ambientColor.z(), nightVisionColor.z() * nightVision);
 
         // X IS THE BLOCK LIGHT AND Y THE SKY LIGHT, THE SAME LAYOUT THE SHADER WRITES
         for (int sky = 0; sky < 16; sky++) {
-            final float skyBright = LightTexture.getBrightness(0.0F, sky) * skyFactor;
+            final float skyLevel = sky / 15.0F;
+            final float skyBright = skyLevel / (4.0F - 3.0F * skyLevel) * skyFactor;
 
             for (int block = 0; block < 16; block++) {
-                final float blockBright = LightTexture.getBrightness(0.0F, block) * blockFactor;
+                final float blockLevel = block / 15.0F;
+                final float blockBright = blockLevel / (4.0F - 3.0F * blockLevel) * blockFactor;
+                // THE TINT OF THE BLOCK LIGHT FADES TO WHITE TOWARDS BOTH ENDS OF THE LIGHT RANGE
+                final float parabola = 2.0F * blockLevel - 1.0F;
+                final float white = 0.9F * parabola * parabola;
 
-                // "CUBIC NONSENSE": BLOCK LIGHT DIPS TO YELLOWISH IN THE MIDDLE, WHITE WHEN SATURATED
-                float r = blockBright;
-                float g = blockBright * ((blockBright * 0.6F + 0.4F) * 0.6F + 0.4F);
-                float b = blockBright * (blockBright * blockBright * 0.6F + 0.4F);
+                float r = ambientR + skyLightColor.x() * skyBright + Mth.lerp(white, blockLightTint.x(), 1.0F) * blockBright;
+                float g = ambientG + skyLightColor.y() * skyBright + Mth.lerp(white, blockLightTint.y(), 1.0F) * blockBright;
+                float b = ambientB + skyLightColor.z() * skyBright + Mth.lerp(white, blockLightTint.z(), 1.0F) * blockBright;
 
-                r = Mth.lerp(ambientLight, r, ambientColor.x()) + skyR * skyBright;
-                g = Mth.lerp(ambientLight, g, ambientColor.y()) + skyG * skyBright;
-                b = Mth.lerp(ambientLight, b, ambientColor.z()) + skyB * skyBright;
+                r = Mth.lerp(darkenWorld, r, r * 0.7F);
+                g = Mth.lerp(darkenWorld, g, g * 0.6F);
+                b = Mth.lerp(darkenWorld, b, b * 0.6F);
 
-                r = Mth.lerp(0.04F, r, 0.75F);
-                g = Mth.lerp(0.04F, g, 0.75F);
-                b = Mth.lerp(0.04F, b, 0.75F);
-
-                if (ambientLight == 0.0F) {
-                    r = Mth.lerp(darkenWorld, r, r * 0.7F);
-                    g = Mth.lerp(darkenWorld, g, g * 0.6F);
-                    b = Mth.lerp(darkenWorld, b, b * 0.6F);
-                }
-
-                if (nightVision > 0.0F) {
-                    // SCALE UP UNIFORMLY UNTIL 1.0 IS HIT BY ONE OF THE CHANNELS
-                    final float max = Math.max(r, Math.max(g, b));
-                    if (max > 0.0F && max < 1.0F) {
-                        final float scale = 1.0F / max;
-                        r = Mth.lerp(nightVision, r, r * scale);
-                        g = Mth.lerp(nightVision, g, g * scale);
-                        b = Mth.lerp(nightVision, b, b * scale);
-                    }
-                }
-
-                if (ambientLight == 0.0F) {
-                    r -= darknessScale;
-                    g -= darknessScale;
-                    b -= darknessScale;
-                }
+                r -= darknessScale;
+                g -= darknessScale;
+                b -= darknessScale;
 
                 r = Mth.clamp(r, 0.0F, 1.0F);
                 g = Mth.clamp(g, 0.0F, 1.0F);
@@ -258,10 +240,6 @@ public class Darkness {
                     g = Mth.lerp(brightness, g, g * scale);
                     b = Mth.lerp(brightness, b, b * scale);
                 }
-
-                r = Mth.lerp(0.04F, r, 0.75F);
-                g = Mth.lerp(0.04F, g, 0.75F);
-                b = Mth.lerp(0.04F, b, 0.75F);
 
                 // THE GPU TARGET CLAMPS FOR FREE, HERE A BRIGHTNESS ABOVE 100% WOULD SPILL A CHANNEL INTO ITS NEIGHBOUR
                 r = Mth.clamp(r, 0.0F, 1.0F);

@@ -7,7 +7,7 @@ import net.caffeinemc.mods.sodium.client.gui.Layout;
 import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractParentWidget;
 import net.caffeinemc.mods.sodium.client.gui.widgets.ScrollbarWidget;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
@@ -87,12 +87,12 @@ public final class ReeseTabRail extends AbstractParentWidget {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
         this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), 0x30000000);
         graphics.enableScissor(this.getX(), this.getY(), this.getLimitX(), this.getLimitY());
-        for (final ReeseTabButton button: this.buttons) button.render(graphics, mouseX, mouseY, delta);
+        for (final ReeseTabButton button: this.buttons) button.extractRenderState(graphics, mouseX, mouseY, delta);
         graphics.disableScissor();
-        if (this.scrollbar.canScroll()) this.scrollbar.render(graphics, mouseX, mouseY, delta);
+        if (this.scrollbar.canScroll()) this.scrollbar.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
     @Override

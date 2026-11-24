@@ -8,7 +8,7 @@ import net.caffeinemc.mods.sodium.client.config.structure.Page;
 import net.caffeinemc.mods.sodium.client.gui.Layout;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.util.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
@@ -48,7 +48,7 @@ public class ChlorideSettingsScreen extends SaltySettingsScreen {
     }
 
     @Override
-    protected void renderLayout(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+    protected void renderLayout(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
         if (this.modRibbonBottom > 0) {
             graphics.fill(this.getX(), this.modRibbonBottom - 1, this.getLimitX(), this.modRibbonBottom, this.accent());
         }

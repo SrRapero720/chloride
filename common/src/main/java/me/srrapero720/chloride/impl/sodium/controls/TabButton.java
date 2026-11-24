@@ -8,7 +8,7 @@ import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractWidget;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -89,7 +89,7 @@ public abstract class TabButton extends AbstractWidget {
         return this.y == null ? super.getY() : this.y.getAsInt();
     }
 
-    protected final void drawFocus(final GuiGraphics graphics) {
+    protected final void drawFocus(final GuiGraphicsExtractor graphics) {
         if (this.isFocused()) {
             this.drawBorder(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), Colors.BUTTON_BORDER);
         }

@@ -1,17 +1,19 @@
 package me.srrapero720.chloride.mixins.impl.sodium;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import me.srrapero720.chloride.ChlorideConfig;
 import net.caffeinemc.mods.sodium.client.model.light.data.LightDataAccess;
 import net.caffeinemc.mods.sodium.client.model.light.data.QuadLightData;
 import net.caffeinemc.mods.sodium.client.model.light.smooth.SmoothLightPipeline;
 import net.caffeinemc.mods.sodium.client.model.quad.ModelQuadView;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockModelLighter;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.DirtPathBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
@@ -31,13 +33,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(SmoothLightPipeline.class)
 public class ShadowyBlocksMixin {
     @Shadow @Final private LightDataAccess lightCache;
-    // CREATED BY THE THREAD THAT LIGHTS, ITS LIGHT CACHE IS THE THREAD LOCAL ONE OF ModelBlockRenderer
-    @Unique private ModelBlockRenderer.AmbientOcclusionRenderStorage chloride$vanillaFace;
+    // CREATED BY THE THREAD THAT LIGHTS, ITS LIGHT CACHE IS THE THREAD LOCAL ONE OF BlockModelLighter
+    @Unique private BlockModelLighter chloride$vanillaFace;
+    @Unique private final QuadInstance chloride$vanillaLight = new QuadInstance();
     @Unique private final Vector3f[] chloride$vertices = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
-    // ONE QUAD PER FACING ON THE VERTICES ABOVE, WHICH EVERY PATH QUAD REWRITES. SAFE AS THE PIPELINE NEVER LEAVES ITS THREAD
-    @Unique private final BakedQuad[] chloride$shapes = new BakedQuad[6];
+    // ONE QUAD PER FACING AND SHADE FLAG ON THE VERTICES ABOVE, WHICH EVERY PATH QUAD REWRITES. SAFE AS THE PIPELINE NEVER LEAVES ITS THREAD
+    @Unique private final BakedQuad[] chloride$shapes = new BakedQuad[12];
     @Unique private float chloride$shadowyness; // OF THE BLOCK BEING LIT, 0 LEAVES SODIUM'S BLEND AS IS
 
+    // NEOFORGE DEPRECATES THE VANILLA CONSTRUCTOR OF BakedQuad.MaterialInfo FOR ONE OF ITS OWN, WHICH THE SHARED CODE CANNOT CALL
+    @SuppressWarnings("deprecation")
     @Inject(method = "calculate", at = @At("HEAD"), cancellable = true)
     private void inject$calculate(final ModelQuadView quad, final BlockPos pos, final QuadLightData out, final Direction cullFace, final Direction lightFace, final boolean shade, final boolean enhanced, final CallbackInfo ci) {
         final ChlorideConfig.WorldConfig.ShadingConfig config = ChlorideConfig.world.shading;
@@ -48,17 +53,19 @@ public class ShadowyBlocksMixin {
         final BlockState state = level.getBlockState(pos);
         final boolean path = state.getBlock() instanceof DirtPathBlock;
         if (path && config.vanillaPaths) {
-            // VANILLA READS THE SHAPE OF THE FACE FROM A BAKED QUAD, ONLY ITS POSITIONS AND DIRECTION MATTER THERE
+            // VANILLA READS THE SHAPE OF THE FACE FROM A BAKED QUAD, ONLY ITS POSITIONS, DIRECTION AND SHADE FLAG MATTER THERE
             final Vector3f[] vertices = this.chloride$vertices;
             for (int i = 0; i < 4; i++) vertices[i].set(quad.getX(i), quad.getY(i), quad.getZ(i));
-            final int side = lightFace.ordinal();
-            if (this.chloride$shapes[side] == null) this.chloride$shapes[side] = new BakedQuad(vertices[0], vertices[1], vertices[2], vertices[3], 0L, 0L, 0L, 0L, -1, lightFace, null, false, 0);
-            if (this.chloride$vanillaFace == null) this.chloride$vanillaFace = new ModelBlockRenderer.AmbientOcclusionRenderStorage();
-            final ModelBlockRenderer.AmbientOcclusionRenderStorage face = this.chloride$vanillaFace;
-            ModelBlockRenderer.calculateShape(level, state, pos, this.chloride$shapes[side], face);
-            face.calculate(level, state, pos, lightFace, shade);
-            System.arraycopy(face.brightness, 0, out.br, 0, 4);
-            System.arraycopy(face.lightmap, 0, out.lm, 0, 4);
+            final int side = shade ? lightFace.ordinal() + 6 : lightFace.ordinal();
+            if (this.chloride$shapes[side] == null) this.chloride$shapes[side] = new BakedQuad(vertices[0], vertices[1], vertices[2], vertices[3], 0L, 0L, 0L, 0L, lightFace, new BakedQuad.MaterialInfo(null, null, null, -1, shade, 0));
+            if (this.chloride$vanillaFace == null) this.chloride$vanillaFace = new BlockModelLighter();
+            final QuadInstance light = this.chloride$vanillaLight;
+            this.chloride$vanillaFace.prepareQuadAmbientOcclusion(level, state, pos, this.chloride$shapes[side], light);
+            // THE BRIGHTNESS COMES BACK AS A GRAY COLOR, EVERY CHANNEL CARRIES IT
+            for (int i = 0; i < 4; i++) {
+                out.br[i] = ARGB.redFloat(light.getColor(i));
+                out.lm[i] = light.getLightCoords(i);
+            }
             ci.cancel();
             return;
         }

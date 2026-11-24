@@ -6,7 +6,7 @@ import me.srrapero720.chloride.ChlorideConfig;
 import mezz.jei.gui.input.GuiTextFieldFilter;
 import mezz.jei.gui.overlay.IngredientListOverlay;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,18 +26,23 @@ public class JeiOverlayMixin {
     @Shadow @Final private GuiTextFieldFilter searchField;
 
     // GRID DRAW CALL: <= 19.28 (IngredientGridWithNavigation), 19.32-19.39 (draw) AND 19.42+ (drawForeground)
+    // JEI 29.19 OF 26.1.2 CALLS drawForeground AND drawBackground ON THE INTERFACE OUTSIDE THE ingredients PACKAGE
     @WrapWithCondition(method = {"drawScreen", "drawForeground"}, at = {
-            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IngredientGridWithNavigation;draw(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
-            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IIngredientListOverlayContents;draw(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
-            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/ingredients/IIngredientListOverlayContents;drawForeground(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphics;IIF)V")
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IngredientGridWithNavigation;draw(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"),
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IIngredientListOverlayContents;draw(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"),
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IIngredientListOverlayContents;drawForeground(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"),
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/ingredients/IIngredientListOverlayContents;drawForeground(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V")
     }, require = 0, expect = 0)
-    private boolean wrap$drawGrid(@Coerce final Object contents, final Minecraft minecraft, final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
+    private boolean wrap$drawGrid(@Coerce final Object contents, final Minecraft minecraft, final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
         return !this.chloride$hidden();
     }
 
     // GRID BACKGROUND: 19.42-19.57 DRAWS IT DIRECTLY, 19.64+ QUEUES A PANEL WHEN IT IS ENABLED
-    @WrapWithCondition(method = "drawBackground", at = @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/ingredients/IIngredientListOverlayContents;drawBackground(Lnet/minecraft/client/gui/GuiGraphics;)V"), require = 0, expect = 0)
-    private boolean wrap$drawGridBackground(@Coerce final Object contents, final GuiGraphics graphics) {
+    @WrapWithCondition(method = "drawBackground", at = {
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IIngredientListOverlayContents;drawBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"),
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/ingredients/IIngredientListOverlayContents;drawBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V")
+    }, require = 0, expect = 0)
+    private boolean wrap$drawGridBackground(@Coerce final Object contents, final GuiGraphicsExtractor graphics) {
         return !this.chloride$hidden();
     }
 
@@ -60,12 +65,12 @@ public class JeiOverlayMixin {
 
     // THE HINT RIDES ON THE SEARCH FIELD DRAW CALL, WHICH ONLY RUNS WHILE THE FIELD IS ON SCREEN
     @Inject(method = {"drawScreen", "drawForeground"}, at = {
-            @At(value = "INVOKE", target = "Lmezz/jei/gui/input/GuiTextFieldFilter;renderWidget(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
-            @At(value = "INVOKE", target = "Lmezz/jei/gui/input/GuiTextFieldFilter;drawForeground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V")
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/input/GuiTextFieldFilter;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"),
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/input/GuiTextFieldFilter;extractForegroundRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V")
     }, require = 0, expect = 0)
-    private void inject$drawHint(final Minecraft minecraft, final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks, final CallbackInfo ci) {
+    private void inject$drawHint(final Minecraft minecraft, final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks, final CallbackInfo ci) {
         if (ChlorideConfig.ui.hideJREMIHint || !this.chloride$hidden()) return;
-        graphics.drawCenteredString(minecraft.font, Component.translatable("chloride.jei.message"), this.searchField.getX() + (this.searchField.getWidth() / 2), graphics.guiHeight() / 2, 0xFFFFFFFF);
+        graphics.centeredText(minecraft.font, Component.translatable("chloride.jei.message"), this.searchField.getX() + (this.searchField.getWidth() / 2), graphics.guiHeight() / 2, 0xFFFFFFFF);
     }
 
     @Unique

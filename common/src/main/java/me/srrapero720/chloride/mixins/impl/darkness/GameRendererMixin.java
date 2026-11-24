@@ -4,7 +4,8 @@ import me.srrapero720.chloride.impl.Darkness;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.LightmapRenderStateExtractor;
+import net.minecraft.client.renderer.state.GameRenderState;
 import net.minecraft.util.profiling.Profiler;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,14 +16,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
-    @Shadow @Final public LightTexture lightTexture;
+    @Shadow @Final private LightmapRenderStateExtractor lightmapRenderStateExtractor;
+    @Shadow @Final private GameRenderState gameRenderState;
     @Shadow @Final public Minecraft minecraft;
 
-    @Inject(method = "renderLevel", at = @At(value = "HEAD"))
-    private void inject$renderLevel(DeltaTracker p_348589_, CallbackInfo ci) {
-        if (this.lightTexture.updateLightTexture) {
+    // THE LIGHTMAP IS UPDATED BEFORE THE LEVEL RENDER NOW, SO THE LUMINANCE IS COMPUTED RIGHT BEFORE THAT UPDATE
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/Lightmap;render(Lnet/minecraft/client/renderer/state/LightmapRenderState;)V"))
+    private void inject$renderLevel(final DeltaTracker p_348589_, final boolean advanceGameTime, final CallbackInfo ci) {
+        if (this.gameRenderState.lightmapRenderState.needsUpdate) {
             Profiler.get().push("darkenLightTexture");
-            Darkness.updateLuminance(p_348589_.getGameTimeDeltaTicks(), this.minecraft, (GameRenderer) (Object) this, this.lightTexture.blockLightRedFlicker);
+            Darkness.updateLuminance(p_348589_.getGameTimeDeltaTicks(), this.minecraft, (GameRenderer) (Object) this, this.lightmapRenderStateExtractor.blockLightFlicker);
             Profiler.get().pop();
         }
     }

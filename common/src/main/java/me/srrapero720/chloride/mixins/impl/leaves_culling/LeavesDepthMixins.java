@@ -4,10 +4,10 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import me.srrapero720.chloride.impl.LeavesCulling;
 import net.caffeinemc.mods.sodium.client.render.model.AbstractBlockRenderContext;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -39,8 +39,8 @@ public class LeavesDepthMixins {
     // KNOWS NO POSITION, SO THE FACE COMES BACK HERE. NEOFORGE RENDERS THROUGH ITS OWN OVERLOAD (LeavesDepthMixin THERE)
     @Mixin(ModelBlockRenderer.class)
     public static class VanillaMixin {
-        @ModifyReturnValue(method = "shouldRenderFace(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;ZLnet/minecraft/core/Direction;Lnet/minecraft/core/BlockPos;)Z", at = @At("RETURN"))
-        private static boolean chloride$keepShallowLeaves(final boolean render, final BlockAndTintGetter level, final BlockState state, final boolean checkSides, final Direction face, final BlockPos neighbor) {
+        @ModifyReturnValue(method = "shouldRenderFace(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/core/BlockPos;)Z", at = @At("RETURN"))
+        private boolean chloride$keepShallowLeaves(final boolean render, final BlockAndTintGetter level, final BlockState state, final Direction face, final BlockPos neighbor) {
             // THE CHEAP TESTS GO FIRST, THE LEAVES CHECK ALSO SPARES THE POSITION OF EVERY OTHER BLOCK
             return render || (state.getBlock() instanceof LeavesBlock && LeavesCulling.shallow(state, level, neighbor.relative(face.getOpposite()), face, null)
                     && state.skipRendering(level.getBlockState(neighbor), face));

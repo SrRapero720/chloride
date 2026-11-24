@@ -3,7 +3,7 @@ package me.srrapero720.chloride.impl.sodium.controls;
 import net.caffeinemc.mods.sodium.client.gui.Colors;
 import net.caffeinemc.mods.sodium.client.gui.widgets.ScrollbarWidget;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.function.IntConsumer;
 
@@ -51,7 +51,7 @@ public class SaltyScrollbar extends ScrollbarWidget {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
         if (!this.canScroll()) return;
 
         this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), TRACK_COLOR);

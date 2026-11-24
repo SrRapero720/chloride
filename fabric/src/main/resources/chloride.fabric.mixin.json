@@ -2,11 +2,11 @@
   "required": true,
   "minVersion": "0.8.5",
   "package": "me.srrapero720.chloride.fabric.mixins",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "client": [
     "FastBlocksPackMixin",
     "NameTagToggleMixin",
-    "ZoomMixins$GameRendererMixin",
+    "ZoomMixins$CameraMixin",
     "ZoomMixins$MouseMixin"
   ]
 }

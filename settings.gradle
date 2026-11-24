@@ -9,7 +9,7 @@ pluginManagement {
     plugins {
         id 'org.gradle.toolchains.foojay-resolver-convention' version foojayversion
         id 'net.neoforged.moddev' version moddevversion
-        id 'net.fabricmc.fabric-loom-remap' version loomversion
+        id 'net.fabricmc.fabric-loom' version loomversion
         id 'me.modmuss50.mod-publish-plugin' version publishpluginversion
     }
 }

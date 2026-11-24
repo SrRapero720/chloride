@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(BeaconRenderer.class)
 public class BeaconBeamMixin {
     // VANILLA GIVES THE LAST BEAM SECTION A FIXED HEIGHT OF 2048 BLOCKS, HERE IT ENDS AT THE TOP OF THE WORLD
-    @ModifyArg(method = "submit(Lnet/minecraft/client/renderer/blockentity/state/BeaconRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+    @ModifyArg(method = "submit(Lnet/minecraft/client/renderer/blockentity/state/BeaconRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/blockentity/BeaconRenderer;submitBeaconBeam(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;FFIII)V"), index = 5)
     private int chloride$limitBeam(final PoseStack poseStack, final SubmitNodeCollector nodeCollector, final float radiusScale, final float animationTime, final int yOffset, final int height, final int color,
                                    @Local(argsOnly = true) final BeaconRenderState renderState) {

@@ -5,7 +5,7 @@ import net.caffeinemc.mods.sodium.client.gui.Colors;
 import net.caffeinemc.mods.sodium.client.gui.Layout;
 import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -85,7 +85,7 @@ public final class PopuliTabButton extends TabButton {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
         this.hovered = this.isMouseOver(mouseX, mouseY);
         final boolean selected = this.selected();
         this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(),
@@ -106,7 +106,7 @@ public final class PopuliTabButton extends TabButton {
         this.drawFocus(graphics);
     }
 
-    private void renderMod(final GuiGraphics graphics, final boolean selected) {
+    private void renderMod(final GuiGraphicsExtractor graphics, final boolean selected) {
         final int color = selected ? this.mod.theme().themeLighter
                 : this.hovered ? this.mod.theme().theme : this.mod.theme().themeDarker;
         int offset = Layout.OPTION_TEXT_SIDE_PADDING;

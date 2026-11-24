@@ -5,7 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -86,7 +86,7 @@ public class Overlay {
     }
 
     /** Draws the overlays over the HUD, called by the HUD hook of each loader. */
-    public static void render(final GuiGraphics graphics) {
+    public static void render(final GuiGraphicsExtractor graphics) {
         final var mc = Minecraft.getInstance();
 
         if (mc.debugEntries.isOverlayVisible() || mc.options.hideGui) return;
@@ -100,7 +100,7 @@ public class Overlay {
         renderOverlays(mc, graphics, mc.font, mc.getWindow().getGuiScale());
     }
 
-    private static void renderOverlays(final Minecraft mc, final GuiGraphics graphics, final Font font, final double guiScale) {
+    private static void renderOverlays(final Minecraft mc, final GuiGraphicsExtractor graphics, final Font font, final double guiScale) {
         if (mc.debugEntries.isOverlayVisible() || mc.getDebugOverlay().showProfilerChart()) return; // No render when F3 is open
 
         final var player = mc.player;
@@ -253,23 +253,23 @@ public class Overlay {
     }
 
     // SHARED SINGLE-LINE DRAW FOR THE SIMPLE OVERLAYS
-    private static void draw(final GuiGraphics graphics, final Font font, final String text, final int argb,
+    private static void draw(final GuiGraphicsExtractor graphics, final Font font, final String text, final int argb,
                              final FPSAlign align, final FPSVAlign verticalAlign, final float marginX, final float marginY,
                              final float availW, final float availH) {
         drawAt(graphics, font, text, argb, posX(font.width(text), align, marginX, availW), posY(font.lineHeight, verticalAlign, marginY, availH));
     }
 
-    private static void drawAt(final GuiGraphics graphics, final Font font, final String text, final int argb, final float x, final float y) {
+    private static void drawAt(final GuiGraphicsExtractor graphics, final Font font, final String text, final int argb, final float x, final float y) {
         if (ChlorideConfig.overlay.contrast == Contrast.BACKGROUND) {
             // BOX ALPHA FOLLOWS THE TEXT ALPHA, SCALED TO THE F3-STYLE BASE (0x90)
             final int box = ((argb >>> 24) * 144 / 255) << 24 | 0x505050;
             graphics.fill((int) x - 2, (int) y - 2, (int) (x + font.width(text)) + 2, (int) y + font.lineHeight + 1, box);
         }
 
-        // VANILLA GuiGraphics ONLY TAKES INT POSITIONS, A TRANSLATION KEEPS THE SUB-PIXEL ONES
+        // VANILLA GuiGraphicsExtractor ONLY TAKES INT POSITIONS, A TRANSLATION KEEPS THE SUB-PIXEL ONES
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
-        graphics.drawString(font, text, 0, 0, argb, ChlorideConfig.overlay.contrast != Contrast.NONE);
+        graphics.text(font, text, 0, 0, argb, ChlorideConfig.overlay.contrast != Contrast.NONE);
         graphics.pose().popMatrix();
     }
 

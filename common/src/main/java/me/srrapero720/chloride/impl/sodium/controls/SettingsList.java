@@ -21,7 +21,7 @@ import net.caffeinemc.mods.sodium.client.gui.widgets.ScrollbarWidget;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.ComponentPath;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
@@ -161,7 +161,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
         this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), BODY_SHADE);
 
         // CULLING: THE FIRST VISIBLE ROW IS LOOKED UP BY OFFSET AND THE LOOP STOPS AT THE BOTTOM OF THE VIEWPORT
@@ -182,11 +182,11 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
                             row.getCenterY() + Layout.REGULAR_TEXT_BASELINE_OFFSET, this.accents[i]);
                 }
             }
-            row.render(graphics, mouseX, mouseY, delta);
+            row.extractRenderState(graphics, mouseX, mouseY, delta);
         }
         graphics.disableScissor();
 
-        this.scrollbar.render(graphics, mouseX, mouseY, delta);
+        this.scrollbar.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
     @Override
@@ -379,7 +379,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         }
 
         @Override
-        public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {}
+        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {}
 
         @Nullable
         @Override
@@ -407,7 +407,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         }
 
         @Override
-        public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), this.background);
             int offset = Layout.OPTION_TEXT_SIDE_PADDING;
             int baseline = Layout.REGULAR_TEXT_BASELINE_OFFSET;

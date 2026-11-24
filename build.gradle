@@ -8,7 +8,7 @@ import java.time.Duration
 plugins {
     // THE LOADER PLUGINS LOAD ONCE HERE SO EVERY SUBPROJECT SHARES THEIR CLASSES
     id 'net.neoforged.moddev' apply false
-    id 'net.fabricmc.fabric-loom-remap' apply false
+    id 'net.fabricmc.fabric-loom' apply false
     id 'me.modmuss50.mod-publish-plugin'
 }
 
@@ -44,10 +44,6 @@ subprojects {
 
     // EVERY REPOSITORY NAMES THE GROUPS IT SERVES, SO NO DEPENDENCY OF ANOTHER ONE GETS ASKED TO IT
     repositories {
-        maven { // PARCHMENT MAPPINGS
-            url = 'https://maven.parchmentmc.org'
-            content { includeGroup 'org.parchmentmc.data' }
-        }
         maven { // SODIUM
             url = 'https://maven.caffeinemc.net/releases'
             content { includeGroupAndSubgroups 'net.caffeinemc' }
@@ -110,7 +106,6 @@ configure(loaders) {
 
     publishMods(release)
     publishMods {
-        // LOADERS WHOSE JAR GOES THROUGH A REMAP TASK POINT THIS AT ITS OUTPUT
         file = tasks.named('jar', Jar).flatMap { it.archiveFile }
         displayName = "$modid-$modversion-$title-$mcversion"
         modLoaders.add(loader)

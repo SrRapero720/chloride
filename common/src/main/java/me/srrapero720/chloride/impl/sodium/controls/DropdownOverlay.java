@@ -6,7 +6,7 @@ import net.caffeinemc.mods.sodium.client.gui.Layout;
 import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractWidget;
 import net.caffeinemc.mods.sodium.client.gui.widgets.ScrollbarWidget;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -66,7 +66,7 @@ public class DropdownOverlay extends AbstractWidget {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
         // OVER EVERY WIDGET OF THE BODY, BUT UNDER THE TOOLTIP THE SCREEN DRAWS AFTERWARDS ON A LAYER OF ITS OWN
         graphics.nextStratum();
         this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), Colors.BACKGROUND_OVERLAY);
@@ -93,7 +93,7 @@ public class DropdownOverlay extends AbstractWidget {
         }
         graphics.disableScissor();
 
-        this.scrollbar.render(graphics, mouseX, mouseY, delta);
+        this.scrollbar.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
     /** Picks the choice under the cursor; {@code false} means the click landed outside and should dismiss it. */

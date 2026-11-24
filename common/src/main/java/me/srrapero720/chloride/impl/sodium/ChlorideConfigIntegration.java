@@ -31,7 +31,7 @@ import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.STORAGE;
 // EACH LOADER NAMES THIS CLASS AS ITS sodium:config_api_user ENTRY POINT IN THE MOD METADATA
 public class ChlorideConfigIntegration implements ConfigEntryPoint {
 
-    private static final Identifier SODIUM_FULLSCREEN = Identifier.parse("sodium:general.fullscreen");
+    private static final Identifier SODIUM_FULLSCREEN = Identifier.parse("sodium:general.fullscreen_mode");
     private static final Identifier SODIUM_FULLSCREEN_RESOLUTION = Identifier.parse("sodium:general.fullscreen_resolution");
     private static final Identifier SODIUM_VSYNC = Identifier.parse("sodium:general.vsync");
     private static final Identifier FULL_SCREEN = id("fullScreen");
@@ -51,7 +51,8 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
                 .setElementNameProvider(EnumOptionBuilder.nameProviderFrom(
                         Component.translatable("chloride.general.screen.windowed"),
                         Component.translatable("chloride.general.screen.borderless"),
-                        Component.translatable("chloride.general.screen.fullscreen")))
+                        Component.translatable("chloride.general.screen.fullscreen"),
+                        Component.translatable("chloride.general.screen.exclusive_fullscreen")))
                 .setStorageHandler(STORAGE)
                 .setDefaultValue(Borderless.Mode.WINDOWED)
                 .setBinding(Borderless::setFullScreenMode, () -> ChlorideConfig.fullscreen.mode));
@@ -116,13 +117,13 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
         }
     }
 
-    // ONLY TRUE FULLSCREEN PICKS A VIDEO MODE, AND ONLY WHERE THE PLATFORM LETS THE GAME CHANGE IT
+    // ONLY EXCLUSIVE FULLSCREEN PICKS A VIDEO MODE, AND ONLY WHERE THE PLATFORM LETS THE GAME CHANGE IT
     private static boolean fullscreenResolutionUsable(final ConfigState state) {
         final Monitor monitor = Minecraft.getInstance().getWindow().findBestMonitor();
         if (monitor == null || monitor.getModeCount() <= 0) return false;
         final Util.OS os = Util.getPlatform();
         if (os != Util.OS.WINDOWS && os != Util.OS.OSX) return false;
-        return state.readEnumOption(FULL_SCREEN, Borderless.Mode.class) == Borderless.Mode.FULLSCREEN;
+        return state.readEnumOption(FULL_SCREEN, Borderless.Mode.class) == Borderless.Mode.EXCLUSIVE_FULLSCREEN;
     }
 
     // THE DROPDOWN ENTRIES ARE SODIUM'S OWN LABELS: THE CURRENT MODE FIRST, THEN EVERY MODE OF THE MONITOR

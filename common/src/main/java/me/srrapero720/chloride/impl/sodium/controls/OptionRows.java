@@ -14,7 +14,7 @@ import net.caffeinemc.mods.sodium.client.gui.options.control.ExternalButtonContr
 import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractParentWidget;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -126,7 +126,7 @@ public final class OptionRows {
             return this.getLimitX();
         }
 
-        protected void drawBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean field) {
+        protected void drawBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final boolean field) {
             this.hovered = this.isMouseOver(mouseX, mouseY);
             this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(),
                     this.hovered ? Colors.BACKGROUND_HOVER : Colors.BACKGROUND_LIGHT);
@@ -134,7 +134,7 @@ public final class OptionRows {
         }
 
         // SAME LABEL FORMATTING SODIUM GIVES ITS CONTROLS: STRUCK THROUGH WHILE DISABLED, ITALIC WHILE MODIFIED
-        protected void drawLabel(final GuiGraphics graphics, final Component name, final boolean enabled, final boolean modified) {
+        protected void drawLabel(final GuiGraphicsExtractor graphics, final Component name, final boolean enabled, final boolean modified) {
             String label = name.getString();
             if (modified) label = label + " *";
             final String fitted = this.truncateTextToFit(label, this.fieldX() - this.getX() - Layout.OPTION_TEXT_SIDE_PADDING * 2);
@@ -144,7 +144,7 @@ public final class OptionRows {
                     !enabled ? Colors.FOREGROUND_DISABLED : this.hovered ? this.theme.theme : Colors.FOREGROUND);
         }
 
-        protected void drawValue(final GuiGraphics graphics, final Component value, final boolean enabled, final int reserved) {
+        protected void drawValue(final GuiGraphicsExtractor graphics, final Component value, final boolean enabled, final int reserved) {
             final int color = enabled ? Colors.FOREGROUND : Colors.FOREGROUND_DISABLED;
             final int available = this.contentLimitX() - this.fieldX() - reserved;
             final int width = this.font.width(value);
@@ -175,7 +175,7 @@ public final class OptionRows {
         }
 
         // DIAMOND PLUS TEXT, THE SHARED LOOK OF EVERY ROW THAT UNFOLDS UNDER AN OPTION
-        protected void drawEntry(final GuiGraphics graphics, final Component marker, final String text, final int textColor, final int reserved) {
+        protected void drawEntry(final GuiGraphicsExtractor graphics, final Component marker, final String text, final int textColor, final int reserved) {
             final int markerX = this.getX() + Layout.OPTION_TEXT_SIDE_PADDING;
             final int textX = markerX + this.font.width(marker) + Layout.OPTION_GROUP_MARGIN;
             this.drawString(graphics, marker, markerX, this.baseline(), this.theme.theme);
@@ -239,7 +239,7 @@ public final class OptionRows {
             return this.reset;
         }
 
-        protected final void drawCheck(final GuiGraphics graphics, final boolean ticked) {
+        protected final void drawCheck(final GuiGraphicsExtractor graphics, final boolean ticked) {
             final boolean enabled = this.option.isEnabled();
             final int x = (this.fieldX() + this.contentLimitX() - Layout.CONTROL_ICON_SIZE) / 2;
             final int y = this.getCenterY() - Layout.CONTROL_ICON_SIZE / 2;
@@ -255,21 +255,21 @@ public final class OptionRows {
             return this.getLimitX() - this.getHeight() * 2;
         }
 
-        protected void drawRow(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+        protected void drawRow(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
             this.drawRow(graphics, mouseX, mouseY, this.option.getName());
         }
 
         // ROWS THAT STAND FOR ONE VALUE OF AN OPTION LABEL THEMSELVES WITH THE VALUE, NOT THE OPTION NAME
-        protected void drawRow(final GuiGraphics graphics, final int mouseX, final int mouseY, final Component name) {
+        protected void drawRow(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final Component name) {
             this.drawBackground(graphics, mouseX, mouseY, true);
             this.drawLabel(graphics, name, this.option.isEnabled(), this.state.changed().getAsBoolean());
-            this.undo.render(graphics, mouseX, mouseY, 0.0f);
-            this.reset.render(graphics, mouseX, mouseY, 0.0f);
+            this.undo.extractRenderState(graphics, mouseX, mouseY, 0.0f);
+            this.reset.extractRenderState(graphics, mouseX, mouseY, 0.0f);
         }
 
         // ONLY STATEFUL OPTIONS CAN HIDE THEIR CONTROL WHILE DISABLED; THE REST ALWAYS SHOW IT
         protected boolean showControl() {
-            return !(this.option instanceof final StatefulOption<?> stateful) || stateful.showControl();
+            return !(this.option instanceof final StatefulOption<?> stateful) || !stateful.shouldHideControl();
         }
 
         @Override
@@ -296,7 +296,7 @@ public final class OptionRows {
         }
 
         @Override
-        public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRow(graphics, mouseX, mouseY);
             if (!this.showControl()) return;
 
@@ -331,7 +331,7 @@ public final class OptionRows {
         }
 
         @Override
-        public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRow(graphics, mouseX, mouseY);
             if (!this.showControl()) return;
 
@@ -419,7 +419,7 @@ public final class OptionRows {
         }
 
         @Override
-        public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRow(graphics, mouseX, mouseY);
             if (!this.showControl()) return;
 
@@ -485,7 +485,7 @@ public final class OptionRows {
         }
 
         @Override
-        public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRow(graphics, mouseX, mouseY);
             if (!this.showControl()) return;
 
@@ -533,7 +533,7 @@ public final class OptionRows {
         }
 
         @Override
-        public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
             final boolean enabled = this.option.isEnabled();
             this.drawBackground(graphics, mouseX, mouseY, true);
             this.drawLabel(graphics, this.option.getName(), enabled, false);
@@ -573,7 +573,7 @@ public final class OptionRows {
         }
 
         @Override
-        public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
             final boolean enabled = this.option.isEnabled();
             this.drawBackground(graphics, mouseX, mouseY, true);
             this.drawLabel(graphics, this.option.getName(), enabled, false);
@@ -618,7 +618,7 @@ public final class OptionRows {
         }
 
         @Override
-        public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRow(graphics, mouseX, mouseY, Component.literal(this.entry));
             if (!this.showControl()) return;
 
@@ -666,12 +666,12 @@ public final class OptionRows {
         }
 
         @Override
-        public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRow(graphics, mouseX, mouseY);
             if (!this.showControl()) return;
             this.box.setEditable(this.option.isEnabled());
             this.box.setY(this.getCenterY() - this.font.lineHeight / 2);
-            this.box.render(graphics, mouseX, mouseY, delta);
+            this.box.extractRenderState(graphics, mouseX, mouseY, delta);
         }
 
         @Override
@@ -704,7 +704,7 @@ public final class OptionRows {
         }
 
         @Override
-        public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRow(graphics, mouseX, mouseY);
             if (!this.showControl()) return;
 
@@ -750,7 +750,7 @@ public final class OptionRows {
         }
 
         @Override
-        public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawBackground(graphics, mouseX, mouseY, false);
             final int removeWidth = this.font.width(REMOVE) + Layout.OPTION_TEXT_SIDE_PADDING;
             this.drawEntry(graphics, this.hovered ? ENTRY_HOVERED : ENTRY, this.entry.toString(),
@@ -803,11 +803,11 @@ public final class OptionRows {
         }
 
         @Override
-        public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawBackground(graphics, mouseX, mouseY, false);
             this.box.setY(this.getCenterY() - this.font.lineHeight / 2);
             this.drawString(graphics, ADD, this.addX(), this.baseline(), this.hovered ? this.theme.theme : Colors.FOREGROUND);
-            super.render(graphics, mouseX, mouseY, delta);
+            super.extractRenderState(graphics, mouseX, mouseY, delta);
         }
 
         private int addX() {

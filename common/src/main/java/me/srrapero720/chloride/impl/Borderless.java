@@ -2,6 +2,7 @@ package me.srrapero720.chloride.impl;
 
 import com.mojang.blaze3d.platform.Window;
 import me.srrapero720.chloride.ChlorideConfig;
+import net.caffeinemc.mods.sodium.client.config.structure.Config;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 
@@ -20,6 +21,17 @@ public class Borderless {
         previousMode = ChlorideConfig.fullscreen.mode;
         ChlorideConfig.fullscreen.mode = value;
         opts.fullscreen().set(value != Mode.WINDOWED);
+        // ONLY THE FULLSCREEN MODES PICK THE KIND OF FULLSCREEN, WHICH GLFW READS WHEN IT CREATES THE WINDOW AND THE NEOFORGE
+        // EARLY WINDOW READS FROM options.txt. A CHANGE IS SAVED RIGHT AWAY AND A KIND THE WINDOW LACKS ASKS FOR A RESTART
+        if (value == Mode.FULLSCREEN || value == Mode.EXCLUSIVE_FULLSCREEN) {
+            final boolean exclusive = value == Mode.EXCLUSIVE_FULLSCREEN;
+            final boolean changed = opts.exclusiveFullscreen().get() != exclusive;
+            if (changed) {
+                opts.exclusiveFullscreen().set(exclusive);
+                opts.save();
+            }
+            if (exclusive != opts.initialExclusiveFullscreen && (changed || previousMode != value)) Config.onGameNeedsRestart();
+        }
 
         // options.fullscreen.set() ALREADY CALLS window.toggleFullscreen() AS A SIDE-EFFECT WHEN THE
         // BOOLEAN CHANGES, SO THIS BRANCH USUALLY NO-OPS. IT ONLY FIRES FOR BORDERLESS <-> FULLSCREEN
@@ -48,27 +60,30 @@ public class Borderless {
         ATTACH, REPLACE, OFF
     }
 
+    // BORDERLESS IS AN UNDECORATED WINDOW OVER THE MONITOR, FULLSCREEN THE SOFT FULLSCREEN OF THE GAME (SODIUM'S "BORDERLESS")
+    // AND EXCLUSIVE_FULLSCREEN TAKES THE MONITOR WITH A RESOLUTION SWITCH
     public enum Mode {
-        WINDOWED, BORDERLESS, FULLSCREEN;
+        WINDOWED, BORDERLESS, FULLSCREEN, EXCLUSIVE_FULLSCREEN;
 
         public static Mode nextOf(final Mode current) {
             return switch (current) {
                 case WINDOWED -> BORDERLESS;
                 case BORDERLESS -> FULLSCREEN;
-                case FULLSCREEN -> WINDOWED;
+                case FULLSCREEN -> EXCLUSIVE_FULLSCREEN;
+                case EXCLUSIVE_FULLSCREEN -> WINDOWED;
             };
         }
 
         public static Mode nextBorderless(final Mode current) {
             return switch (current) {
-                case FULLSCREEN, BORDERLESS -> WINDOWED;
+                case FULLSCREEN, EXCLUSIVE_FULLSCREEN, BORDERLESS -> WINDOWED;
                 case WINDOWED -> BORDERLESS;
             };
         }
 
         public static Mode nextFullscreen(final Mode current) {
             return switch (current) {
-                case FULLSCREEN, BORDERLESS -> WINDOWED;
+                case FULLSCREEN, EXCLUSIVE_FULLSCREEN, BORDERLESS -> WINDOWED;
                 case WINDOWED -> FULLSCREEN;
             };
         }

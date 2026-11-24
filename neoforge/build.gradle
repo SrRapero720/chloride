@@ -4,7 +4,6 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
-// PARCHMENT COMES FROM THE neoForge.parchment.* PROPERTIES
 neoForge {
     version = neoforgeversion
     // THE ACCESS TRANSFORMER SHIPS WITH THE SHARED RESOURCES, MODDEVGRADLE ONLY LOOKS INSIDE THIS PROJECT
@@ -110,7 +109,7 @@ dependencies {
 
     // SODIUM SHIPS 3 ARTIFACTS: -neoforge (PRODUCTION SHELL THAT JARJARS THE REAL MOD), -neoforge-mod (THE REAL MOD)
     // AND -neoforge-api. ON THE DEV CLASSPATH THE SHELL BINDS MODID "sodium" AS A LIBRARY, SO THE RUN LOADS -mod
-    // DIRECTLY PLUS THE SHELL CLASSES WITHOUT MOD METADATA. THE 1.21.11 SHELL NESTS NO FORGIFIED FABRIC API
+    // DIRECTLY PLUS THE SHELL CLASSES WITHOUT MOD METADATA. THE 26.1.2 SHELL NESTS NO FORGIFIED FABRIC API
     compileOnly "net.caffeinemc:sodium-neoforge-api:$sodiumversion"
     implementation "net.caffeinemc:sodium-neoforge-mod:$sodiumversion"
     sodiumShell "net.caffeinemc:sodium-neoforge:$sodiumversion"

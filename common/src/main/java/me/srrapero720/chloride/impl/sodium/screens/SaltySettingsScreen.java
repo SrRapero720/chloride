@@ -15,7 +15,7 @@ import net.caffeinemc.mods.sodium.client.gui.options.control.ExternalButtonContr
 import net.caffeinemc.mods.sodium.client.gui.widgets.FlatButtonWidget;
 import net.caffeinemc.mods.sodium.client.gui.widgets.KeyBoundButtonWidget;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -113,7 +113,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     protected abstract void initContent(Dim2i area);
 
     @Override
-    public final void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+    public final void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
         if (this.relayout) {
             // SEARCH AND STYLE-SPECIFIC NAVIGATION MAY CHANGE THE BODY GEOMETRY, SO RELAYOUT HAPPENS OUTSIDE ITS EVENT
             this.relayout = false;
@@ -129,9 +129,9 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         this.updateActionState(this.hasPendingChanges());
 
         this.renderBackgroundLayout(graphics, mouseX, mouseY, delta);
-        super.render(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
         this.renderLayout(graphics, mouseX, mouseY, delta);
-        if (this.dropdown != null) this.dropdown.render(graphics, mouseX, mouseY, delta);
+        if (this.dropdown != null) this.dropdown.extractRenderState(graphics, mouseX, mouseY, delta);
 
         // WHATEVER THE FLOATING LIST COVERS HAS NO BUSINESS EXPLAINING ITSELF THROUGH A TOOLTIP
         if (this.dropdown != null && this.dropdown.isMouseOver(mouseX, mouseY)) return;
@@ -139,15 +139,15 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         if (tooltip != null) this.drawTooltip(graphics, tooltip, mouseX, mouseY);
     }
 
-    // THE GAME DRAWS THE BLUR AND THE DIMMED BACKGROUND BEFORE render, SO HIDE UI SKIPS THEM HERE
+    // THE GAME DRAWS THE BLUR AND THE DIMMED BACKGROUND BEFORE extractRenderState, SO HIDE UI SKIPS THEM HERE
     @Override
-    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
-        if (!this.peeking) super.renderBackground(graphics, mouseX, mouseY, delta);
+    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
+        if (!this.peeking) super.extractBackground(graphics, mouseX, mouseY, delta);
     }
 
-    protected void renderBackgroundLayout(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {}
+    protected void renderBackgroundLayout(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {}
 
-    protected void renderLayout(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {}
+    protected void renderLayout(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {}
 
     @Override
     public boolean keyPressed(final KeyEvent event) {
@@ -623,7 +623,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         return this.list == null ? null : this.list.tooltipAt(mouseX, mouseY);
     }
 
-    private void drawTooltip(final GuiGraphics graphics, final Tip tip, final int mouseX, final int mouseY) {
+    private void drawTooltip(final GuiGraphicsExtractor graphics, final Tip tip, final int mouseX, final int mouseY) {
         final List<FormattedCharSequence> lines = this.font.split(tip.text(), Math.min(Layout.MAX_TOOLTIP_WIDTH, this.getWidth() - Layout.TOOLTIP_OUTER_MARGIN * 2));
         final int lineHeight = this.font.lineHeight + Layout.TEXT_LINE_SPACING;
         int width = 0;
@@ -645,7 +645,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         // ACCENT BAR ALONG THE BOTTOM CONNECTS THE TOOLTIP TO ITS SOURCE THEME
         graphics.fill(boxX, boxY + boxHeight - 1, boxX + boxWidth, boxY + boxHeight, tip.accent());
         for (int i = 0; i < lines.size(); i++) {
-            graphics.drawString(this.font, lines.get(i), boxX + TOOLTIP_PADDING, boxY + TOOLTIP_PADDING + i * lineHeight, Colors.FOREGROUND);
+            graphics.text(this.font, lines.get(i), boxX + TOOLTIP_PADDING, boxY + TOOLTIP_PADDING + i * lineHeight, Colors.FOREGROUND);
         }
     }
 

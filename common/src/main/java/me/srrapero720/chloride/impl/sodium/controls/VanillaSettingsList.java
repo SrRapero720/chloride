@@ -12,7 +12,7 @@ import net.caffeinemc.mods.sodium.client.gui.options.control.ExternalButtonContr
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -275,8 +275,8 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
 
         // THE MESSAGE ONLY FEEDS THE NARRATOR AND THE TOOLTIP, THE FACE OF THE BUTTON IS THE ICON
         @Override
-        protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
-            this.renderDefaultSprite(graphics);
+        protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
+            this.extractDefaultSprite(graphics);
             graphics.blit(RenderPipelines.GUI_TEXTURED, OptionActionButton.Type.RESET.icon, this.getX() + 2, this.getY() + 2, 0.0F, 0.0F, 16, 16, 16, 16, this.active ? 0xFFFFFFFF : 0x66FFFFFF);
         }
     }
@@ -314,7 +314,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
         }
 
         @Override
-        public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovering, final float delta) {
+        public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final boolean hovering, final float delta) {
             // THE CONTENT BOX OF THE ENTRY IS THE ROW THE LIST USED TO HAND OVER
             final int top = this.getContentY();
             final int left = this.getX();
@@ -322,7 +322,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
             final int height = this.getContentHeight();
             final var font = Minecraft.getInstance().font;
             if (this.header != null) {
-                graphics.drawCenteredString(font, this.header, left + width / 2, top + (height - font.lineHeight) / 2, 0xFFFFFFFF);
+                graphics.centeredText(font, this.header, left + width / 2, top + (height - font.lineHeight) / 2, 0xFFFFFFFF);
                 return;
             }
 
@@ -336,11 +336,11 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
                 control.setPosition(x, top);
                 control.setWidth(reset == null ? cellWidth : Math.max(1, cellWidth - RESET_SIZE - RESET_GAP));
                 if (control instanceof final IntegerSlider slider) slider.sync();
-                control.render(graphics, mouseX, mouseY, delta);
+                control.extractRenderState(graphics, mouseX, mouseY, delta);
                 if (reset == null) continue;
                 reset.active = reset.resettable.getAsBoolean();
                 reset.setPosition(x + cellWidth - RESET_SIZE, top);
-                reset.render(graphics, mouseX, mouseY, delta);
+                reset.extractRenderState(graphics, mouseX, mouseY, delta);
             }
         }
 
