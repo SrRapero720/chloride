@@ -1,7 +1,7 @@
 package me.srrapero720.chloride.mixins.impl.darkness;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import me.srrapero720.chloride.impl.Darkness;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
@@ -18,10 +18,10 @@ public abstract class GameRendererMixin {
     @Shadow @Final public Minecraft minecraft;
 
     @Inject(method = "renderLevel", at = @At(value = "HEAD"))
-    private void inject$renderLevel(DeltaTracker p_348589_, CallbackInfo ci) {
+    private void inject$renderLevel(final float partialTick, final long nanos, final PoseStack poseStack, final CallbackInfo ci) {
         if (this.lightTexture.updateLightTexture) {
             this.minecraft.getProfiler().push("darkenLightTexture");
-            Darkness.updateLuminance(p_348589_.getGameTimeDeltaTicks(), this.minecraft, (GameRenderer) (Object) this, this.lightTexture.blockLightRedFlicker);
+            Darkness.updateLuminance(partialTick, this.minecraft, (GameRenderer) (Object) this, this.lightTexture.blockLightRedFlicker);
             this.minecraft.getProfiler().pop();
         }
     }

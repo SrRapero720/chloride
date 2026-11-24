@@ -1,12 +1,12 @@
 package me.srrapero720.chloride.impl.sodium.salty;
 
 import me.srrapero720.chloride.api.config.*;
-import net.caffeinemc.mods.sodium.api.config.ConfigState;
-import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
-import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.ExternalButtonOptionBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.OptionBuilder;
-import net.caffeinemc.mods.sodium.client.gui.options.control.ExternalButtonControl;
+import me.srrapero720.chloride.forge.sodium.api.config.ConfigState;
+import me.srrapero720.chloride.forge.sodium.api.config.StorageEventHandler;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.ConfigBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.ExternalButtonOptionBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.OptionBuilder;
+import me.srrapero720.chloride.forge.sodium.client.gui.options.control.ExternalButtonControl;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.lang3.Validate;

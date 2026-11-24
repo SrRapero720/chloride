@@ -19,7 +19,11 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = ScreenOverlayImpl.class, priority = 500, remap = false)
 @Pseudo
 public class ReiOverlayMixin {
-    @WrapOperation(method = "renderWidgets", at = @At(value = "INVOKE", target = "Lme/shedaniel/rei/api/client/gui/widgets/Widget;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"), require = 0, expect = 0)
+    // REI'S PRODUCTION JAR CALLS VANILLA'S render BY ITS SRG NAME, THE DEV RUNTIME BY ITS MOJANG ONE
+    @WrapOperation(method = "renderWidgets", at = {
+            @At(value = "INVOKE", target = "Lme/shedaniel/rei/api/client/gui/widgets/Widget;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
+            @At(value = "INVOKE", target = "Lme/shedaniel/rei/api/client/gui/widgets/Widget;m_88315_(Lnet/minecraft/client/gui/GuiGraphics;IIF)V")
+    }, require = 0, expect = 0)
     private void redirect$rendering(final Widget instance, final GuiGraphics graphics, final int mouseX, final int mouseY, final float deltaTick, final Operation<Void> original) {
         if (instance instanceof final EntryListWidget widget) {
             if (!ChlorideConfig.ui.hideJREMI || !REIRuntimeImpl.getSearchField().getText().isEmpty()) {

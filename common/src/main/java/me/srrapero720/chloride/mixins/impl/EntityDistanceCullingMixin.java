@@ -83,7 +83,7 @@ public class EntityDistanceCullingMixin {
                 return;
             }
             if (!ChlorideConfig.entities.details.itemFrames && entity instanceof final ItemFrame frame
-                    && (type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME) && frame.getFramedMapId(frame.getItem()) == null) {
+                    && (type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME) && !frame.hasFramedMap()) {
                 cir.setReturnValue(false);
                 return;
             }

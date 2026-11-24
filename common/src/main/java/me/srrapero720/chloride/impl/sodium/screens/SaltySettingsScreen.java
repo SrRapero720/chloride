@@ -6,21 +6,22 @@ import me.srrapero720.chloride.impl.sodium.controls.*;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOption;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import me.srrapero720.chloride.mixins.impl.sodium.OptionAccessor;
-import net.caffeinemc.mods.sodium.client.config.ConfigManager;
-import net.caffeinemc.mods.sodium.client.config.structure.*;
-import net.caffeinemc.mods.sodium.client.gui.Colors;
-import net.caffeinemc.mods.sodium.client.gui.Dimensioned;
-import net.caffeinemc.mods.sodium.client.gui.Layout;
-import net.caffeinemc.mods.sodium.client.gui.options.control.ExternalButtonControl;
-import net.caffeinemc.mods.sodium.client.gui.widgets.FlatButtonWidget;
-import net.caffeinemc.mods.sodium.client.gui.widgets.KeyBoundButtonWidget;
-import net.caffeinemc.mods.sodium.client.util.Dim2i;
+import me.srrapero720.chloride.forge.sodium.client.config.ConfigManager;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.*;
+import me.srrapero720.chloride.forge.sodium.client.gui.Colors;
+import me.srrapero720.chloride.forge.sodium.client.gui.Dimensioned;
+import me.srrapero720.chloride.forge.sodium.client.gui.Layout;
+import me.srrapero720.chloride.forge.sodium.client.gui.options.control.ExternalButtonControl;
+import me.srrapero720.chloride.forge.sodium.client.gui.widgets.FlatButtonWidget;
+import me.srrapero720.chloride.forge.sodium.client.gui.widgets.KeyBoundButtonWidget;
+import me.srrapero720.chloride.forge.sodium.client.util.Dim2i;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -68,7 +69,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         this.prev = prev;
         this.mods = ConfigManager.CONFIG.getModOptions().stream().filter(mod -> !mod.pages().isEmpty()).toList();
         // SODIUM ALWAYS LEADS THE LIST AND IS WHAT PEOPLE COME LOOKING FOR, SO ITS FOLDER OPENS FIRST
-        this.mod = this.mods.getFirst();
+        this.mod = this.mods.get(0);
         this.page = firstPageOf(this.mod);
 
         // SODIUM DOES THE SAME BEFORE SHOWING ITS SCREEN: PULL EVERY OPTION BACK FROM ITS BINDING
@@ -81,7 +82,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         for (final Page page: mod.pages()) {
             if (!(page instanceof ExternalPage)) return page;
         }
-        return mod.pages().getFirst();
+        return mod.pages().get(0);
     }
 
     @Override
@@ -127,6 +128,8 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         this.updateActionState(this.hasPendingChanges());
 
         this.renderBackgroundLayout(graphics, mouseX, mouseY, delta);
+        // THIS VERSION'S SCREENS LEAVE THE BACKGROUND TO EACH SUBCLASS
+        this.renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, delta);
         this.renderLayout(graphics, mouseX, mouseY, delta);
         if (this.dropdown != null) this.dropdown.render(graphics, mouseX, mouseY, delta);
@@ -167,11 +170,11 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     }
 
     @Override
-    public boolean mouseScrolled(final double mouseX, final double mouseY, final double horizontal, final double vertical) {
+    public boolean mouseScrolled(final double mouseX, final double mouseY, final double vertical) {
         // THE LIST SCROLLS ON ITS OWN; SCROLLING ANYWHERE ELSE DISMISSES IT, SINCE IT IS PINNED TO ITS ROW
-        if (this.dropdown != null && this.dropdown.mouseScrolled(mouseX, mouseY, horizontal, vertical)) return true;
+        if (this.dropdown != null && this.dropdown.mouseScrolled(mouseX, mouseY, 0.0, vertical)) return true;
         this.dropdown = null;
-        return super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
+        return super.mouseScrolled(mouseX, mouseY, vertical);
     }
 
     @Override
@@ -465,7 +468,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         final List<List<ModOptions>> split = new ArrayList<>(count);
         int start = 0;
         for (int row = 0; row < count; row++) {
-            final int size = Math.ceilDiv(this.mods.size() - start, count - row);
+            final int size = Mth.positiveCeilDiv(this.mods.size() - start, count - row);
             split.add(this.mods.subList(start, start + size));
             start += size;
         }

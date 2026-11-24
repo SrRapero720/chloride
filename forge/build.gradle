@@ -1,0 +1,193 @@
+import groovy.json.JsonOutput
+
+plugins {
+    id 'net.minecraftforge.gradle'
+    id 'net.minecraftforge.renamer'
+}
+
+minecraft {
+    mappings channel: mappingschannel, version: mappingsversion
+    // THE MAVENIZER APPLIES THE ACCESS TRANSFORMER OF THE SHARED RESOURCES TO THE MINECRAFT DEPENDENCY
+    accessTransformer.from rootProject.file('common/src/main/resources/META-INF/accesstransformer.cfg')
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.console.level', 'debug'
+            // A FORCED JLINE REDRAWS THE SERVER PROMPT AFTER EVERY LOG LINE UNDER GRADLE, ONLY THE COLORS STAY
+            systemProperty 'terminal.jline', 'false'
+            systemProperty 'terminal.ansi', 'true'
+            // THE DEV RUNTIME IS MOJMAP BUT OTHER MODS SHIP SRG MIXIN REFMAPS, SO MIXIN REMAPS THEM
+            // AT RUNTIME WITH THE SRG TO MOJMAP FILE OF mixinRemapFile
+            systemProperty 'mixin.env.remapRefMap', 'true'
+            systemProperty 'mixin.env.refMapRemappingFile', layout.buildDirectory.file('mixin-srg2mojmap.srg').get().asFile.absolutePath
+            // THE JAR MANIFEST DECLARES OUR MIXIN CONFIGS, WHICH THE DEV RUN DOES NOT HAVE
+            args '--mixin.config', "$modid.$mixin_file_suffix", '--mixin.config', "${modid}.forge.$mixin_file_suffix"
+        }
+        // THE IDE LAUNCHES THESE GRADLE TASKS THROUGH THE SHARED CONFIGS OF .run/
+        register('client') { workingDir.convention rootProject.layout.projectDirectory.dir('runs/forge') }
+        register('server') {
+            workingDir.convention rootProject.layout.projectDirectory.dir('runs/forge-server')
+            args '--nogui'
+        }
+    }
+}
+
+configurations {
+    // WATERCONFIG RESOLVED STANDALONE SO repackWaterConfig CAN REBUILD IT. COMPILE-ONLY BECAUSE
+    // BOTH DEV AND PRODUCTION LOAD THE REPACKED JAR INSTEAD
+    waterconfig { transitive = false }
+    compileOnly.extendsFrom waterconfig
+    // FORGE SHIPS NO MIXINEXTRAS AND EMBEDDIUM NESTS 0.3, WHICH LACKS @WrapMethod. THE NEWEST NESTED COPY WINS
+    mixinextras { transitive = false }
+    // THE DEV RUNTIME FINDS EMBEDDIUM'S COPY TOO, THE NEWEST VERSION OF THE MOD ID WINS THERE AS WELL
+    runtimeOnly.extendsFrom mixinextras
+}
+
+// CURSEMAVEN WAS DROPPED ON PURPOSE, SO THE CURSE-ONLY TRANSITIVES OF ANY MOD GO TOO (VALKYRIEN SKIES PULLS vanillin)
+configurations.all {
+    exclude group: 'curse.maven'
+}
+
+// RE-MANIFEST WATERCONFIG AS A GAMELIBRARY SO IT JOINS THE GAME LAYER, WHERE ITS ServiceLoader LOOKUPS
+// RESOLVE OUR ICodec PROVIDER. THE SAME JAR SERVES DEV AND PRODUCTION, NESTED UNDER META-INF/jarjar THERE
+def repackWaterConfig = tasks.register('repackWaterConfig', Jar) {
+    group = 'build'
+    description = 'Repacks WaterConfig as a GAMELIBRARY for the dev runtime and the Jar-in-Jar'
+    archiveBaseName = 'waterconfig-gamelib'
+    archiveVersion = waterconfigversion
+    destinationDirectory = layout.buildDirectory.dir('waterconfig-lib')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from { configurations.waterconfig.collect { zipTree(it) } }
+    exclude 'META-INF/MANIFEST.MF'
+    manifest.attributes('FMLModType': 'GAMELIBRARY', 'Automatic-Module-Name': 'me.srrapero720.waterconfig')
+}
+
+// JAR-IN-JAR DESCRIPTOR OF THE NESTED WATERCONFIG AND MIXINEXTRAS. HAND-ROLLED BECAUSE THE jarJar OF THE
+// TOOLCHAIN ONLY NESTS THE RAW ARTIFACT, WHICH LACKS FMLModType IN THE CASE OF WATERCONFIG
+def jarJarMetadata = tasks.register('jarJarMetadata') {
+    group = 'build'
+    description = 'Writes the Jar-in-Jar metadata of the repacked WaterConfig and of MixinExtras'
+    def output = layout.buildDirectory.file('jarjar-lib/metadata.json')
+    def library = waterconfigversion
+    def extras = mixinextra_version
+    inputs.property 'waterconfigversion', library
+    inputs.property 'mixinextra_version', extras
+    outputs.file output
+    doLast {
+        output.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([jars: [[
+                identifier  : [group: 'com.github.SrRapero720', artifact: 'waterconfig'],
+                version     : [range: "[$library,)".toString(), artifactVersion: library],
+                path        : 'META-INF/jarjar/waterconfig-gamelib-' + library + '.jar',
+                isObfuscated: false
+        ], [
+                identifier  : [group: 'io.github.llamalad7', artifact: 'mixinextras-forge'],
+                version     : [range: "[$extras,)".toString(), artifactVersion: extras],
+                path        : 'META-INF/jarjar/mixinextras-forge-' + extras + '.jar',
+                isObfuscated: false
+        ]]]))
+    }
+}
+
+repositories {
+    // THE FORGEGRADLE 7 MAVENIZER GENERATES THE MINECRAFT AND FORGE ARTIFACTS ON THE FLY
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+}
+
+dependencies {
+    // THE POM OF VALKYRIEN SKIES HARD-CODES A CURSEMAVEN COORDINATE FOR vanillin AND THE DETACHED CONFIGURATIONS OF
+    // THE RENAMER IGNORE THE GLOBAL EXCLUDE, SO THE DEPENDENCY LEAVES ITS METADATA BEFORE ANYTHING RESOLVES IT
+    components {
+        withModule('org.valkyrienskies:valkyrienskies-120-forge') {
+            allVariants {
+                withDependencies { removeAll { it.group == 'curse.maven' } }
+            }
+        }
+    }
+
+    implementation minecraft.dependency("net.minecraftforge:forge:$mcversion-$forgeversion")
+
+    // MIXIN ANNOTATION PROCESSOR, IT GENERATES THE REFMAP THE RENAMER TURNS TO SRG FURTHER DOWN
+    annotationProcessor "net.fabricmc:sponge-mixin:$mixin_fabric_version+mixin.$mixin_version"
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:$mixinextra_version"))
+    mixinextras "io.github.llamalad7:mixinextras-forge:$mixinextra_version"
+
+    // CONFIG LIBRARY (JAR-IN-JAR, WATERCONFIG REGISTERS CODECS AND FORMATS THROUGH ServiceLoader)
+    waterconfig "com.github.SrRapero720:waterconfig:$waterconfigversion"
+    runtimeOnly files(repackWaterConfig)
+
+    // renamer.dependency TURNS THE MODS FROM SRG TO THE MAPPINGS OF THIS BUILD
+    implementation renamer.dependency("maven.modrinth:embeddium:$sodiumversion")
+    implementation renamer.dependency("maven.modrinth:oculus:$irisversion")
+
+    // RECIPE VIEWERS, THE MIXINS TARGET THEIR GUI INTERNALS. JEI RUNS, SWAP REI OR EMI TO runtimeOnly ONE AT A TIME
+    implementation renamer.dependency("mezz.jei:jei-$mcversion-forge:$jeiversion")
+    // JEI CONFIG LIBRARY, A SEPARATE MOD ITS RECENT BUILDS REQUIRE
+    runtimeOnly renamer.dependency("net.mezzdev.config:mezz_config-$mcversion-forge:$mezzconfigversion")
+    compileOnly renamer.dependency("me.shedaniel:RoughlyEnoughItems-forge:$reiversion")
+    compileOnly renamer.dependency("dev.emi:emi-forge:$emiversion")
+
+    // REI COMPILE DEPENDENCIES, CLOTH ALSO SUPPLIES me.shedaniel.math
+    compileOnly renamer.dependency("dev.architectury:architectury-forge:$archversion")
+    compileOnly renamer.dependency("me.shedaniel.cloth:cloth-config-forge:$clothversion")
+
+    // CREATE AND THE MODS IT NEEDS IN DEV, ITS POM DECLARES NONE OF THEM
+    implementation renamer.dependency("com.simibubi.create:create-$mcversion:$createversion:slim")
+    implementation renamer.dependency("dev.engine-room.flywheel:flywheel-forge-$mcversion:$flywheelversion")
+    implementation renamer.dependency("net.createmod.ponder:Ponder-Forge-$mcversion:$ponderversion")
+    implementation renamer.dependency("com.tterrag.registrate:Registrate:$registrateversion")
+
+    compileOnly renamer.dependency("org.valkyrienskies:valkyrienskies-120-forge:$valkyrienskiesversion")
+}
+
+// DEFAULT MAPPINGS OF THE RENAMER TASKS AND OF THE DEPENDENCIES ABOVE: NAMED TO SRG
+renamer.mappings.from minecraft.dependency.toSrgFile
+
+// SRG TO MOJMAP MAPPING THE DEV RUNS HAND TO MIXIN. THE MAVENIZER FILE GOES MOJMAP TO SRG, SO IT IS REVERSED,
+// AND MIXIN ONLY REMAPS METHODS FROM THE CLASSIC SRG FORMAT
+renamer.convert('mixinRemapFile') {
+    map minecraft.dependency.toSrgFile
+    reverse = true
+    format = 'SRG'
+    output = layout.buildDirectory.file('mixin-srg2mojmap.srg')
+}
+tasks.matching { it.name == 'runClient' || it.name == 'runServer' }.configureEach { dependsOn 'mixinRemapFile' }
+
+// CONFIGURES THE SPONGE-MIXIN AP, WHICH WRITES THE REFMAP IN SRG NAMES. jar PACKS THAT REFMAP AND DECLARES THE
+// MIXIN CONFIGS IN THE MANIFEST, WITHOUT IT NO MIXIN FINDS ITS MINECRAFT TARGETS IN PRODUCTION
+renamer.enableMixinRefmaps {
+    config "$modid.$mixin_file_suffix"
+    config "${modid}.forge.$mixin_file_suffix"
+    source(sourceSets.main) {
+        refMap = "$modid.$mixin_refmap_suffix"
+    }
+    jar tasks.named('jar', Jar)
+}
+
+// THE dev JAR IS BUILT IN NAMED MAPPINGS AND NESTS WATERCONFIG AND MIXINEXTRAS, reobfJar TURNS IT INTO THE SRG ONE THAT SHIPS
+jar {
+    archiveClassifier = 'dev'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+    into('META-INF/jarjar') {
+        from repackWaterConfig
+        from configurations.mixinextras
+        from jarJarMetadata
+    }
+}
+
+renamer.classes('reobfJar', tasks.named('jar', Jar)) {
+    // NAMED TO SRG MERGED WITH THE AP'S OWN MAPPINGS, WHICH RENAME THE @Shadow MEMBERS. MIXIN ONLY MATCHES THOSE BY NAME
+    mappings renamer.mixin.generatedMappings
+    // THE RENAMER WOULD NAME IT AFTER THE dev JAR
+    output = layout.buildDirectory.file("libs/$modid-" + version + '.jar')
+    // THE SHIPPED META-INF/accesstransformer.cfg GOES FROM MOJMAP TO SRG TOO
+    accessTransformers = true
+    // THE TOOL WOULD ADD fernflower_abstract_parameter_names.txt, A DECOMPILER HINT NO PLAYER NEEDS
+    additionalArgs.add '--disable-abstract-param'
+}
+
+publishMods {
+    // THE PRODUCTION JAR IS THE ONE RENAMED TO SRG
+    file = tasks.named('reobfJar').flatMap { it.output }
+}

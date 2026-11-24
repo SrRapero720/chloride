@@ -1,0 +1,6 @@
+{
+  "sodium.options.search": "Pesquisar",
+  "sodium.options.search.hint": "Pesquisar...",
+  "sodium.options.open_external_page_button": "Abrir",
+  "sodium.options.fullscreen_resolution.tooltip": "Resolução e taxa de atualização que o monitor usa em tela cheia. Alterá-la pode levar um momento e afetar outros programas.\n\nSomente o Windows e o macOS permitem que o jogo escolha uma."
+}

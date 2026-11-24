@@ -1,0 +1,95 @@
+modLoader="javafml"
+loaderVersion="$fmlrange"
+license="$modlicense"
+issueTrackerURL="https://github.com/$github/issues"
+
+[[mods]]
+    modId="$modid"
+    version="$modversion"
+    displayName="$modname"
+    displayTest="IGNORE_SERVER_VERSION"
+    logoFile="pack.png"
+    authors="$modauthor"
+    credits="$modcredits"
+    displayURL="https://www.curseforge.com/minecraft/mc-mods/$modid"
+    description='''$moddesc'''
+
+[[dependencies.$modid]]
+    modId="forge"
+    mandatory=true
+    versionRange="$forgerange"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="$minecraftrange"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="embeddium"
+    mandatory=true
+    versionRange="$sodiumrange"
+    ordering="AFTER"
+    side="CLIENT"
+
+# OCULUS BEFORE 1.7.0 KEEPS IRIS UNDER net.coderbot, WHERE THE SHADER PAGE FINDS NOTHING AND THE SETTINGS SCREEN CRASHES
+[[dependencies.$modid]]
+    modId="oculus"
+    mandatory=false
+    reason="Chloride's shader page needs Oculus 1.7.0 or newer."
+    versionRange="$oculusrange"
+    ordering="NONE"
+    side="CLIENT"
+
+# FORGE 47 HAS NO INCOMPATIBLE TYPE: AN INSTALLED OPTIONAL DEPENDENCY OUTSIDE ITS RANGE STOPS THE GAME
+[[dependencies.$modid]]
+    modId="smoothskies"
+    mandatory=false
+    reason="Chloride ships every Smooth Skies feature natively."
+    versionRange="(,0)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="cwb"
+    mandatory=false
+    reason="Chloride and Cubes Without Borders both replace Sodium's fullscreen option. Keep only one of them."
+    versionRange="(,0)"
+    ordering="NONE"
+    side="CLIENT"
+
+# WATERMEDIA 3.0.0 PRE-RELEASES SHIP A SECOND COPY OF WATERCONFIG INSIDE THEIR OWN JAR
+[[dependencies.$modid]]
+    modId="watermedia"
+    mandatory=false
+    reason="This WaterMedia pre-release bundles its own copy of WaterConfig, which clashes with Chloride's. Update WaterMedia to 3.0.0 or newer."
+    versionRange="(,3.0.0-beta.8),[3.0.0],[3.0.1,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="xenon"
+    mandatory=false
+    reason="Xenon is incompatible with Chloride, use Embeddium instead."
+    versionRange="(,0)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="embeddiumextras"
+    mandatory=false
+    reason="Chloride replaces Embeddium Extras, remove that mod."
+    versionRange="(,0)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="embeddiumplus"
+    mandatory=false
+    reason="Embeddium++ is an old duplicate of Chloride, remove it."
+    versionRange="(,0)"
+    ordering="NONE"
+    side="CLIENT"

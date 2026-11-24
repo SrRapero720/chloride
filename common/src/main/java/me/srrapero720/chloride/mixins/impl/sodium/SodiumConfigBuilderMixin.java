@@ -7,11 +7,11 @@ import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.Borderless;
 import me.srrapero720.chloride.impl.FastBlocks;
 import me.srrapero720.chloride.impl.sodium.OptionInsertions;
-import net.caffeinemc.mods.sodium.api.config.option.OptionFlag;
-import net.caffeinemc.mods.sodium.api.config.option.OptionImpact;
-import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.OptionPageBuilder;
-import net.caffeinemc.mods.sodium.client.gui.SodiumConfigBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.option.OptionFlag;
+import me.srrapero720.chloride.forge.sodium.api.config.option.OptionImpact;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.ConfigBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.OptionPageBuilder;
+import me.srrapero720.chloride.forge.sodium.client.gui.SodiumConfigBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -28,7 +28,7 @@ import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.*;
  * overlay existing options (see {@code ChlorideConfigIntegration#registerOptionReplacement} for the fullscreen swap)
  * but cannot add brand-new options to another mod's page, so these are appended at the end of the relevant page.
  */
-@Mixin(SodiumConfigBuilder.class)
+@Mixin(value = SodiumConfigBuilder.class, remap = false)
 public class SodiumConfigBuilderMixin {
 
     // THESE BELONG NEXT TO THE SODIUM OPTION THEY EXTEND, SO THEY ARE QUEUED HERE AND SLOTTED IN WHILE SODIUM IS STILL FILLING THAT GROUP.

@@ -7,18 +7,18 @@ import me.srrapero720.chloride.impl.sodium.salty.SaltyOption;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import me.srrapero720.chloride.impl.sodium.screens.SaltySettingsScreen;
 import me.srrapero720.chloride.mixins.impl.sodium.OptionAccessor;
-import net.caffeinemc.mods.sodium.api.config.option.OptionImpact;
-import net.caffeinemc.mods.sodium.client.config.ConfigManager;
-import net.caffeinemc.mods.sodium.client.config.structure.*;
-import net.caffeinemc.mods.sodium.client.gui.ColorTheme;
-import net.caffeinemc.mods.sodium.client.gui.Colors;
-import net.caffeinemc.mods.sodium.client.gui.Layout;
-import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
-import net.caffeinemc.mods.sodium.client.gui.options.control.AbstractOptionList;
-import net.caffeinemc.mods.sodium.client.gui.options.control.ControlElement;
-import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractWidget;
-import net.caffeinemc.mods.sodium.client.gui.widgets.ScrollbarWidget;
-import net.caffeinemc.mods.sodium.client.util.Dim2i;
+import me.srrapero720.chloride.forge.sodium.api.config.option.OptionImpact;
+import me.srrapero720.chloride.forge.sodium.client.config.ConfigManager;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.*;
+import me.srrapero720.chloride.forge.sodium.client.gui.ColorTheme;
+import me.srrapero720.chloride.forge.sodium.client.gui.Colors;
+import me.srrapero720.chloride.forge.sodium.client.gui.Layout;
+import me.srrapero720.chloride.forge.sodium.client.gui.VideoSettingsScreen;
+import me.srrapero720.chloride.forge.sodium.client.gui.options.control.AbstractOptionList;
+import me.srrapero720.chloride.forge.sodium.client.gui.options.control.ControlElement;
+import me.srrapero720.chloride.forge.sodium.client.gui.widgets.AbstractWidget;
+import me.srrapero720.chloride.forge.sodium.client.gui.widgets.ScrollbarWidget;
+import me.srrapero720.chloride.forge.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphics;
@@ -264,16 +264,17 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         // THE ROWS THAT UNFOLD UNDER AN OPTION ARE INDENTED ONE STEP FURTHER
         final int nested = this.chevronWidth * 2;
 
-        switch (SaltyOptions.get(id)) {
-            case SaltyAction action -> {
+        final SaltyEntry salty = SaltyOptions.get(id);
+        if (salty != null) {
+            if (salty instanceof final SaltyAction action) {
                 this.add(accent, note, this.rowHeight, dim -> new OptionRows.Action(this, dim.insetLeft(inset), option, action, theme));
                 return;
             }
-            case SaltyOption.Text text -> {
+            if (salty instanceof final SaltyOption.Text text) {
                 this.add(accent, note, this.rowHeight, dim -> new OptionRows.Text(this, dim.insetLeft(inset), option, text, theme));
                 return;
             }
-            case SaltyOption.Identifiers list -> {
+            if (salty instanceof final SaltyOption.Identifiers list) {
                 this.add(accent, note, this.rowHeight, dim -> new OptionRows.Identifiers(this, dim.insetLeft(inset), option, id, list, theme));
                 if (!this.screen.expanded(id) || !option.isEnabled()) return;
                 for (final ResourceLocation entry: list.value()) {
@@ -282,7 +283,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
                 this.add(accent, null, this.rowHeight, dim -> new OptionRows.Input(this, dim.insetLeft(nested), list, theme));
                 return;
             }
-            case SaltyOption.Choices strings -> {
+            if (salty instanceof final SaltyOption.Choices strings) {
                 final List<String> entries = strings.entries();
                 // A SINGLE-CHOICE LIST BECOMES ONE FLAG ROW PER VALUE; THE REST FLOAT THEIR CHOICES INSTEAD
                 if (strings.radio()) {
@@ -297,24 +298,20 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
                         OptionRows.state(strings));
                 return;
             }
-            case null, default -> { }
         }
 
-        switch (option) {
-            case BooleanOption flag ->
-                    this.add(accent, note, this.rowHeight, dim -> new OptionRows.Toggle(this, dim.insetLeft(inset), flag, theme));
-            case IntegerOption number ->
-                    this.add(accent, note, this.rowHeight, dim -> new OptionRows.Slider(this, dim.insetLeft(inset), number, theme));
-            case EnumOption<?> choice -> {
-                final OptionRows.Choices choices = choices(choice);
-                if (SaltyOptions.dropdown(id)) this.addDropdown(option, id, theme, note, choices, OptionRows.state(choice));
-                else this.add(accent, note, this.rowHeight, dim -> new OptionRows.Cycler(this, dim.insetLeft(inset), choice, choices, theme));
-            }
-            case ExternalButtonOption external ->
-                    this.add(accent, note, this.rowHeight, dim -> new OptionRows.External(this, dim.insetLeft(inset), external, this.screen, theme));
-            // ANY TYPE CHLORIDE DOES NOT KNOW STILL GETS SODIUM'S OWN CONTROL
-            default -> this.add(accent, note, this.rowHeight, dim -> option.getControl().createElement(this.screen, this, dim.insetLeft(inset), theme));
-        }
+        if (option instanceof final BooleanOption flag)
+            this.add(accent, note, this.rowHeight, dim -> new OptionRows.Toggle(this, dim.insetLeft(inset), flag, theme));
+        else if (option instanceof final IntegerOption number)
+            this.add(accent, note, this.rowHeight, dim -> new OptionRows.Slider(this, dim.insetLeft(inset), number, theme));
+        else if (option instanceof final EnumOption<?> choice) {
+            final OptionRows.Choices choices = choices(choice);
+            if (SaltyOptions.dropdown(id)) this.addDropdown(option, id, theme, note, choices, OptionRows.state(choice));
+            else this.add(accent, note, this.rowHeight, dim -> new OptionRows.Cycler(this, dim.insetLeft(inset), choice, choices, theme));
+        } else if (option instanceof final ExternalButtonOption external)
+            this.add(accent, note, this.rowHeight, dim -> new OptionRows.External(this, dim.insetLeft(inset), external, this.screen, theme));
+        // ANY TYPE CHLORIDE DOES NOT KNOW STILL GETS SODIUM'S OWN CONTROL
+        else this.add(accent, note, this.rowHeight, dim -> option.getControl().createElement(this.screen, this, dim.insetLeft(inset), theme));
     }
 
     // THE CHOICES ARE NOT PART OF THE LAYOUT: THE SCREEN FLOATS THEM OVER THE BODY WHEN THE ROW IS CLICKED

@@ -1,6 +1,6 @@
 package me.srrapero720.chloride.impl.sodium;
 
-import net.caffeinemc.mods.sodium.api.config.structure.OptionBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.OptionBuilder;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 

@@ -1,9 +1,9 @@
 package me.srrapero720.chloride.impl;
 
 import me.srrapero720.chloride.ChlorideConfig;
-import net.caffeinemc.mods.sodium.client.gl.shader.ShaderLoader;
-import net.caffeinemc.mods.sodium.client.gl.shader.uniform.GlUniform;
-import net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion;
+import me.jellysquid.mods.sodium.client.gl.shader.ShaderLoader;
+import me.jellysquid.mods.sodium.client.gl.shader.uniform.GlUniform;
+import me.jellysquid.mods.sodium.client.render.chunk.region.RenderRegion;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.logging.log4j.Marker;
@@ -29,7 +29,8 @@ public final class ChunkFade {
     private static final String VARYING = "v_ChlorideFade";
     private static final String MAIN = "void main() {";
     private static final String VERTEX_ANCHOR = "_vert_init();";
-    private static final String FRAGMENT_ANCHOR = "fragColor = _linearFog(";
+    // EMBEDDIUM'S FRAGMENT STAGE NAMES ITS COLOR diffuseColor
+    private static final String FRAGMENT_ANCHOR = "fragColor = _linearFog(diffuseColor,";
     private static final ResourceLocation VERTEX = ResourceLocation.fromNamespaceAndPath("sodium", "blocks/block_layer_opaque.vsh");
     private static final ResourceLocation FRAGMENT = ResourceLocation.fromNamespaceAndPath("sodium", "blocks/block_layer_opaque.fsh");
 
@@ -59,7 +60,7 @@ public final class ChunkFade {
                     .replace(anchor, anchor + "\n    " + VARYING + " = " + FLAG + " != 0 ? " + TABLE + "[_draw_id] : 1.0;");
         }
         return source.replace(MAIN, "flat in float " + VARYING + ";\n\n" + MAIN)
-                .replace(anchor, "color.rgb = mix(u_FogColor.rgb, color.rgb, " + VARYING + ");\n    " + anchor);
+                .replace(anchor, "diffuseColor.rgb = mix(u_FogColor.rgb, diffuseColor.rgb, " + VARYING + ");\n    " + anchor);
     }
 
     public enum Speed {

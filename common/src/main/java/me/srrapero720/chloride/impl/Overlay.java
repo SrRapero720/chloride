@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
-import net.minecraft.util.debugchart.LocalSampleLogger;
+import net.minecraft.util.FrameTimer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 
@@ -32,7 +32,7 @@ public class Overlay {
     private static final Component MSG_MEM = Component.translatable("chloride.overlay.mem");
     private static final Component MSG_SPRINT = Component.translatable("chloride.overlay.sprint");
 
-    // BIOME CONVENTION TAGS, THE SAME c: IDS ON EVERY LOADER
+    // BIOME TAGS OF FORGE, THIS VERSION HAS NO c: CONVENTION TAGS (AND NO is_icy, WHICH STAYS EMPTY)
     private static final TagKey<Biome> IS_MUSHROOM = biomeTag("is_mushroom");
     private static final TagKey<Biome> IS_SWAMP = biomeTag("is_swamp");
     private static final TagKey<Biome> IS_COLD = biomeTag("is_cold");
@@ -90,7 +90,7 @@ public class Overlay {
     public static void render(final GuiGraphics graphics) {
         final var mc = Minecraft.getInstance();
 
-        if (mc.gui.getDebugOverlay().showDebugScreen() || mc.options.hideGui) return;
+        if (mc.options.renderDebug || mc.options.hideGui) return;
 
         // PRECALCULATE
         fps = mc.getFps();
@@ -102,7 +102,7 @@ public class Overlay {
     }
 
     private static void renderOverlays(final Minecraft mc, final GuiGraphics graphics, final Font font, final double guiScale) {
-        if (mc.getDebugOverlay().showDebugScreen() || mc.getDebugOverlay().showProfilerChart()) return; // No render when F3 is open
+        if (mc.options.renderDebug) return; // NO RENDER WHEN F3 IS OPEN
 
         final var player = mc.player;
         final long now = Util.getMillis();
@@ -325,7 +325,7 @@ public class Overlay {
     }
 
     private static TagKey<Biome> biomeTag(final String path) {
-        return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("c", path));
+        return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("forge", path));
     }
 
     private static String fix(final int value) {
@@ -334,10 +334,12 @@ public class Overlay {
 
     private static int minFPS(final Minecraft mc) {
 
-        final LocalSampleLogger timer = mc.getDebugOverlay().frameTimeLogger;
-        final int size = timer.size();
+        // THIS VERSION LOGS THE FRAME TIMES INTO A RING BUFFER, WHOSE SLOTS READ 0 UNTIL THE FIRST LAP IS DONE
+        final FrameTimer timer = mc.getFrameTimer();
+        final long[] frames = timer.getLog();
+        final int end = timer.getLogEnd() + frames.length;
 
-        if (size == 0) return minFPS;
+        if (frames[timer.wrapIndex(end - 1)] == 0) return minFPS;
 
         int fps = mc.getFps();
         if (fps <= 0) fps = 1;
@@ -345,8 +347,8 @@ public class Overlay {
         long maxNS = (long) (1 / (double) fps * 1000000000);
         long totalNS = 0;
 
-        for (int i = size - 1; i >= 0 && totalNS < 1_000_000_000L; i--) {
-            final long timeNs = timer.get(i, 0); // dim 0 = tiempo total del frame
+        for (int i = 1; i <= frames.length && frames[timer.wrapIndex(end - i)] != 0 && totalNS < 1_000_000_000L; i++) {
+            final long timeNs = frames[timer.wrapIndex(end - i)];
             if (timeNs > maxNS) maxNS = timeNs;
             totalNS += timeNs;
         }

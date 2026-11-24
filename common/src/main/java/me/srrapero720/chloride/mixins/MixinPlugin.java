@@ -23,6 +23,9 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains("iris.") && !Chloride.installed("iris")) return false;
         if (mixinClassName.contains("jei_rei_emi.Jei") && !Chloride.installed("jei")) return false;
         if (mixinClassName.contains("jei_rei_emi.Rei") && !Chloride.installed("roughlyenoughitems")) return false;
+        // EMBEDDIUM'S FABRIC MODEL RENDERER EXTENDS INDIGO, WHICH ONLY A FABRIC API PORT BRINGS
+        if (mixinClassName.endsWith("BuriedLeavesMixin$Indigo") && MixinPlugin.class.getClassLoader()
+                .getResource("net/fabricmc/fabric/impl/client/indigo/renderer/render/BlockRenderContext.class") == null) return false;
         return !mixinClassName.contains("jei_rei_emi.Emi") || Chloride.installed("emi");
 
         // go ahead

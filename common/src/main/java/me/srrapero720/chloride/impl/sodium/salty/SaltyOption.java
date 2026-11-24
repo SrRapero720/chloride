@@ -1,6 +1,6 @@
 package me.srrapero720.chloride.impl.sodium.salty;
 
-import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
+import me.srrapero720.chloride.forge.sodium.api.config.StorageEventHandler;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 

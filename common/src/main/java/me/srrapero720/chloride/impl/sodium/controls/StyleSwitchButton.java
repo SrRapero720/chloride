@@ -2,10 +2,10 @@ package me.srrapero720.chloride.impl.sodium.controls;
 
 import me.srrapero720.chloride.impl.SettingsScreens;
 import me.srrapero720.chloride.impl.sodium.SodiumFeatures;
-import net.caffeinemc.mods.sodium.client.gui.Colors;
-import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
-import net.caffeinemc.mods.sodium.client.gui.widgets.FlatButtonWidget;
-import net.caffeinemc.mods.sodium.client.util.Dim2i;
+import me.srrapero720.chloride.forge.sodium.client.gui.Colors;
+import me.srrapero720.chloride.forge.sodium.client.gui.VideoSettingsScreen;
+import me.srrapero720.chloride.forge.sodium.client.gui.widgets.FlatButtonWidget;
+import me.srrapero720.chloride.forge.sodium.client.util.Dim2i;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;

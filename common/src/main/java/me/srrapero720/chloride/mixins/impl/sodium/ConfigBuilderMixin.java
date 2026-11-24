@@ -3,9 +3,9 @@ package me.srrapero720.chloride.mixins.impl.sodium;
 import me.srrapero720.chloride.api.config.*;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptionBuilderImpl;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
-import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.EnumOptionBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.PageBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.ConfigBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.EnumOptionBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.PageBuilder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
  * Makes the builder Sodium hands to every config entry point implement {@link SaltyConfigBuilder}, so mods can
  * cast it and declare Chloride's extended option types.
  */
-@Mixin(targets = "net.caffeinemc.mods.sodium.client.config.builder.ConfigBuilderImpl")
+@Mixin(targets = "me.srrapero720.chloride.forge.sodium.client.config.builder.ConfigBuilderImpl", remap = false)
 public abstract class ConfigBuilderMixin implements SaltyConfigBuilder {
     @Override
     public StringOptionBuilder createStringOption(final ResourceLocation id) {

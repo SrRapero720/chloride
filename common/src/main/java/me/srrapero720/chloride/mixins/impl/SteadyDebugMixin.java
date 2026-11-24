@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import me.srrapero720.chloride.ChlorideConfig;
+import me.srrapero720.chloride.api.ISteadyDebug;
 import net.minecraft.Util;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.world.entity.Entity;
@@ -12,14 +13,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(DebugScreenOverlay.class)
-public class SteadyDebugMixin {
+public class SteadyDebugMixin implements ISteadyDebug {
     @Unique private static final long TICK_MS = 50L;
 
     @Shadow private HitResult block;
@@ -30,16 +29,18 @@ public class SteadyDebugMixin {
     @Unique private boolean chloride$refresh = true;
 
     // DECIDES ONCE PER FRAME IF THE TEXT AND THE TWO TARGET RAYCASTS BEHIND IT ARE REBUILT OR REUSED
-    @Inject(method = "render", at = @At("HEAD"))
-    private void inject$scheduleRefresh(final CallbackInfo ci) {
+    // FORGE ONLY RUNS render FOR THE FRAME CHART: ITS OWN OVERLAY ASKS FROM update (ForgeDebugOverlayMixin)
+    @Override
+    public boolean chloride$schedule() {
         if (!ChlorideConfig.ui.debug.steady) {
             this.chloride$refresh = true;
-            return;
+            return true;
         }
         final long now = Util.getMillis();
         this.chloride$refresh = this.chloride$game == null || this.chloride$system == null
                 || now - this.chloride$refreshedMs >= ChlorideConfig.ui.debug.interval * TICK_MS;
         if (this.chloride$refresh) this.chloride$refreshedMs = now;
+        return this.chloride$refresh;
     }
 
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;pick(DFZ)Lnet/minecraft/world/phys/HitResult;"))

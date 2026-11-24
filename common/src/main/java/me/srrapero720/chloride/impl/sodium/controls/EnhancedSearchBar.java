@@ -1,12 +1,12 @@
 package me.srrapero720.chloride.impl.sodium.controls;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.caffeinemc.mods.sodium.client.gui.ButtonTheme;
-import net.caffeinemc.mods.sodium.client.gui.Colors;
-import net.caffeinemc.mods.sodium.client.gui.Layout;
-import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractParentWidget;
-import net.caffeinemc.mods.sodium.client.gui.widgets.FlatButtonWidget;
-import net.caffeinemc.mods.sodium.client.util.Dim2i;
+import me.srrapero720.chloride.forge.sodium.client.gui.ButtonTheme;
+import me.srrapero720.chloride.forge.sodium.client.gui.Colors;
+import me.srrapero720.chloride.forge.sodium.client.gui.Layout;
+import me.srrapero720.chloride.forge.sodium.client.gui.widgets.AbstractParentWidget;
+import me.srrapero720.chloride.forge.sodium.client.gui.widgets.FlatButtonWidget;
+import me.srrapero720.chloride.forge.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;

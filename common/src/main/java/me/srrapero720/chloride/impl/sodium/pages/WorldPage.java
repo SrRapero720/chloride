@@ -5,11 +5,11 @@ import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.ChunkFade;
 import me.srrapero720.chloride.impl.LeavesCulling;
-import net.caffeinemc.mods.sodium.api.config.option.OptionFlag;
-import net.caffeinemc.mods.sodium.api.config.option.OptionImpact;
-import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.EnumOptionBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.OptionPageBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.option.OptionFlag;
+import me.srrapero720.chloride.forge.sodium.api.config.option.OptionImpact;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.ConfigBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.EnumOptionBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.OptionPageBuilder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 

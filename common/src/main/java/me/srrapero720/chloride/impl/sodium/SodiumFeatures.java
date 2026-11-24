@@ -2,8 +2,8 @@ package me.srrapero720.chloride.impl.sodium;
 
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
-import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
-import net.caffeinemc.mods.sodium.api.config.option.ControlValueFormatter;
+import me.srrapero720.chloride.forge.sodium.api.config.StorageEventHandler;
+import me.srrapero720.chloride.forge.sodium.api.config.option.ControlValueFormatter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;

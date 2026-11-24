@@ -4,9 +4,9 @@ import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.api.config.SaltyConfigBuilder;
 import me.srrapero720.chloride.impl.Darkness;
-import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.OptionGroupBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.OptionPageBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.ConfigBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.OptionGroupBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.OptionPageBuilder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 

@@ -3,12 +3,13 @@ package me.srrapero720.chloride.impl.sodium.screens;
 import me.srrapero720.chloride.impl.SettingsScreens;
 import me.srrapero720.chloride.impl.sodium.controls.PopuliTabButton;
 import me.srrapero720.chloride.impl.sodium.controls.TabButton;
-import net.caffeinemc.mods.sodium.client.config.structure.ModOptions;
-import net.caffeinemc.mods.sodium.client.config.structure.Page;
-import net.caffeinemc.mods.sodium.client.gui.Layout;
-import net.caffeinemc.mods.sodium.client.util.Dim2i;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.ModOptions;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.Page;
+import me.srrapero720.chloride.forge.sodium.client.gui.Layout;
+import me.srrapero720.chloride.forge.sodium.client.util.Dim2i;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -38,8 +39,8 @@ public class PopuliSettingsScreen extends SaltySettingsScreen {
 
         final int top = this.addModBar(area);
         final int rows = Math.max(1, (area.getLimitY() - top) / Layout.BUTTON_SHORT);
-        final int columns = Math.max(1, Math.ceilDiv(this.mod().pages().size(), rows));
-        final int railWidth = Math.clamp(area.width() / 2, 1, PAGE_RAIL_WIDTH * columns);
+        final int columns = Math.max(1, Mth.positiveCeilDiv(this.mod().pages().size(), rows));
+        final int railWidth = Mth.clamp(area.width() / 2, 1, PAGE_RAIL_WIDTH * columns);
         this.addPageRail(new Dim2i(area.x(), top, railWidth, Math.max(0, area.getLimitY() - top)));
         final int listX = area.x() + railWidth + Layout.INNER_MARGIN;
         this.addSettingsList(new Dim2i(listX, top, Math.max(0, area.getLimitX() - listX), Math.max(0, area.getLimitY() - top)));
@@ -75,7 +76,7 @@ public class PopuliSettingsScreen extends SaltySettingsScreen {
     private void addPageRail(final Dim2i area) {
         final List<Page> pages = this.mod().pages();
         final int rows = Math.max(1, area.height() / Layout.BUTTON_SHORT);
-        final int columns = Math.max(1, Math.ceilDiv(pages.size(), rows));
+        final int columns = Math.max(1, Mth.positiveCeilDiv(pages.size(), rows));
         final int columnWidth = area.width() / columns;
         for (int index = 0; index < pages.size(); index++) {
             final Page page = pages.get(index);

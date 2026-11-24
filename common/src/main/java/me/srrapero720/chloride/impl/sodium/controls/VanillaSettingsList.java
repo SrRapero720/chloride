@@ -6,10 +6,10 @@ import me.srrapero720.chloride.impl.sodium.salty.SaltyOption;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import me.srrapero720.chloride.impl.sodium.screens.SaltySettingsScreen;
 import me.srrapero720.chloride.mixins.impl.sodium.OptionAccessor;
-import net.caffeinemc.mods.sodium.api.config.option.SteppedValidator;
-import net.caffeinemc.mods.sodium.client.config.structure.*;
-import net.caffeinemc.mods.sodium.client.gui.options.control.ExternalButtonControl;
-import net.caffeinemc.mods.sodium.client.util.Dim2i;
+import me.srrapero720.chloride.forge.sodium.api.config.option.SteppedValidator;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.*;
+import me.srrapero720.chloride.forge.sodium.client.gui.options.control.ExternalButtonControl;
+import me.srrapero720.chloride.forge.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -21,6 +21,7 @@ import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -41,15 +42,24 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
     private Entry pending;
 
     public VanillaSettingsList(final SaltySettingsScreen screen, final Dim2i dim) {
-        super(Minecraft.getInstance(), dim.width(), dim.height(), dim.y(), ROW_HEIGHT);
+        super(Minecraft.getInstance(), dim.width(), dim.height(), dim.y(), dim.getLimitY(), ROW_HEIGHT);
         this.screen = screen;
-        this.setX(dim.x());
+        this.setLeftPos(dim.x());
         this.centerListVertically = false;
+        // THIS VERSION'S LISTS PAINT DIRT UNDER THEIR ROWS AND OVER THE TAB BAR AND THE FOOTER
+        this.setRenderBackground(false);
+        this.setRenderTopAndBottom(false);
     }
 
     @Override
     public int getRowWidth() {
-        return Math.clamp(this.getWidth() - 20, 1, ROW_WIDTH);
+        return Mth.clamp(this.getWidth() - 20, 1, ROW_WIDTH);
+    }
+
+    // THIS VERSION PINS THE SCROLLBAR AT width / 2 + 124, INSIDE THE SECOND COLUMN, NEWER ONES PLACE IT PAST THE ROWS
+    @Override
+    protected int getScrollbarPosition() {
+        return this.x0 + this.width / 2 + this.getRowWidth() / 2 + 10;
     }
 
     @Override
@@ -110,64 +120,57 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
         this.shown.add(option);
         final SaltyEntry salty = SaltyOptions.get(idOf(option));
         final AbstractWidget control;
-        switch (salty) {
-            case final SaltyAction action -> control = Button.builder(CommonComponents.optionNameValue(option.getName(), action.label()),
-                    button -> action.run()).build();
-            case final SaltyOption.Text text -> {
-                final EditBox box = new EditBox(Minecraft.getInstance().font, 0, 0, 150, 20, option.getName());
-                box.setMaxLength(text.maxLength);
-                box.setHint(option.getName().copy().withStyle(ChatFormatting.GRAY));
-                box.setValue(text.value());
-                box.setResponder(text::value);
-                control = box;
+        if (salty instanceof final SaltyAction action) control = Button.builder(CommonComponents.optionNameValue(option.getName(), action.label()),
+                button -> action.run()).build();
+        else if (salty instanceof final SaltyOption.Text text) {
+            final EditBox box = new EditBox(Minecraft.getInstance().font, 0, 0, 150, 20, option.getName());
+            box.setMaxLength(text.maxLength);
+            box.setHint(option.getName().copy().withStyle(ChatFormatting.GRAY));
+            box.setValue(text.value());
+            box.setResponder(text::value);
+            control = box;
+        } else if (salty instanceof final SaltyOption.Choices choices) {
+            final List<String> values = choices.entries();
+            if (values.isEmpty()) {
+                final Button empty = Button.builder(CommonComponents.optionNameValue(option.getName(),
+                        Component.translatable("chloride.settings.empty")), button -> {}).build();
+                empty.active = false;
+                control = empty;
+            } else {
+                control = CycleButton.builder(Component::literal)
+                        .withValues(values)
+                        .withInitialValue(choices.value())
+                        .create(0, 0, 150, 20, option.getName(), (button, value) -> choices.value(value));
             }
-            case final SaltyOption.Choices choices -> {
-                final List<String> values = choices.entries();
-                if (values.isEmpty()) {
-                    final Button empty = Button.builder(CommonComponents.optionNameValue(option.getName(),
-                            Component.translatable("chloride.settings.empty")), button -> {}).build();
-                    empty.active = false;
-                    control = empty;
-                } else {
-                    control = CycleButton.builder(Component::literal)
-                            .withValues(values)
-                            .withInitialValue(choices.value())
-                            .create(0, 0, 150, 20, option.getName(), (button, value) -> choices.value(value));
+        } else if (salty instanceof final SaltyOption.Identifiers identifiers) {
+            final ResourceLocation id = idOf(option);
+            final Component value = Component.translatable("chloride.settings.list.entries", identifiers.value().size());
+            control = Button.builder(CommonComponents.optionNameValue(option.getName(), value),
+                    button -> this.screen.toggleExpanded(id)).build();
+            this.addControl(option, control, OptionRows.state(identifiers));
+            if (this.screen.expanded(id) && option.isEnabled()) {
+                this.pending = null;
+                for (final ResourceLocation entry: List.copyOf(identifiers.value())) {
+                    this.addControl(option, Button.builder(Component.literal(entry + "  ×"), button -> {
+                                identifiers.value().remove(entry);
+                                this.screen.refresh();
+                            }).build(), null);
                 }
+                this.addControl(option, new IdentifierInput(identifiers), null);
+                this.pending = null;
             }
-            case final SaltyOption.Identifiers identifiers -> {
-                final ResourceLocation id = idOf(option);
-                final Component value = Component.translatable("chloride.settings.list.entries", identifiers.value().size());
-                control = Button.builder(CommonComponents.optionNameValue(option.getName(), value),
-                        button -> this.screen.toggleExpanded(id)).build();
-                this.addControl(option, control, OptionRows.state(identifiers));
-                if (this.screen.expanded(id) && option.isEnabled()) {
-                    this.pending = null;
-                    for (final ResourceLocation entry: List.copyOf(identifiers.value())) {
-                        this.addControl(option, Button.builder(Component.literal(entry + "  ×"), button -> {
-                                    identifiers.value().remove(entry);
-                                    this.screen.refresh();
-                                }).build(), null);
-                    }
-                    this.addControl(option, new IdentifierInput(identifiers), null);
-                    this.pending = null;
-                }
-                return;
-            }
-            case null, default -> control = switch (option) {
-                case final BooleanOption flag -> CycleButton.onOffBuilder(flag.getValidatedValue()).create(0, 0, 150, 20, option.getName(), (button, value) -> flag.modifyValue(value));
-                case final IntegerOption number -> new IntegerSlider(number);
-                case final EnumOption<?> choice -> this.enumControl(choice);
-                case final ExternalButtonOption external -> Button.builder(CommonComponents.optionNameValue(option.getName(),
-                                ExternalButtonControl.BASE_BUTTON_TEXT),
-                        button -> external.getCurrentScreenConsumer().accept(this.screen)).build();
-                default -> {
-                    final Button unsupported = Button.builder(CommonComponents.optionNameValue(option.getName(),
-                            Component.translatable("chloride.settings.unsupported")), button -> {}).build();
-                    unsupported.active = false;
-                    yield unsupported;
-                }
-            };
+            return;
+        } else if (option instanceof final BooleanOption flag) control = CycleButton.onOffBuilder(flag.getValidatedValue()).create(0, 0, 150, 20, option.getName(), (button, value) -> flag.modifyValue(value));
+        else if (option instanceof final IntegerOption number) control = new IntegerSlider(number);
+        else if (option instanceof final EnumOption<?> choice) control = this.enumControl(choice);
+        else if (option instanceof final ExternalButtonOption external) control = Button.builder(CommonComponents.optionNameValue(option.getName(),
+                        ExternalButtonControl.BASE_BUTTON_TEXT),
+                button -> external.getCurrentScreenConsumer().accept(this.screen)).build();
+        else {
+            final Button unsupported = Button.builder(CommonComponents.optionNameValue(option.getName(),
+                    Component.translatable("chloride.settings.unsupported")), button -> {}).build();
+            unsupported.active = false;
+            control = unsupported;
         }
 
         // ONLY THE OPTIONS THAT HOLD A VALUE GET A RESET BUTTON

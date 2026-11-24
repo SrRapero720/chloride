@@ -3,14 +3,15 @@ package me.srrapero720.chloride.impl.sodium.screens;
 import me.srrapero720.chloride.impl.SettingsScreens;
 import me.srrapero720.chloride.impl.sodium.controls.ChlorideTabButton;
 import me.srrapero720.chloride.impl.sodium.controls.TabButton;
-import net.caffeinemc.mods.sodium.client.config.structure.ModOptions;
-import net.caffeinemc.mods.sodium.client.config.structure.Page;
-import net.caffeinemc.mods.sodium.client.gui.Layout;
-import net.caffeinemc.mods.sodium.client.util.Dim2i;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.ModOptions;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.Page;
+import me.srrapero720.chloride.forge.sodium.client.gui.Layout;
+import me.srrapero720.chloride.forge.sodium.client.util.Dim2i;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -106,7 +107,7 @@ public class ChlorideSettingsScreen extends SaltySettingsScreen {
 
     private int addPageTabs(final int x, final int y, final int width) {
         final List<Page> pages = this.mod().pages();
-        final int columns = Math.clamp(pages.size(), 1, width / Layout.BUTTON_LONG);
+        final int columns = Mth.clamp(pages.size(), 1, width / Layout.BUTTON_LONG);
         final int rows = (pages.size() + columns - 1) / columns;
         final int[] counts = new int[rows];
         for (int row = 0, placed = 0; row < rows; row++) {

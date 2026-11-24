@@ -2,8 +2,8 @@ package me.srrapero720.chloride.mixins.impl.sodium;
 
 import me.srrapero720.chloride.impl.sodium.OptionInsertions;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
-import net.caffeinemc.mods.sodium.api.config.structure.OptionBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.OptionGroupBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.OptionBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.OptionGroupBuilder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Swaps Chloride's option builders for the Sodium placeholder they carry, since the group can only build
  * Sodium's own option types, and performs the insertions queued after an option of another mod.
  */
-@Mixin(targets = "net.caffeinemc.mods.sodium.client.config.builder.OptionGroupBuilderImpl")
+@Mixin(targets = "me.srrapero720.chloride.forge.sodium.client.config.builder.OptionGroupBuilderImpl", remap = false)
 public class OptionGroupBuilderMixin {
     @ModifyVariable(method = "addOption", at = @At("HEAD"), argsOnly = true)
     private OptionBuilder chloride$delegate(final OptionBuilder option) {

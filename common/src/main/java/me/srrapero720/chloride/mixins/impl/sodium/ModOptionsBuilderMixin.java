@@ -1,8 +1,8 @@
 package me.srrapero720.chloride.mixins.impl.sodium;
 
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
-import net.caffeinemc.mods.sodium.api.config.structure.OptionBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.PageBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.OptionBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.PageBuilder;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  * Lets Chloride's option types replace an option of another mod, swapping the builder for the Sodium
  * placeholder it carries, the same way {@code OptionGroupBuilderMixin} does when adding one to a group.
  */
-@Mixin(targets = "net.caffeinemc.mods.sodium.client.config.builder.ModOptionsBuilderImpl")
+@Mixin(targets = "me.srrapero720.chloride.forge.sodium.client.config.builder.ModOptionsBuilderImpl", remap = false)
 public class ModOptionsBuilderMixin {
     @Shadow @Final private String configId;
 

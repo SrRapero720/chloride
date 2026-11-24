@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public class BeaconBeamMixin {
     // VANILLA GIVES THE LAST BEAM SECTION A FIXED HEIGHT OF 1024 BLOCKS, HERE IT ENDS AT THE TOP OF THE WORLD
     @ModifyArg(method = "render(Lnet/minecraft/world/level/block/entity/BeaconBlockEntity;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;II)V",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/blockentity/BeaconRenderer;renderBeaconBeam(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;FJIII)V"), index = 5)
-    private int chloride$limitBeam(final PoseStack poseStack, final MultiBufferSource bufferSource, final float partialTick, final long gameTime, final int yOffset, final int height, final int color,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/blockentity/BeaconRenderer;renderBeaconBeam(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;FJII[F)V"), index = 5)
+    private int chloride$limitBeam(final PoseStack poseStack, final MultiBufferSource bufferSource, final float partialTick, final long gameTime, final int yOffset, final int height, final float[] colors,
                                    @Local(argsOnly = true) final BeaconBlockEntity blockEntity) {
         if (!ChlorideConfig.entities.details.beaconBeamLimit || height != BeaconRenderer.MAX_RENDER_Y) return height;
         return Math.max(1, blockEntity.getLevel().getMaxBuildHeight() - blockEntity.getBlockPos().getY() - yOffset);

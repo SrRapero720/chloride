@@ -1,6 +1,5 @@
 package me.srrapero720.chloride.mixins.impl;
 
-import it.unimi.dsi.fastutil.ints.IntList;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.api.IParticleTypeData;
 import net.minecraft.client.Camera;
@@ -88,7 +87,7 @@ public class ParticlesMixins {
         @Unique private ResourceLocation chloride$id;
 
         @Inject(method = "createParticle", at = @At(value = "HEAD"), cancellable = true)
-        public void inject$create(double x, double y, double z, double velocityX, double velocityY, double velocityZ, IntList colors, IntList fadeColors, boolean trail, boolean flicker, CallbackInfo ci) {
+        public void inject$create(final double x, final double y, final double z, final double velocityX, final double velocityY, final double velocityZ, final int[] colors, final int[] fadeColors, final boolean trail, final boolean flicker, final CallbackInfo ci) {
             if (ChlorideConfig.particles.disabled.contains(this.getId())) {
                 ci.cancel();
             }

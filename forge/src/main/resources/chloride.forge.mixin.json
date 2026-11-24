@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "me.srrapero720.chloride.forge.mixins",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "chloride.mixin-refmap.json",
+  "client": [
+    "EmbeddiumAccessors$CyclingAccessor",
+    "EmbeddiumAccessors$OptionImplAccessor",
+    "EmbeddiumAccessors$SliderAccessor",
+    "ForgeDebugOverlayMixin",
+    "OptionImplMixin",
+    "ParticleEngineMixin",
+    "SodiumOptionsGUIMixin"
+  ]
+}

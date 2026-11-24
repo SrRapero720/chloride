@@ -1,11 +1,11 @@
 package me.srrapero720.chloride.impl.sodium.controls;
 
-import net.caffeinemc.mods.sodium.client.config.structure.ModOptions;
-import net.caffeinemc.mods.sodium.client.gui.ColorTheme;
-import net.caffeinemc.mods.sodium.client.gui.Colors;
-import net.caffeinemc.mods.sodium.client.gui.Layout;
-import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractWidget;
-import net.caffeinemc.mods.sodium.client.util.Dim2i;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.ModOptions;
+import me.srrapero720.chloride.forge.sodium.client.gui.ColorTheme;
+import me.srrapero720.chloride.forge.sodium.client.gui.Colors;
+import me.srrapero720.chloride.forge.sodium.client.gui.Layout;
+import me.srrapero720.chloride.forge.sodium.client.gui.widgets.AbstractWidget;
+import me.srrapero720.chloride.forge.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;

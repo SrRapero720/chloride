@@ -8,13 +8,13 @@ import me.srrapero720.chloride.impl.AdaptiveSync;
 import me.srrapero720.chloride.impl.Borderless;
 import me.srrapero720.chloride.impl.SettingsScreens;
 import me.srrapero720.chloride.impl.sodium.pages.*;
-import net.caffeinemc.mods.sodium.api.config.ConfigEntryPoint;
-import net.caffeinemc.mods.sodium.api.config.ConfigState;
-import net.caffeinemc.mods.sodium.api.config.option.ControlValueFormatter;
-import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.EnumOptionBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.ModOptionsBuilder;
-import net.caffeinemc.mods.sodium.client.gui.options.control.ControlValueFormatterImpls;
+import me.srrapero720.chloride.forge.sodium.api.config.ConfigEntryPoint;
+import me.srrapero720.chloride.forge.sodium.api.config.ConfigState;
+import me.srrapero720.chloride.forge.sodium.api.config.option.ControlValueFormatter;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.ConfigBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.EnumOptionBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.ModOptionsBuilder;
+import me.srrapero720.chloride.forge.sodium.client.gui.options.control.ControlValueFormatterImpls;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -68,7 +68,7 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
                     .setTooltip(Component.translatable("sodium.options.fullscreen_resolution.tooltip"))
                     .setStorageHandler(SodiumFeatures.VANILLA_STORAGE)
                     .setEntries(ChlorideConfigIntegration::resolutions)
-                    .setDefaultValue(resolutions.isEmpty() ? "" : resolutions.getFirst())
+                    .setDefaultValue(resolutions.isEmpty() ? "" : resolutions.get(0))
                     .setBinding(ChlorideConfigIntegration::applyResolution, ChlorideConfigIntegration::currentResolution)
                     .setEnabledProvider(ChlorideConfigIntegration::fullscreenResolutionUsable, FULL_SCREEN));
         } else {

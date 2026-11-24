@@ -1,9 +1,9 @@
 package me.srrapero720.chloride.impl.sodium.controls;
 
 import me.srrapero720.chloride.impl.sodium.screens.SaltySettingsScreen;
-import net.caffeinemc.mods.sodium.client.config.structure.ModOptions;
-import net.caffeinemc.mods.sodium.client.config.structure.Option;
-import net.caffeinemc.mods.sodium.client.config.structure.Page;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.ModOptions;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.Option;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.Page;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;

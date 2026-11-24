@@ -1,6 +1,5 @@
 package me.srrapero720.chloride.impl;
 
-import dev.ryanhcode.sable.companion.SableCompanion;
 import me.srrapero720.chloride.Chloride;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -12,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Comparator;
 import java.util.List;
 
-//import org.valkyrienskies.mod.common.VSGameUtilsKt;
+import org.valkyrienskies.mod.common.VSGameUtilsKt;
 
 public class EntityCulling {
     public static final boolean VS_I = Chloride.installed("valkyrienskies");
@@ -44,11 +43,9 @@ public class EntityCulling {
     }
 
     private static boolean isEntityInRange(Level level, final Vec3 position, final Vec3 camera, final int maxHeight, final int maxDistanceSquared) {
-//        if (VS_I) {
-//            return VSGameUtilsKt.squaredDistanceBetweenInclShips(level, position.x, position.y, position.z, camera.x, camera.y, camera.z) < maxDistanceSquared;
-//        }
-        if (SABLE_I) {
-            return SableCompanion.INSTANCE.distanceSquaredWithSubLevels(level, position, camera) <= maxDistanceSquared;
+        // SABLE HAS NO BUILD FOR THIS VERSION, VALKYRIEN SKIES MEASURES THE DISTANCE ACROSS ITS SHIPS INSTEAD
+        if (VS_I) {
+            return VSGameUtilsKt.squaredDistanceBetweenInclShips(level, position.x, position.y, position.z, camera.x, camera.y, camera.z) < maxDistanceSquared;
         }
         if (Math.abs(position.y - camera.y - 4) < maxHeight) {
             final double x = position.x - camera.x;

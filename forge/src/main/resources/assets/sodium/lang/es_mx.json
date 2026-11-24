@@ -1,0 +1,6 @@
+{
+  "sodium.options.search": "Buscar",
+  "sodium.options.search.hint": "Buscar...",
+  "sodium.options.open_external_page_button": "Abrir",
+  "sodium.options.fullscreen_resolution.tooltip": "Resolución y frecuencia de actualización que usa el monitor en pantalla completa. Cambiarla puede tardar un momento y afectar a otros programas.\n\nSolo Windows y macOS permiten que el juego elija una."
+}

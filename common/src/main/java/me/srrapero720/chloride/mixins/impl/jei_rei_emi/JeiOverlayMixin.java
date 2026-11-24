@@ -19,16 +19,18 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // JEI GUI INTERNALS CHANGE BETWEEN RELEASES (ISSUES #172, #187, #191), SO EVERY HOOK IS OPTIONAL AND ONLY
-// searchField IS SHADOWED: THE ONE MEMBER EVERY 1.21.1 BUILD KEEPS WITH THE SAME TYPE
+// searchField IS SHADOWED: THE ONE MEMBER EVERY 1.20.1 BUILD KEEPS WITH THE SAME TYPE
 @Mixin(value = IngredientListOverlay.class, remap = false)
 @Pseudo
 public class JeiOverlayMixin {
     @Shadow @Final private GuiTextFieldFilter searchField;
 
     // GRID DRAW CALL: <= 19.28 (IngredientGridWithNavigation), 19.32-19.39 (draw) AND 19.42+ (drawForeground)
+    // ON 1.20.1: <= 15.28 (IngredientGridWithNavigation), 15.32-15.63 (ITS MOVED PACKAGE) AND 15.70+ (drawForeground)
     @WrapWithCondition(method = {"drawScreen", "drawForeground"}, at = {
             @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IngredientGridWithNavigation;draw(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
             @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IIngredientListOverlayContents;draw(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/ingredients/IngredientGridWithNavigation;draw(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
             @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/ingredients/IIngredientListOverlayContents;drawForeground(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/GuiGraphics;IIF)V")
     }, require = 0, expect = 0)
     private boolean wrap$drawGrid(@Coerce final Object contents, final Minecraft minecraft, final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
@@ -58,9 +60,11 @@ public class JeiOverlayMixin {
         return original && !this.chloride$hidden();
     }
 
-    // THE HINT RIDES ON THE SEARCH FIELD DRAW CALL, WHICH ONLY RUNS WHILE THE FIELD IS ON SCREEN
+    // THE HINT RIDES ON THE SEARCH FIELD DRAW CALL, WHICH ONLY RUNS WHILE THE FIELD IS ON SCREEN.
+    // UP TO 15.63 THAT CALL IS VANILLA'S renderWidget, NAMED m_87963_ IN THE PRODUCTION JARS
     @Inject(method = {"drawScreen", "drawForeground"}, at = {
             @At(value = "INVOKE", target = "Lmezz/jei/gui/input/GuiTextFieldFilter;renderWidget(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
+            @At(value = "INVOKE", target = "Lmezz/jei/gui/input/GuiTextFieldFilter;m_87963_(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
             @At(value = "INVOKE", target = "Lmezz/jei/gui/input/GuiTextFieldFilter;drawForeground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V")
     }, require = 0, expect = 0)
     private void inject$drawHint(final Minecraft minecraft, final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks, final CallbackInfo ci) {

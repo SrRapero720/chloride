@@ -1,0 +1,6 @@
+{
+  "sodium.options.search": "搜索",
+  "sodium.options.search.hint": "搜索...",
+  "sodium.options.open_external_page_button": "打开",
+  "sodium.options.fullscreen_resolution.tooltip": "全屏时显示器使用的分辨率和刷新率。更改可能需要片刻，并可能干扰其他程序。\n\n只有 Windows 和 macOS 允许游戏自行选择。"
+}

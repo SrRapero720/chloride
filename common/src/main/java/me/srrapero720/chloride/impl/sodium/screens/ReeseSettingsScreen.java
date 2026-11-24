@@ -2,12 +2,13 @@ package me.srrapero720.chloride.impl.sodium.screens;
 
 import me.srrapero720.chloride.impl.SettingsScreens;
 import me.srrapero720.chloride.impl.sodium.controls.ReeseTabRail;
-import net.caffeinemc.mods.sodium.client.config.structure.ModOptions;
-import net.caffeinemc.mods.sodium.client.config.structure.Page;
-import net.caffeinemc.mods.sodium.client.gui.Layout;
-import net.caffeinemc.mods.sodium.client.util.Dim2i;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.ModOptions;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.Page;
+import me.srrapero720.chloride.forge.sodium.client.gui.Layout;
+import me.srrapero720.chloride.forge.sodium.client.util.Dim2i;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -43,8 +44,8 @@ public class ReeseSettingsScreen extends SaltySettingsScreen {
         if (this.rail != null) this.railScroll = this.rail.scrollAmount();
         final List<ReeseTabRail.Group> groups = this.visibleGroups();
         if (this.searching() && !this.hasSearchResults(this.page()) && !groups.isEmpty()) {
-            final ReeseTabRail.Group first = groups.getFirst();
-            this.selectPage(first.mod(), first.pages().getFirst());
+            final ReeseTabRail.Group first = groups.get(0);
+            this.selectPage(first.mod(), first.pages().get(0));
             this.railScroll = 0;
         }
 
@@ -92,7 +93,7 @@ public class ReeseSettingsScreen extends SaltySettingsScreen {
 
         final int maximum = Math.max(1, Math.min(RAIL_MAX_WIDTH, (int) (area.width() * RAIL_MAX_RATIO)));
         final int minimum = Math.min(RAIL_MIN_WIDTH, maximum);
-        return Math.clamp(textWidth + 24, minimum, maximum);
+        return Mth.clamp(textWidth + 24, minimum, maximum);
     }
 
     private void toggleGroup(final ModOptions mod) {

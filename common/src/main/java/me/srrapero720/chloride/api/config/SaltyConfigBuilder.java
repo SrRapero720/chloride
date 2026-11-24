@@ -1,9 +1,9 @@
 package me.srrapero720.chloride.api.config;
 
 import me.srrapero720.chloride.impl.SettingsScreens;
-import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.EnumOptionBuilder;
-import net.caffeinemc.mods.sodium.api.config.structure.PageBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.ConfigBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.EnumOptionBuilder;
+import me.srrapero720.chloride.forge.sodium.api.config.structure.PageBuilder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 

@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import me.srrapero720.chloride.ChlorideConfig;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -53,23 +53,23 @@ public class SkyMixins {
             return ChlorideConfig.world.sky.dome;
         }
 
-        // A SKIPPED MESH STILL HAS TO BE CLOSED, IT HOLDS A SLICE OF THE SHARED TESSELATOR BUFFER
-        @WrapOperation(method = "renderSky", at = @At(value = "INVOKE", ordinal = 0, target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/MeshData;)V"))
-        private void wrap$drawSunrise(final MeshData mesh, final Operation<Void> original) {
+        // A SKIPPED MESH STILL HAS TO BE RELEASED, IT HOLDS A SLICE OF THE SHARED TESSELATOR BUFFER
+        @WrapOperation(method = "renderSky", at = @At(value = "INVOKE", ordinal = 0, target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/BufferBuilder$RenderedBuffer;)V"))
+        private void wrap$drawSunrise(final BufferBuilder.RenderedBuffer mesh, final Operation<Void> original) {
             if (ChlorideConfig.world.sky.dome) original.call(mesh);
-            else mesh.close();
+            else mesh.release();
         }
 
-        @WrapOperation(method = "renderSky", at = @At(value = "INVOKE", ordinal = 1, target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/MeshData;)V"))
-        private void wrap$drawSun(final MeshData mesh, final Operation<Void> original) {
+        @WrapOperation(method = "renderSky", at = @At(value = "INVOKE", ordinal = 1, target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/BufferBuilder$RenderedBuffer;)V"))
+        private void wrap$drawSun(final BufferBuilder.RenderedBuffer mesh, final Operation<Void> original) {
             if (ChlorideConfig.world.sky.sun) original.call(mesh);
-            else mesh.close();
+            else mesh.release();
         }
 
-        @WrapOperation(method = "renderSky", at = @At(value = "INVOKE", ordinal = 2, target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/MeshData;)V"))
-        private void wrap$drawMoon(final MeshData mesh, final Operation<Void> original) {
+        @WrapOperation(method = "renderSky", at = @At(value = "INVOKE", ordinal = 2, target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/BufferBuilder$RenderedBuffer;)V"))
+        private void wrap$drawMoon(final BufferBuilder.RenderedBuffer mesh, final Operation<Void> original) {
             if (ChlorideConfig.world.sky.moon) original.call(mesh);
-            else mesh.close();
+            else mesh.release();
         }
 
         @ModifyExpressionValue(method = "renderSky", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getStarBrightness(F)F"))
