@@ -34,7 +34,7 @@ public class WeatherMixins {
     // ATTRIBUTES. THE LAYERS OF A CLIENT LEVEL READ BOTH LEVELS THROUGH AN ACCESS THAT ANSWERS 0 WHILE DARKENING IS OFF
     @Mixin(EnvironmentAttributeSystem.class)
     public static class AttributesMixin {
-        @WrapOperation(method = "addDefaultLayers", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/WeatherAttributes$WeatherAccess;from(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/attribute/WeatherAttributes$WeatherAccess;"))
+        @WrapOperation(method = "addDynamicLayers", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/WeatherAttributes$WeatherAccess;from(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/attribute/WeatherAttributes$WeatherAccess;"))
         private static WeatherAttributes.WeatherAccess wrap$weatherLevels(final Level level, final Operation<WeatherAttributes.WeatherAccess> original) {
             final WeatherAttributes.WeatherAccess access = original.call(level);
             return level.isClientSide() ? new Weather.Darkening(access) : access;

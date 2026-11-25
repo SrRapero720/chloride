@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 public class ClearSpectatorMixin {
     // BLOCKS SPECTATOR/MOB POST-PROCESS SHADERS, THE MENU BLUR IS ITS OWN CHAIN (processBlurEffect) AND STAYS
-    @Inject(method = "setPostEffect", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "setSpectatedEntityPostEffect", at = @At("HEAD"), cancellable = true)
     private void chloride$clearSpectator(final CallbackInfo ci) {
         if (ChlorideConfig.player.clearSpectator) ci.cancel();
     }

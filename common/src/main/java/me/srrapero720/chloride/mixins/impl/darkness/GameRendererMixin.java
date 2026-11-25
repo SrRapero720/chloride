@@ -1,7 +1,6 @@
 package me.srrapero720.chloride.mixins.impl.darkness;
 
 import me.srrapero720.chloride.impl.Darkness;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightmapRenderStateExtractor;
@@ -22,10 +21,11 @@ public abstract class GameRendererMixin {
 
     // THE LIGHTMAP IS UPDATED BEFORE THE LEVEL RENDER NOW, SO THE LUMINANCE IS COMPUTED RIGHT BEFORE THAT UPDATE
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/Lightmap;render(Lnet/minecraft/client/renderer/state/LightmapRenderState;)V"))
-    private void inject$renderLevel(final DeltaTracker p_348589_, final boolean advanceGameTime, final CallbackInfo ci) {
+    private void inject$renderLevel(final CallbackInfo ci) {
         if (this.gameRenderState.lightmapRenderState.needsUpdate) {
             Profiler.get().push("darkenLightTexture");
-            Darkness.updateLuminance(p_348589_.getGameTimeDeltaTicks(), this.minecraft, (GameRenderer) (Object) this, this.lightmapRenderStateExtractor.blockLightFlicker);
+            // THE GAME'S DELTA TRACKER IS THE ONE THE EXTRACT STEP BEFORE THIS RENDER USED
+            Darkness.updateLuminance(this.minecraft.getDeltaTracker().getGameTimeDeltaTicks(), this.minecraft, (GameRenderer) (Object) this, this.lightmapRenderStateExtractor.blockLightFlicker);
             Profiler.get().pop();
         }
     }

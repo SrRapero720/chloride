@@ -5,7 +5,6 @@ import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.Arrays;
 
@@ -29,7 +28,7 @@ public class Zoom {
 
     public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Chloride.id("chloride"));
     // EACH LOADER REGISTERS BOTH AND FEEDS zoom() AND scroll() FROM ITS OWN FOV AND SCROLL HOOKS
-    public static final KeyMapping KEY = new KeyMapping("chloride.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, CATEGORY);
+    public static final KeyMapping KEY = new KeyMapping("chloride.zoom", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CATEGORY);
 
     public static double zoom(final double fov) {
         final var mouseSetting = Minecraft.getInstance().options.sensitivity();

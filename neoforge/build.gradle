@@ -105,11 +105,12 @@ dependencies {
 
     // IRIS IS NON-TRANSITIVE TO KEEP ITS BUNDLED SODIUM OUT. IT AND SODIUM CRASH WITH THE BLAZE3D VALIDATION LAYER
     // NEOFORGE TURNS ON IN DEV, SET enableB3DValidationLayer = false IN runs/neoforge/config/neoforge-client.toml
-    implementation("maven.modrinth:iris:$irisversion-neoforge") { transitive = false }
+    // TODO MOVE IT BACK TO THE DEV RUNTIME WHEN IRIS 1.12.1 EXISTS ON 26.3
+    compileOnly("maven.modrinth:iris:$irisversion-neoforge") { transitive = false }
 
     // SODIUM SHIPS 3 ARTIFACTS: -neoforge (PRODUCTION SHELL THAT JARJARS THE REAL MOD), -neoforge-mod (THE REAL MOD)
     // AND -neoforge-api. ON THE DEV CLASSPATH THE SHELL BINDS MODID "sodium" AS A LIBRARY, SO THE RUN LOADS -mod
-    // DIRECTLY PLUS THE SHELL CLASSES WITHOUT MOD METADATA. THE 26.2 SHELL NESTS NO FORGIFIED FABRIC API
+    // DIRECTLY PLUS THE SHELL CLASSES WITHOUT MOD METADATA. THE 26.3 SHELL NESTS NO FORGIFIED FABRIC API
     compileOnly "net.caffeinemc:sodium-neoforge-api:$sodiumversion"
     implementation "net.caffeinemc:sodium-neoforge-mod:$sodiumversion"
     sodiumShell "net.caffeinemc:sodium-neoforge:$sodiumversion"

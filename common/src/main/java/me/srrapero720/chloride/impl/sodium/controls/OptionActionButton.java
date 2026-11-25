@@ -1,5 +1,6 @@
 package me.srrapero720.chloride.impl.sodium.controls;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.srrapero720.chloride.Chloride;
 import net.caffeinemc.mods.sodium.client.gui.Colors;
 import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
@@ -83,7 +84,7 @@ public class OptionActionButton extends AbstractWidget {
 
     @Override
     public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-        if (event.button() != 0 || !this.shown() || !this.isMouseOver(event.x(), event.y())) return false;
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT || !this.shown() || !this.isMouseOver(event.x(), event.y())) return false;
         this.activate();
         return true;
     }

@@ -74,7 +74,7 @@ public abstract class FogAndBandMixin {
     @Mixin(AtmosphericFogEnvironment.class)
     public static class BandMixin {
         @Inject(method = "getBaseColor", at = @At("HEAD"), cancellable = true)
-        private void inject$blueband_skyColor(final ClientLevel level, final Camera camera, final int renderDistance, final float partialTick, final CallbackInfoReturnable<Integer> cir) {
+        private void inject$blueband_skyColor(final ClientLevel level, final Camera camera, final int renderDistance, final float partialTick, final CallbackInfoReturnable<Vector3fc> cir) {
             if (!ChlorideConfig.world.fog.blueBand && level.dimensionType().hasSkyLight())
                 cir.setReturnValue(camera.attributeProbe().getValue(EnvironmentAttributes.SKY_COLOR, partialTick));
         }

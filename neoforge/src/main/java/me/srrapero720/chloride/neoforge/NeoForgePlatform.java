@@ -1,6 +1,5 @@
 package me.srrapero720.chloride.neoforge;
 
-import com.mojang.blaze3d.opengl.GlStateManager;
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.Platform;
 import me.srrapero720.chloride.api.events.FastModelSettingsUpdate;
@@ -68,24 +67,5 @@ public final class NeoForgePlatform implements Platform {
     @Override
     public void fastBlocksUpdated(final boolean chests) {
         NeoForge.EVENT_BUS.post(chests ? new FastModelSettingsUpdate.ChestEvent() : new FastModelSettingsUpdate.BedEvent());
-    }
-
-    // NEOFORGE ADDS A STENCIL STATE CACHE TO THE ONES OF THE GAME
-    @Override
-    public void resetGlCaches() {
-        GlStateManager.STENCIL.mode.enabled = false;
-        GlStateManager.STENCIL.frontFunc = 519;
-        GlStateManager.STENCIL.frontRef = 0;
-        GlStateManager.STENCIL.frontReadMask = -1;
-        GlStateManager.STENCIL.backFunc = 519;
-        GlStateManager.STENCIL.backRef = 0;
-        GlStateManager.STENCIL.backReadMask = -1;
-        GlStateManager.STENCIL.writeMask = -1;
-        GlStateManager.STENCIL.frontStencilFail = 7_680;
-        GlStateManager.STENCIL.frontDepthFail = 7_680;
-        GlStateManager.STENCIL.frontPass = 7_680;
-        GlStateManager.STENCIL.backStencilFail = 7_680;
-        GlStateManager.STENCIL.backDepthFail = 7_680;
-        GlStateManager.STENCIL.backPass = 7_680;
     }
 }

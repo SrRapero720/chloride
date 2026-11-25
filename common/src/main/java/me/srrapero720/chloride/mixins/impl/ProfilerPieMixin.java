@@ -2,6 +2,7 @@ package me.srrapero720.chloride.mixins.impl;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.platform.Window;
 import me.srrapero720.chloride.ChlorideConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -35,7 +36,18 @@ public class ProfilerPieMixin {
             if (this.minecraft.gui.hud.isHidden() && this.minecraft.gui.screen() == null) return;
             graphics.nextStratum();
             this.profilerPieChart.setBottomOffset(10);
-            this.profilerPieChart.extractRenderState(graphics);
+            // SAME STEPS AS THE DEBUG SCREEN FOR ITS CHART UNDER THE DEBUG GUI SCALE OPTION
+            // THAT OPTION KEEPS THE GUI SCALE AT -1 AND TAKES HALF THE LARGEST ONE AT 0
+            // A SCALE ABOVE THE GUI SCALE LEAVES THE CHART AS IT IS
+            final Window window = this.minecraft.getWindow();
+            final int standard = window.getGuiScale();
+            final int option = this.minecraft.options.debugGuiScale().get();
+            final int scale = option == -1 ? standard : option == 0 ? window.calculateScale(0, this.minecraft.isEnforceUnicode()) / 2 : window.calculateScale(option, this.minecraft.isEnforceUnicode());
+            final boolean shrink = scale < standard && scale > 0;
+            graphics.pose().pushMatrix();
+            if (shrink) graphics.pose().scale((float) scale / standard, (float) scale / standard);
+            this.profilerPieChart.extractRenderState(graphics, shrink ? window.getWidth() / scale : graphics.guiWidth(), shrink ? window.getHeight() / scale : graphics.guiHeight());
+            graphics.pose().popMatrix();
         }
     }
 }

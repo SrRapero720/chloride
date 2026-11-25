@@ -24,7 +24,7 @@ public class TextureAnimationsMixins {
         @Unique private static final Identifier chloride$BLOCK_ATLAS = Identifier.withDefaultNamespace("textures/atlas/blocks.png");
 
         // ONLY THE BLOCK ATLAS IS TAGGED, SO THE ANIMATED SPRITES OF THE GUI AND THE TITLE SCREEN ARE NEVER FROZEN
-        @ModifyExpressionValue(method = "createAnimationState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/SpriteContents;createAnimationState(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;I)Lnet/minecraft/client/renderer/texture/SpriteContents$AnimationState;"))
+        @ModifyExpressionValue(method = "createAnimationState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/SpriteContents;createAnimationState(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)Lnet/minecraft/client/renderer/texture/SpriteContents$AnimationState;"))
         private SpriteContents.AnimationState chloride$tagTicker(final SpriteContents.AnimationState ticker) {
             if (ticker instanceof final ISpriteTicker tagged && this.atlasLocation.equals(chloride$BLOCK_ATLAS))
                 tagged.chloride$kind(TextureAnimations.kind(this.contents.name()));

@@ -31,11 +31,9 @@ dependencies {
     include("com.github.SrRapero720:waterconfig:$waterconfigversion") { transitive = false }
 
     implementation "net.caffeinemc:sodium-fabric:$sodiumversion"
-    // IRIS IS NON-TRANSITIVE TO KEEP ITS BUNDLED SODIUM OUT, SO THE LIBRARIES IT NESTS ARE LISTED HERE
-    implementation("maven.modrinth:iris:$irisversion-fabric") { transitive = false }
-    runtimeOnly "org.antlr:antlr4-runtime:$antlrversion"
-    runtimeOnly "io.github.douira:glsl-transformer:$glsltransformerversion"
-    runtimeOnly "org.anarres:jcpp:$jcppversion"
+    // IRIS IS NON-TRANSITIVE TO KEEP ITS BUNDLED SODIUM OUT
+    // TODO MOVE IT BACK TO THE DEV RUNTIME WHEN IRIS 1.12.1 EXISTS ON 26.3
+    compileOnly("maven.modrinth:iris:$irisversion-fabric") { transitive = false }
 
     // RECIPE VIEWERS, THE MIXINS TARGET THEIR GUI INTERNALS. JEI RUNS, SWAP REI TO runtimeOnly TO TEST IT
     implementation("mezz.jei:jei-$mcversion-fabric:$jeiversion") { transitive = false }

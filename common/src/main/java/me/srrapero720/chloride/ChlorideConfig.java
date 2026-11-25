@@ -51,7 +51,7 @@ public class ChlorideConfig {
         public Borderless.Mode mode = Borderless.Mode.WINDOWED;
 
         @Spec.Field
-        @Comment("Adds 1px to the borderless window height, avoiding driver-level exclusive fullscreen optimizations")
+        @Comment("Adds 1px to the borderless window width, avoiding driver-level exclusive fullscreen optimizations")
         public boolean disableBorderlessOptimizations = false;
 
         @Spec.Field
@@ -61,10 +61,6 @@ public class ChlorideConfig {
         @Spec.Field
         @Comment("With V-Sync on, allows the driver to tear instead of stalling when a frame arrives late")
         public boolean adaptiveSync = false;
-
-        @Spec.Field
-        @Comment("Applies Graphics API and exclusive fullscreen changes live, rebuilding the window and GPU context without restarting the game")
-        public boolean hotswap = false;
     }
 
     @Spec(value = "overlay", disableStatic = true)

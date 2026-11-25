@@ -1,5 +1,6 @@
 package me.srrapero720.chloride.impl.sodium;
 
+import com.mojang.blaze3d.Blaze3D;
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.api.config.SaltyConfigBuilder;
 import me.srrapero720.chloride.api.config.StringListOptionBuilder;
@@ -11,13 +12,13 @@ import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.api.v0.IrisApi;
 import net.irisshaders.iris.gui.screen.ShaderPackScreen;
 import net.irisshaders.iris.mixin.IrisMixinPlugin;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -68,12 +69,12 @@ public final class IrisShaders {
                                 .setName(Component.translatable("options.iris.openShaderPackFolder"))
                                 .setTooltip(Component.translatable("chloride.iris.folder.desc"))
                                 .setLabel(Component.translatable("chloride.iris.folder.button"))
-                                .setAction(() -> Util.getPlatform().openUri(Iris.getShaderpacksDirectoryManager().getDirectoryUri())))
+                                .setAction(() -> Blaze3D.openUri(Iris.getShaderpacksDirectoryManager().getDirectoryUri())))
                         .addOption(salty.createActionOption(Chloride.id("downloadShaders"))
                                 .setName(Component.translatable("chloride.iris.download.title"))
                                 .setTooltip(Component.translatable("chloride.iris.download.desc"))
                                 .setLabel(Component.translatable("chloride.iris.download.button"))
-                                .setAction(() -> Util.getPlatform().openUri(DOWNLOAD_URL))))
+                                .setAction(() -> Blaze3D.openUri(URI.create(DOWNLOAD_URL)))))
                 .addOptionGroup(builder.createOptionGroup()
                         .setName(Component.translatable("chloride.iris.packs"))
                         // THE PACK OPTIONS ARE IRIS' OWN SCREEN, AND THERE IS NOTHING TO TUNE UNTIL A PACK IS LOADED

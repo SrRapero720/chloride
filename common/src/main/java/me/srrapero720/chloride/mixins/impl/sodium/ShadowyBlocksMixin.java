@@ -14,7 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.DirtPathBlock;
+import net.minecraft.world.level.block.PathBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
@@ -37,27 +37,27 @@ public class ShadowyBlocksMixin {
     @Unique private BlockModelLighter chloride$vanillaFace;
     @Unique private final QuadInstance chloride$vanillaLight = new QuadInstance();
     @Unique private final Vector3f[] chloride$vertices = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
-    // ONE QUAD PER FACING AND SHADE FLAG ON THE VERTICES ABOVE, WHICH EVERY PATH QUAD REWRITES. SAFE AS THE PIPELINE NEVER LEAVES ITS THREAD
-    @Unique private final BakedQuad[] chloride$shapes = new BakedQuad[12];
+    // ONE QUAD PER FACING AND SHADE DIRECTION ON THE VERTICES ABOVE, WHICH EVERY PATH QUAD REWRITES. SAFE AS THE PIPELINE NEVER LEAVES ITS THREAD
+    @Unique private final BakedQuad[] chloride$shapes = new BakedQuad[42];
     @Unique private float chloride$shadowyness; // OF THE BLOCK BEING LIT, 0 LEAVES SODIUM'S BLEND AS IS
 
     // NEOFORGE DEPRECATES THE VANILLA CONSTRUCTOR OF BakedQuad.MaterialInfo FOR ONE OF ITS OWN, WHICH THE SHARED CODE CANNOT CALL
     @SuppressWarnings("deprecation")
     @Inject(method = "calculate", at = @At("HEAD"), cancellable = true)
-    private void inject$calculate(final ModelQuadView quad, final BlockPos pos, final QuadLightData out, final Direction cullFace, final Direction lightFace, final boolean shade, final boolean enhanced, final CallbackInfo ci) {
+    private void inject$calculate(final ModelQuadView quad, final BlockPos pos, final QuadLightData out, final Direction cullFace, final Direction lightFace, final Direction shadeDirectionOverride, final boolean enhanced, final CallbackInfo ci) {
         final ChlorideConfig.WorldConfig.ShadingConfig config = ChlorideConfig.world.shading;
         this.chloride$shadowyness = 0.0F;
         if (config.shadowyness == 0 && !config.vanillaPaths) return;
 
         final BlockAndTintGetter level = this.lightCache.getLevel();
         final BlockState state = level.getBlockState(pos);
-        final boolean path = state.getBlock() instanceof DirtPathBlock;
+        final boolean path = state.getBlock() instanceof PathBlock;
         if (path && config.vanillaPaths) {
-            // VANILLA READS THE SHAPE OF THE FACE FROM A BAKED QUAD, ONLY ITS POSITIONS, DIRECTION AND SHADE FLAG MATTER THERE
+            // VANILLA READS THE SHAPE OF THE FACE FROM A BAKED QUAD, ONLY ITS POSITIONS, DIRECTION AND SHADE DIRECTION MATTER THERE
             final Vector3f[] vertices = this.chloride$vertices;
-            for (int i = 0; i < 4; i++) vertices[i].set(quad.getX(i), quad.getY(i), quad.getZ(i));
-            final int side = shade ? lightFace.ordinal() + 6 : lightFace.ordinal();
-            if (this.chloride$shapes[side] == null) this.chloride$shapes[side] = new BakedQuad(vertices[0], vertices[1], vertices[2], vertices[3], 0L, 0L, 0L, 0L, lightFace, new BakedQuad.MaterialInfo(null, null, null, -1, shade, 0));
+            for (int i = 0; i < 4; i++) vertices[i].set(quad.sodium$getX(i), quad.sodium$getY(i), quad.sodium$getZ(i));
+            final int side = shadeDirectionOverride == null ? lightFace.ordinal() : 6 + shadeDirectionOverride.ordinal() * 6 + lightFace.ordinal();
+            if (this.chloride$shapes[side] == null) this.chloride$shapes[side] = new BakedQuad(vertices[0], vertices[1], vertices[2], vertices[3], 0L, 0L, 0L, 0L, lightFace, new BakedQuad.MaterialInfo(null, null, null, null, null, -1, shadeDirectionOverride, 0));
             if (this.chloride$vanillaFace == null) this.chloride$vanillaFace = new BlockModelLighter();
             final QuadInstance light = this.chloride$vanillaLight;
             this.chloride$vanillaFace.prepareQuadAmbientOcclusion(level, state, pos, this.chloride$shapes[side], light);

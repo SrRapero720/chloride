@@ -33,7 +33,7 @@ public class SodiumConfigBuilderMixin {
 
     // THESE BELONG NEXT TO THE SODIUM OPTION THEY EXTEND, SO THEY ARE QUEUED HERE AND SLOTTED IN WHILE SODIUM IS STILL FILLING THAT GROUP.
     @Inject(method = "buildGeneralPage", at = @At("HEAD"))
-    private void chloride$queueInsertions(final ConfigBuilder b, final CallbackInfoReturnable<OptionPageBuilder> callback) {
+    private void chloride$queueInsertions(final CallbackInfoReturnable<OptionPageBuilder> callback, @Local(argsOnly = true) final ConfigBuilder b) {
         OptionInsertions.after(Identifier.parse("sodium:general.fullscreen_resolution"),
                 b.createBooleanOption(id("disableBorderlessOptimizations"))
                         .setName(Component.translatable("chloride.general.screen.borderless.optimization"))
@@ -57,14 +57,6 @@ public class SodiumConfigBuilderMixin {
                         .setStorageHandler(STORAGE)
                         .setDefaultValue(100)
                         .setBinding(v -> ChlorideConfig.world.brightness = v, () -> ChlorideConfig.world.brightness));
-
-        OptionInsertions.after(Identifier.parse("sodium:general.graphics_api"),
-                b.createBooleanOption(id("hotswap"))
-                        .setName(Component.translatable("chloride.general.hotswap"))
-                        .setTooltip(Component.translatable("chloride.general.hotswap.desc"))
-                        .setStorageHandler(STORAGE)
-                        .setDefaultValue(false)
-                        .setBinding(v -> ChlorideConfig.fullscreen.hotswap = v, () -> ChlorideConfig.fullscreen.hotswap));
     }
 
     @ModifyReturnValue(method = "buildGeneralPage", at = @At("RETURN"))

@@ -71,7 +71,7 @@ public class EntityDistanceCullingMixin {
     @Mixin(EntityRenderDispatcher.class)
     public static class EntityDispatcherMixin {
         @Inject(at = @At("HEAD"), method = "shouldRender", cancellable = true)
-        public <E extends Entity> void inject$shouldRender(final E entity, final Frustum clippingHelper, final double x, final double y, final double z, final CallbackInfoReturnable<Boolean> cir) {
+        public <E extends Entity> void inject$shouldRender(final E entity, final Frustum clippingHelper, final double x, final double y, final double z, final float partialTicks, final CallbackInfoReturnable<Boolean> cir) {
             // RENDER DETAILS: VANILLA DECORATIONS ARE SKIPPED HERE, BEFORE THEIR RENDERER DOES ANY WORK.
             // NAMED ARMOR STANDS (SERVER FLOATING TEXT) AND FRAMES HOLDING A MAP ALWAYS RENDER
             final EntityType<?> type = entity.getType();

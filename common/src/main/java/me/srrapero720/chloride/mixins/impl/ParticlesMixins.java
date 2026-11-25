@@ -1,5 +1,6 @@
 package me.srrapero720.chloride.mixins.impl;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import it.unimi.dsi.fastutil.ints.IntList;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.api.IParticleTypeData;
@@ -14,6 +15,7 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -67,12 +69,11 @@ public class ParticlesMixins {
             }
         }
 
-        // NEOFORGE ADDS AN OVERLOAD WITH THE HitResult, SO THE HOOK MATCHES EVERY ONE BY NAME
-        @Inject(method = "addBreakingBlockEffect*", at = @At(value = "HEAD"), cancellable = true)
-        public void inject$crack(final CallbackInfo ci) {
-            if (!ChlorideConfig.particles.blockCracking) {
-                ci.cancel();
-            }
+        // THIS METHOD ALSO PLAYS THE HIT SOUND AND THAT SOUND STAYS
+        // AN INVISIBLE SHAPE SKIPS THE VANILLA PARTICLES AND THE HIT EFFECTS OF NEOFORGE BLOCK EXTENSIONS
+        @ModifyExpressionValue(method = "addBreakingBlockEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getRenderShape()Lnet/minecraft/world/level/block/RenderShape;"))
+        public RenderShape modify$crack(final RenderShape shape) {
+            return ChlorideConfig.particles.blockCracking ? shape : RenderShape.INVISIBLE;
         }
     }
 

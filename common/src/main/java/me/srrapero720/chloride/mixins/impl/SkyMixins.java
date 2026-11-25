@@ -13,6 +13,7 @@ import net.minecraft.world.attribute.EnvironmentAttribute;
 import net.minecraft.world.attribute.EnvironmentAttributeLayer;
 import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import org.joml.Vector3fc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -78,14 +79,14 @@ public class SkyMixins {
     @Mixin(EnvironmentAttributeSystem.class)
     public static class ColorMixin {
         // SKY COLOR OF THE PLAINS, THE ONE MOST OVERWORLD BIOMES ARE CLOSE TO
-        @Unique private static final int chloride$SKY_COLOR = ARGB.opaque(0x78_A7_FF);
+        @Unique private static final Vector3fc chloride$SKY_COLOR = ARGB.vector3fFromRGB24(0x78_A7_FF);
 
         @SuppressWarnings("unchecked")
         @WrapOperation(method = "addBiomeLayerForAttribute", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/EnvironmentAttributeSystem$Builder;addPositionalLayer(Lnet/minecraft/world/attribute/EnvironmentAttribute;Lnet/minecraft/world/attribute/EnvironmentAttributeLayer$Positional;)Lnet/minecraft/world/attribute/EnvironmentAttributeSystem$Builder;"))
         private static <V> EnvironmentAttributeSystem.Builder wrap$sampleSkyColor(final EnvironmentAttributeSystem.Builder builder, final EnvironmentAttribute<V> attribute, final EnvironmentAttributeLayer.Positional<V> layer, final Operation<EnvironmentAttributeSystem.Builder> original) {
             if (attribute != EnvironmentAttributes.SKY_COLOR) return original.call(builder, attribute, layer);
-            final EnvironmentAttributeLayer.Positional<Integer> biomes = (EnvironmentAttributeLayer.Positional<Integer>) layer;
-            final EnvironmentAttributeLayer.Positional<Integer> sky = (value, pos, interpolator) -> ChlorideConfig.world.sky.biomeColors ? biomes.applyPositional(value, pos, interpolator) : chloride$SKY_COLOR;
+            final EnvironmentAttributeLayer.Positional<Vector3fc> biomes = (EnvironmentAttributeLayer.Positional<Vector3fc>) layer;
+            final EnvironmentAttributeLayer.Positional<Vector3fc> sky = (value, pos, interpolator) -> ChlorideConfig.world.sky.biomeColors ? biomes.applyPositional(value, pos, interpolator) : chloride$SKY_COLOR;
             return original.call(builder, attribute, sky);
         }
     }

@@ -25,11 +25,12 @@ public class Chloride {
         LOGGER.info(IT, "LOADED CHLORIDE");
         final Minecraft mc = Minecraft.getInstance();
 
-        // THE WINDOW IS BUILT FROM options.fullscreen, WHICH DESYNCS FROM THE CHLORIDE MODE AFTER A MANUAL
-        // CONFIG EDIT OR WHEN THE MOD LANDS OVER AN EXISTING options.txt, STARTING THE WINDOW IN THE WRONG MODE
+        // THE WINDOW IS BUILT FROM options.fullscreen AND options.exclusiveFullscreen
+        // A MANUAL CONFIG EDIT OR AN EXISTING options.txt CAN DISAGREE WITH THE CHLORIDE MODE AND START THE WINDOW IN THE WRONG ONE
         final boolean optsFullscreen = mc.options.fullscreen().get();
         final boolean configFullscreen = ChlorideConfig.fullscreen.mode != Borderless.Mode.WINDOWED;
-        if (optsFullscreen != configFullscreen) Borderless.setFullScreenMode(ChlorideConfig.fullscreen.mode);
+        final boolean configExclusive = ChlorideConfig.fullscreen.mode == Borderless.Mode.EXCLUSIVE_FULLSCREEN;
+        if (optsFullscreen != configFullscreen || configFullscreen && mc.options.exclusiveFullscreen().get() != configExclusive) Borderless.setFullScreenMode(ChlorideConfig.fullscreen.mode);
 
         // MC NEVER PERSISTS ADVANCED TOOLTIPS (F3+H IS SESSION-ONLY).
         mc.options.advancedItemTooltips = ChlorideConfig.ui.advancedTooltips;

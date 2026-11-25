@@ -14,7 +14,8 @@ public class CloudHeightMixin {
     @Unique private static final int CHLORIDE_DEFAULT_HEIGHT = 192; // THE CONFIG DEFAULT, THE OPTION MOVES THE CLOUDS BY ITS DISTANCE TO IT
 
     // AN OFFSET KEEPS THE FRACTION OF VANILLA, WHICH STOPS THE CLOUDS FROM FLICKERING AGAINST THE TOP OF BLOCKS
-    @ModifyVariable(method = "render", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    // A BARE NAME WOULD PICK THE RELOAD LISTENER OVERLOAD OF PREPARE
+    @ModifyVariable(method = "prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private float inject$cloudHeight(final float height) {
         return height == CHLORIDE_VANILLA_CLOUD_HEIGHT ? height + (ChlorideConfig.world.cloudsHeight - CHLORIDE_DEFAULT_HEIGHT) : height;
     }

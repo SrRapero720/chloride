@@ -4,8 +4,6 @@
   "package": "me.srrapero720.chloride.neoforge.mixins",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "EarlyWindowMixins$FinishMixin",
-    "EarlyWindowMixins$WindowMixin",
     "LeavesDepthMixin",
     "ParticleEngineMixin"
   ]

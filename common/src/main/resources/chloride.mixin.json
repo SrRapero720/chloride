@@ -26,9 +26,6 @@
     "FontShadowMixin",
     "GuiGraphicsAccessor",
     "HideNametagMixin",
-    "HotswapMixins$AutoIndexBufferAccessor",
-    "HotswapMixins$DebugOptionsMixin",
-    "HotswapMixins$RenderSystemAccessor",
     "LightUpdatesMixin",
     "MinecraftMixin",
     "OverlayMixin",
@@ -68,7 +65,6 @@
     "leaves_culling.LeavesDepthMixins$VanillaMixin",
     "sodium.ConfigBuilderMixin",
     "sodium.ControlElementMixin",
-    "sodium.DrawBackendAccessor",
     "sodium.ModOptionsBuilderMixin",
     "sodium.OptionAccessor",
     "sodium.OptionBuilderAccessor",
@@ -78,7 +74,6 @@
     "sodium.PageBuilderAccessor",
     "sodium.ShadowyBlocksMixin",
     "sodium.SodiumConfigBuilderMixin",
-    "sodium.SodiumWorldRendererInvoker",
     "sodium.StatefulOptionMixin",
     "sodium.VideoSettingsScreenMixin"
   ]

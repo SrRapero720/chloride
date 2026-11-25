@@ -3,7 +3,6 @@ package me.srrapero720.chloride.neoforge;
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.FastBlocks;
-import me.srrapero720.chloride.impl.GraphicsEngine;
 import me.srrapero720.chloride.impl.HideNametag;
 import me.srrapero720.chloride.impl.Overlay;
 import me.srrapero720.chloride.impl.Zoom;
@@ -16,7 +15,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.loading.FMLLoader;
-import net.neoforged.neoforge.client.event.FlipFrameEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
@@ -53,13 +51,6 @@ public class ChlorideNeoForge {
         @SubscribeEvent
         public static void packs(final AddPackFindersEvent e) {
             if (e.getPackType() == PackType.CLIENT_RESOURCES) e.addRepositorySource(FastBlocks.source());
-        }
-
-        // THE WINDOW AND THE DEVICE ARE ONLY REBUILT AFTER A PRESENTED FRAME
-        @SubscribeEvent
-        public static void frame(final FlipFrameEvent e) {
-            EarlyWindow.release();
-            GraphicsEngine.onFrame();
         }
 
         @SubscribeEvent

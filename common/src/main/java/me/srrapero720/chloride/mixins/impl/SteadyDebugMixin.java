@@ -26,7 +26,7 @@ import java.util.List;
 @Mixin(DebugScreenOverlay.class)
 public class SteadyDebugMixin {
     @Unique private static final long TICK_MS = 50L;
-    @Unique private static final String RENDER_LINES = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;extractLines(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Ljava/util/List;Z)V";
+    @Unique private static final String RENDER_LINES = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;extractLines(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Ljava/util/List;ZI)V";
 
     @Shadow @Final private Minecraft minecraft;
     @Unique private List<String> chloride$game;
