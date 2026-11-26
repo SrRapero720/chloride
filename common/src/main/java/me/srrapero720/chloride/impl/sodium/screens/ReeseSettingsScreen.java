@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 /** Reese-inspired settings design with grouped vertical mod and page navigation. */
-public class ReeseSettingsScreen extends SaltySettingsScreen {
+public final class ReeseSettingsScreen extends SaltySettingsScreen {
     private static final int RAIL_MIN_WIDTH = 120;
     private static final int RAIL_MAX_WIDTH = 220;
     private static final double RAIL_MAX_RATIO = 0.35;
