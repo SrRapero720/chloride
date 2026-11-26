@@ -6,8 +6,10 @@ import me.srrapero720.chloride.impl.sodium.screens.ChlorideSettingsScreen;
 import me.srrapero720.chloride.impl.sodium.screens.PopuliSettingsScreen;
 import me.srrapero720.chloride.impl.sodium.screens.ReeseSettingsScreen;
 import me.srrapero720.chloride.impl.sodium.screens.VanillaSettingsScreen;
+import net.caffeinemc.mods.sodium.client.SodiumClientMod;
 import net.caffeinemc.mods.sodium.client.config.ConfigManager;
 import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
+import net.caffeinemc.mods.sodium.client.gui.screen.ConfigCorruptedScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -44,6 +46,8 @@ public final class SettingsScreens {
 
         /** Creates this style's settings screen, {@code prev} is restored when it closes. */
         public Screen screen(final Screen prev) {
+            // A SODIUM CONFIG THAT FAILED TO LOAD IS READ-ONLY AND APPLYING INTO IT THROWS. SODIUM'S PROMPT RESETS THE FILE FIRST
+            if (this != SODIUM && SodiumClientMod.options().isReadOnly()) return new ConfigCorruptedScreen(prev, this::screen);
             return switch (this) {
                 case SODIUM -> VideoSettingsScreen.createScreen(prev);
                 case CHLORIDE -> new ChlorideSettingsScreen(prev);
