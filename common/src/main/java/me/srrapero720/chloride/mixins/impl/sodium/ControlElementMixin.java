@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Paints the label of the hovered option in the mod's accent colour, which Chloride's settings screen pairs
+ * Paints the label of the hovered option in the mod's accent color, which Chloride's settings screen pairs
  * with the chevron it draws on the same row. Sodium's own screen keeps its plain white labels.
  */
 @Mixin(ControlElement.class)
@@ -33,7 +33,7 @@ public abstract class ControlElementMixin {
             original.call(self, graphics, label, x, y, color);
             return;
         }
-        // THE LABEL CARRIES ITS OWN WHITE COLOUR CODE, WHICH WOULD WIN OVER THE COLOUR ARGUMENT
+        // THE LABEL CARRIES ITS OWN WHITE COLOR CODE, WHICH WOULD WIN OVER THE COLOR ARGUMENT
         original.call(self, graphics, label.replace(ChatFormatting.WHITE.toString(), ""), x, y, this.theme.theme);
     }
 }

@@ -5,7 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** Exposes the id Sodium keeps package-private; Chloride needs it to know the mod an option comes from. */
+/** Exposes the id of an option, which Sodium keeps package-private. */
 @Mixin(Option.class)
 public interface OptionAccessor {
     @Accessor("id")

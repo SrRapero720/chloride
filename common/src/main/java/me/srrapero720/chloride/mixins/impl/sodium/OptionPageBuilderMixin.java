@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.config.builder.OptionPageBuilderImpl")
 public class OptionPageBuilderMixin {
     @Inject(method = "addOptionGroup", at = @At("HEAD"), cancellable = true)
-    private void chloride$skipEmptyGroup(final OptionGroupBuilder group, final CallbackInfoReturnable<OptionPageBuilder> callback) {
-        if (((OptionGroupBuilderAccessor) group).chloride$options().isEmpty()) callback.setReturnValue((OptionPageBuilder) this);
+    private void chloride$skipEmptyGroup(final OptionGroupBuilder group, final CallbackInfoReturnable<OptionPageBuilder> cir) {
+        if (((OptionGroupBuilderAccessor) group).chloride$options().isEmpty()) cir.setReturnValue((OptionPageBuilder) this);
     }
 }

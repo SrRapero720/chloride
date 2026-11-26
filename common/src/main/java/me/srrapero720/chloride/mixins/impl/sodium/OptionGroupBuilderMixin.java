@@ -22,16 +22,16 @@ public class OptionGroupBuilderMixin {
     }
 
     @Inject(method = "addOption", at = @At("HEAD"), cancellable = true)
-    private void chloride$skipHidden(final OptionBuilder option, final CallbackInfoReturnable<OptionGroupBuilder> callback) {
+    private void chloride$skipHidden(final OptionBuilder option, final CallbackInfoReturnable<OptionGroupBuilder> cir) {
         // CHLORIDE'S OWN BUILDERS CARRY NO ID OF SODIUM'S UNTIL THEY ARE UNWRAPPED, AND NEVER HIDE THEMSELVES
         if (!(option instanceof final OptionBuilderAccessor sodium)) return;
-        if (SaltyOptions.hidden(sodium.chloride$id())) callback.setReturnValue((OptionGroupBuilder) this);
+        if (SaltyOptions.hidden(sodium.chloride$id())) cir.setReturnValue((OptionGroupBuilder) this);
     }
 
     @Inject(method = "addOption", at = @At("RETURN"))
-    private void chloride$insertAfter(final OptionBuilder option, final CallbackInfoReturnable<OptionGroupBuilder> callback) {
+    private void chloride$insertAfter(final OptionBuilder option, final CallbackInfoReturnable<OptionGroupBuilder> cir) {
         final OptionBuilder queued = OptionInsertions.take(((OptionBuilderAccessor) option).chloride$id());
         // THE INSERTED OPTION HAS AN ID OF ITS OWN, SO IT CANNOT QUEUE ANOTHER INSERTION BEHIND ITSELF
-        if (queued != null) callback.getReturnValue().addOption(queued);
+        if (queued != null) cir.getReturnValue().addOption(queued);
     }
 }
