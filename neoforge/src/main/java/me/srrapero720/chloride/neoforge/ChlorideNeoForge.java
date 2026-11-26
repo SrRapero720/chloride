@@ -76,7 +76,7 @@ public class ChlorideNeoForge {
 
         @SubscribeEvent
         public static void fov(final ViewportEvent.ComputeFov e) {
-            if (Zoom.canUseZoom() && ChlorideConfig.zoom.enabled) e.setFOV(Zoom.zoom(e.getFOV()));
+            if (Zoom.canUseZoom()) e.setFOV(Zoom.zoom(e.getFOV()));
         }
     }
 }
