@@ -1,5 +1,6 @@
 package me.srrapero720.chloride.forge.sodium.client.gui.options.control;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.srrapero720.chloride.forge.sodium.client.config.structure.ExternalButtonOption;
 import me.srrapero720.chloride.forge.sodium.client.config.structure.Option;
 import me.srrapero720.chloride.forge.sodium.client.gui.ColorTheme;
@@ -58,7 +59,7 @@ public class ExternalButtonControl implements Control {
 
             @Override
             public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-                if (button != 0 || !ExternalButtonControl.this.option.isEnabled() || !this.isMouseOver(mouseX, mouseY)) return false;
+                if (button != InputConstants.MOUSE_BUTTON_LEFT || !ExternalButtonControl.this.option.isEnabled() || !this.isMouseOver(mouseX, mouseY)) return false;
                 this.playClickSound();
                 ExternalButtonControl.this.option.getCurrentScreenConsumer().accept(screen);
                 return true;

@@ -88,7 +88,9 @@ public final class IrisShaders {
                                 .setEntries(IrisShaders::packs)
                                 .setFileDrop(IrisShaders::install)
                                 .setDefaultValue("")
-                                .setBinding(IrisShaders::select, () -> Iris.getIrisConfig().getShaderPackName().orElse("")))));
+                                // A PACK THAT FAILED TO LOAD READS AS NOT PICKED, SO PICKING IT AGAIN APPLIES IT ONCE MORE
+                                .setBinding(IrisShaders::select, () -> Iris.getIrisConfig().areShadersEnabled() && Iris.getCurrentPack().isEmpty()
+                                        ? "" : Iris.getIrisConfig().getShaderPackName().orElse("")))));
     }
 
     /**
@@ -114,7 +116,7 @@ public final class IrisShaders {
 
     // SAME SEQUENCE IRIS' OWN SCREEN APPLIES: NAME FIRST, THEN A RELOAD THROUGH THE ENABLE TOGGLE
     private static void select(final String pack) {
-        if (pack.isEmpty() || pack.equals(Iris.getIrisConfig().getShaderPackName().orElse(""))) return;
+        if (pack.isEmpty()) return;
         Iris.clearShaderPackOptionQueue();
         Iris.getIrisConfig().setShaderPackName(pack);
         IrisApi.getInstance().getConfig().setShadersEnabledAndApply(Iris.getIrisConfig().areShadersEnabled());

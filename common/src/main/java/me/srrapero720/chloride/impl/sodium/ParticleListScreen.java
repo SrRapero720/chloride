@@ -2,6 +2,7 @@ package me.srrapero720.chloride.impl.sodium;
 
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
+import me.srrapero720.chloride.impl.Particles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -107,14 +108,10 @@ public class ParticleListScreen extends Screen {
 
             Entry(final ResourceLocation key) {
                 this.key = key;
-                this.toggle = CycleButton.onOffBuilder(!ChlorideConfig.particles.disabled.contains(key))
+                this.toggle = CycleButton.onOffBuilder(!Particles.disabled(key))
                         .displayOnlyValue()
                         .create(0, 0, 44, 20, Component.empty(), (btn, enabled) -> {
-                            if (enabled) {
-                                ChlorideConfig.particles.disabled.remove(key);
-                            } else if (!ChlorideConfig.particles.disabled.contains(key)) {
-                                ChlorideConfig.particles.disabled.add(key);
-                            }
+                            Particles.toggle(key, enabled);
                             ParticleListScreen.this.dirty = true;
                         });
             }

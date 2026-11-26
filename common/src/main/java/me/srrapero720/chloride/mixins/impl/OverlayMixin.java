@@ -22,7 +22,7 @@ import java.util.Locale;
 
 @Mixin(Minecraft.class)
 public abstract class OverlayMixin {
-    @Shadow public static int fps;
+    @Shadow private static int fps;
     @Shadow @Final public Options options;
     @Shadow private MetricsRecorder metricsRecorder;
     @Shadow public ClientLevel level;

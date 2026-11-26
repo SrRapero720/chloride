@@ -7,7 +7,6 @@ import com.mojang.blaze3d.shaders.FogShape;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.Weather;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.util.CubicSampler;
@@ -18,6 +17,7 @@ import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -34,8 +34,9 @@ public abstract class FogAndBandMixin {
         throw new AssertionError();
     }
 
-    // VANILLA BYTECODE ONLY KEEPS THE FogData LOCAL ALIVE AT THIS POINT, THE REST IS READ AGAIN FROM THE CAMERA
-    @Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderFogStart(F)V", shift = At.Shift.BEFORE))
+    // VANILLA BYTECODE ONLY KEEPS THE FogData LOCAL ALIVE AT THIS POINT, THE REST IS READ AGAIN FROM THE CAMERA.
+    // IT RUNS BEFORE THE FIRST READ OF FogData.start, LATER THAN THAT THE START IS ALREADY ON THE STACK
+    @Inject(method = "setupFog", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/FogRenderer$FogData;start:F", opcode = Opcodes.GETFIELD, ordinal = 0))
     private static void inject$fogToggle_fogDistance(final Camera camera, final FogRenderer.FogMode fogType, final float viewDistance, final boolean thickFog, final float tickDelta, final CallbackInfo ci, @Local final FogRenderer.FogData fogrenderer$fogdata) {
         if (camera.getFluidInCamera() != FogType.NONE) return;
         if (getPriorityFogFunction(camera.getEntity(), tickDelta) != null) return;
@@ -67,13 +68,8 @@ public abstract class FogAndBandMixin {
     }
 
     @WrapOperation(method = "setupColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/CubicSampler;gaussianSampleVec3(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;)Lnet/minecraft/world/phys/Vec3;"))
-    private static Vec3 redirect$blueband_gaussianSampleColor(final Vec3 vec, final CubicSampler.Vec3Fetcher fetcher, final Operation<Vec3> original) {
-        if (!ChlorideConfig.world.fog.blueBand) {
-            final Minecraft mc = Minecraft.getInstance();
-
-            if (mc.level.dimensionType().hasSkyLight())
-                return mc.level.getSkyColor(mc.gameRenderer.getMainCamera().getPosition(), mc.getFrameTime());
-        }
+    private static Vec3 redirect$blueband_gaussianSampleColor(final Vec3 vec, final CubicSampler.Vec3Fetcher fetcher, final Operation<Vec3> original, @Local(argsOnly = true) final Camera camera, @Local(argsOnly = true) final ClientLevel level, @Local(argsOnly = true, ordinal = 0) final float partialTick) {
+        if (!ChlorideConfig.world.fog.blueBand && level.dimensionType().hasSkyLight()) return level.getSkyColor(camera.getPosition(), partialTick);
         return original.call(vec, fetcher);
     }
 

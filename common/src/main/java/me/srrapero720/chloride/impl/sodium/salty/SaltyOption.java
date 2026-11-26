@@ -76,8 +76,10 @@ public abstract class SaltyOption<V> extends SaltyEntry {
     @Override
     StorageEventHandler apply() {
         if (!this.changed()) return null;
-        this.applied = this.copy(this.pending);
-        this.save.accept(this.applied);
+        this.save.accept(this.copy(this.pending));
+        // THE BINDING HAS THE LAST WORD: IT MAY CLAMP THE VALUE OR NOT TAKE IT (A SHADER PACK THAT FAILS TO LOAD)
+        this.applied = this.copy(this.load.get());
+        this.pending = this.copy(this.applied);
         return this.storage;
     }
 

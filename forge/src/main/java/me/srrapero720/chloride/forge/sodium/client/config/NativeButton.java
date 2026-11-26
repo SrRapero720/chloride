@@ -1,5 +1,6 @@
 package me.srrapero720.chloride.forge.sodium.client.config;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.jellysquid.mods.sodium.client.gui.options.Option;
 import me.jellysquid.mods.sodium.client.gui.options.OptionFlag;
 import me.jellysquid.mods.sodium.client.gui.options.OptionImpact;
@@ -135,7 +136,7 @@ public final class NativeButton implements Option<Void>, Control<Void> {
         // THE SCREEN ON SHOW IS THE ONE THE OPENED SCREEN GOES BACK TO
         @Override
         public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-            if (button != 0 || !this.button.isAvailable() || !this.dim.containsCursor(mouseX, mouseY)) return false;
+            if (button != InputConstants.MOUSE_BUTTON_LEFT || !this.button.isAvailable() || !this.dim.containsCursor(mouseX, mouseY)) return false;
             this.playClickSound();
             this.button.screen.accept(Minecraft.getInstance().screen);
             return true;

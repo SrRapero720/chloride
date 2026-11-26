@@ -1,5 +1,6 @@
 package me.srrapero720.chloride.forge.sodium.client.gui.widgets;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.srrapero720.chloride.forge.sodium.client.gui.ButtonTheme;
 import me.srrapero720.chloride.forge.sodium.client.gui.Colors;
 import me.srrapero720.chloride.forge.sodium.client.util.Dim2i;
@@ -68,7 +69,7 @@ public class FlatButtonWidget extends AbstractWidget {
 
     @Override
     public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-        if (!this.enabled || !this.visible || button != 0 || !this.isMouseOver(mouseX, mouseY)) return false;
+        if (!this.enabled || !this.visible || button != InputConstants.MOUSE_BUTTON_LEFT || !this.isMouseOver(mouseX, mouseY)) return false;
         this.doAction();
         return true;
     }

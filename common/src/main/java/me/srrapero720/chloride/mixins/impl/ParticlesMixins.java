@@ -2,6 +2,7 @@ package me.srrapero720.chloride.mixins.impl;
 
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.api.IParticleTypeData;
+import me.srrapero720.chloride.impl.Particles;
 import net.minecraft.client.Camera;
 import net.minecraft.client.particle.FireworkParticles;
 import net.minecraft.client.particle.Particle;
@@ -23,12 +24,16 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.List;
+
 public class ParticlesMixins {
 
     // SMALL OPTIMIZATION
     @Mixin(ParticleType.class)
     public static class ParticleTypeMixin implements IParticleTypeData {
         @Unique private ResourceLocation chloride$id;
+        @Unique private List<ResourceLocation> chloride$source;
+        @Unique private boolean chloride$disabled;
 
         @Override
         public ResourceLocation getId() {
@@ -36,6 +41,17 @@ public class ParticlesMixins {
                 this.chloride$id = BuiltInRegistries.PARTICLE_TYPE.getKey((ParticleType<?>) (Object) this);
             }
             return this.chloride$id;
+        }
+
+        @Override
+        public boolean chloride$disabled() {
+            // Particles.toggle AND THE CONFIG REPLACE THE LIST ON EVERY EDIT, THE SAME INSTANCE MEANS THE ANSWER STILL HOLDS
+            final List<ResourceLocation> source = ChlorideConfig.particles.disabled;
+            if (this.chloride$source != source) {
+                this.chloride$disabled = Particles.disabled(this.getId());
+                this.chloride$source = source;
+            }
+            return this.chloride$disabled;
         }
     }
 
@@ -75,30 +91,15 @@ public class ParticlesMixins {
 
         @Inject(method = "createParticle", at = @At(value = "HEAD"), cancellable = true)
         public void inject$create(ParticleOptions parameters, double x, double y, double z, double speeX, double speeY, double speeZ, CallbackInfoReturnable<Particle> cir) {
-            final var id = ((IParticleTypeData) parameters.getType()).getId();
-            if (ChlorideConfig.particles.disabled.contains(id)) {
-                cir.setReturnValue(null);
-            }
+            if (((IParticleTypeData) parameters.getType()).chloride$disabled()) cir.setReturnValue(null);
         }
     }
 
     @Mixin(FireworkParticles.Starter.class)
     public static final class FireworkStarterMixin {
-        @Unique private ResourceLocation chloride$id;
-
         @Inject(method = "createParticle", at = @At(value = "HEAD"), cancellable = true)
         public void inject$create(final double x, final double y, final double z, final double velocityX, final double velocityY, final double velocityZ, final int[] colors, final int[] fadeColors, final boolean trail, final boolean flicker, final CallbackInfo ci) {
-            if (ChlorideConfig.particles.disabled.contains(this.getId())) {
-                ci.cancel();
-            }
-        }
-
-        @Unique
-        private ResourceLocation getId() {
-            if (this.chloride$id == null) {
-                this.chloride$id = BuiltInRegistries.PARTICLE_TYPE.getKey(ParticleTypes.FIREWORK.getType());
-            }
-            return this.chloride$id;
+            if (((IParticleTypeData) ParticleTypes.FIREWORK).chloride$disabled()) ci.cancel();
         }
     }
 }

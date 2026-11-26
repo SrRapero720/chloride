@@ -130,12 +130,12 @@ public class EntitiesPage {
                 .addOption(b.createIntegerOption(Chloride.id("entityCullingDistanceY"))
                         .setName(Component.translatable("chloride.entities.culling.distance.vertical.title"))
                         .setTooltip(Component.translatable("chloride.entities.culling.distance.vertical.desc")
-                                .append(EntityCulling.VS_I ? Component.literal("\n\n").append(vsWarning) : Component.empty()))
+                                .append(EntityCulling.SHIPS ? Component.literal("\n\n").append(vsWarning) : Component.empty()))
                         .setValueFormatter(BLOCKS)
                         .setRange(0, 256, 4)
                         .setStorageHandler(STORAGE)
                         .setImpact(OptionImpact.HIGH)
-                        .setEnabled(!EntityCulling.VS_I)
+                        .setEnabled(!EntityCulling.SHIPS)
                         .setDefaultValue(32)
                         .setBinding(v -> ChlorideConfig.entities.culling.entityDistanceY = v, () -> ChlorideConfig.entities.culling.entityDistanceY));
         // WHITELISTS ONLY EXIST ON THE SCREENS THAT CAN DRAW A LIST CONTROL
@@ -145,7 +145,7 @@ public class EntitiesPage {
                     .setTooltip(Component.translatable("chloride.entities.culling.whitelist.desc"))
                     .setStorageHandler(STORAGE)
                     .setEnabledProvider(state -> state.readBooleanOption(ENTITY_CULLING), ENTITY_CULLING)
-                    .setDefaultValue(ChlorideConfig.toId("minecraft:ghast", "minecraft:ender_dragon", "iceandfire:all", "create:all"))
+                    .setDefaultValue(ChlorideConfig.toId("iceandfire:all", "create:all"))
                     .setBinding(v -> ChlorideConfig.entities.culling.entityWhitelist = v, () -> ChlorideConfig.entities.culling.entityWhitelist));
         }
         page.addOptionGroup(entities);
@@ -171,12 +171,12 @@ public class EntitiesPage {
                 .addOption(b.createIntegerOption(Chloride.id("monsterCullingDistanceY"))
                         .setName(Component.translatable("chloride.entities.culling.monster.distance.vertical.title"))
                         .setTooltip(Component.translatable("chloride.entities.culling.monster.distance.vertical.desc")
-                                .append(EntityCulling.VS_I ? Component.literal("\n\n").append(vsWarning) : Component.empty()))
+                                .append(EntityCulling.SHIPS ? Component.literal("\n\n").append(vsWarning) : Component.empty()))
                         .setValueFormatter(BLOCKS)
                         .setRange(0, 256, 4)
                         .setStorageHandler(STORAGE)
                         .setImpact(OptionImpact.HIGH)
-                        .setEnabled(!EntityCulling.VS_I)
+                        .setEnabled(!EntityCulling.SHIPS)
                         .setDefaultValue(64)
                         .setBinding(v -> ChlorideConfig.entities.culling.monsterDistanceY = v, () -> ChlorideConfig.entities.culling.monsterDistanceY));
         if (SaltyConfigBuilder.available()) {
@@ -185,7 +185,7 @@ public class EntitiesPage {
                     .setTooltip(Component.translatable("chloride.entities.culling.monster.whitelist.desc"))
                     .setStorageHandler(STORAGE)
                     .setEnabledProvider(state -> state.readBooleanOption(MONSTER_CULLING), MONSTER_CULLING)
-                    .setDefaultValue(ChlorideConfig.toId())
+                    .setDefaultValue(ChlorideConfig.toId("minecraft:ghast", "minecraft:ender_dragon"))
                     .setBinding(v -> ChlorideConfig.entities.culling.monsterWhitelist = v, () -> ChlorideConfig.entities.culling.monsterWhitelist));
         }
         page.addOptionGroup(monsters);
@@ -211,12 +211,12 @@ public class EntitiesPage {
                 .addOption(b.createIntegerOption(Chloride.id("tileEntityCullingDistanceY"))
                         .setName(Component.translatable("chloride.entities.culling.tile.distance.vertical.title"))
                         .setTooltip(Component.translatable("chloride.entities.culling.tile.distance.vertical.desc")
-                                .append(EntityCulling.VS_I ? Component.literal("\n\n").append(vsWarning) : Component.empty()))
+                                .append(EntityCulling.SHIPS ? Component.literal("\n\n").append(vsWarning) : Component.empty()))
                         .setValueFormatter(BLOCKS)
                         .setRange(0, 256, 4)
                         .setStorageHandler(STORAGE)
                         .setImpact(OptionImpact.HIGH)
-                        .setEnabled(!EntityCulling.VS_I)
+                        .setEnabled(!EntityCulling.SHIPS)
                         .setDefaultValue(32)
                         .setBinding(v -> ChlorideConfig.entities.culling.tileEntityDistanceY = v, () -> ChlorideConfig.entities.culling.tileEntityDistanceY));
         if (SaltyConfigBuilder.available()) {
