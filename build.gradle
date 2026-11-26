@@ -42,6 +42,13 @@ subprojects {
     java.toolchain.languageVersion = JavaLanguageVersion.of(javaversion as int)
     tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
+    // THE TESTS RUN INSIDE A GAME THROUGH testFarm, SO build NEITHER COMPILES NOR RUNS THEM
+    tasks.named('test', Test) {
+        enabled = false
+        testClassesDirs = files()
+        classpath = files()
+    }
+
     // EVERY REPOSITORY NAMES THE GROUPS IT SERVES, SO NO DEPENDENCY OF ANOTHER ONE GETS ASKED TO IT
     repositories {
         maven { // PARCHMENT MAPPINGS
@@ -106,12 +113,70 @@ configure(loaders) {
     dependencies { compileOnly project(common.path) }
     tasks.named('compileJava', JavaCompile) { source common.sourceSets.main.allJava }
 
-    processResources {
-        from common.sourceSets.main.resources
+    processResources { from common.sourceSets.main.resources }
+    tasks.withType(ProcessResources).configureEach {
         inputs.properties(resourceProperties)
         filesMatching(['META-INF/neoforge.mods.toml', 'fabric.mod.json', 'pack.mcmeta', 'custom_packs/**/pack.mcmeta']) {
             // A BACKSLASH OF THE FILE STAYS A BACKSLASH INSTEAD OF STARTING AN ESCAPE OF THE TEMPLATE ENGINE
             expand(resourceProperties) { escapeBackslash = true }
+        }
+    }
+
+    // ==== IN-GAME TESTS ====
+    // THE TEST SOURCE SET IS A SECOND MOD ONLY THE testClient RUN LOADS: THE SHARED TESTS OF common PLUS THE GLUE OF THIS LOADER
+    sourceSets.test {
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+    dependencies { testCompileOnly common.sourceSets.test.output }
+    tasks.named('compileTestJava', JavaCompile) { source common.sourceSets.test.allJava }
+    processTestResources { from common.sourceSets.test.resources }
+
+    // THE WORKFLOWS HAVE NO DISPLAY, A CLIENT CANNOT OPEN ITS WINDOW THERE
+    def display = !providers.environmentVariable('CI').present
+    def launchFile = layout.buildDirectory.file('testfarm/launch.txt')
+    def farmClass = testfarmclass
+    def repository = rootDir
+    // THE LOADER PLUGIN REGISTERS runTestClient WHILE ITS OWN SCRIPT RUNS. A BRANCH WHOSE LOADER SCRIPT HAS NO SUCH RUN YET
+    // GETS NO FARM, AND STILL BUILDS
+    afterEvaluate {
+        if (!tasks.names.contains('runTestClient')) return
+        def run = tasks.named('runTestClient', JavaExec)
+        tasks.register('exportTestLaunch') {
+            group = 'verification'
+            description = "Writes how the $loader test client starts, so the farm launches and stops the game by itself"
+            onlyIf('a display is needed') { display }
+            // WHAT THE RUN TASK NEEDS BUILT, WITHOUT RUNNING IT. MAPPING THE PROVIDER INSTEAD WOULD PULL THE RUN TASK ITSELF IN
+            dependsOn { run.get().taskDependencies.getDependencies(run.get()) }
+            outputs.file launchFile
+            outputs.upToDateWhen { false }
+            doLast {
+                def task = run.get()
+                // MODDEVGRADLE AND LOOM ONLY HAND THESE TO THE PROCESS WHEN THE TASK RUNS, EACH UNDER ITS OWN NAME
+                def moddev = task.hasProperty('classpathProvider')
+                def directory = moddev ? task.gameDirectory.get().asFile : task.internalRunDir.get().asFile
+                def environment = moddev ? task.environmentProperty.get() : task.internalEnvironmentVars.get()
+                def classpath = task.classpath.files + (moddev ? task.classpathProvider.files : [])
+                // LOOM PASSES ITS CLASSPATH IN A FILE IT WRITES WHEN THE TASK RUNS, THE FARM WRITES ITS OWN
+                def classpathFile = moddev ? null : '@' + new File(task.argFilePath.get()).absolutePath
+                def lines = ["java=${task.javaLauncher.get().executablePath.asFile}", "dir=$directory", "main=${task.mainClass.get()}"]
+                task.allJvmArgs.findAll { it != classpathFile }.each { lines << "jvm=$it" }
+                classpath.each { lines << "cp=$it" }
+                (task.args + task.argumentProviders.collectMany { it.asArguments() as List }).each { lines << "arg=$it" }
+                environment.each { key, value -> lines << "env=$key=$value" }
+                launchFile.get().asFile.setText(lines.join('\n'), 'UTF-8')
+            }
+        }
+        tasks.register('testFarm', JavaExec) {
+            group = 'verification'
+            description = "Runs the in-game tests of the $loader client, --args=\"--help\" prints its options"
+            onlyIf('a display is needed') { display }
+            dependsOn 'exportTestLaunch'
+            classpath = sourceSets.test.output
+            mainClass = farmClass
+            systemProperty 'testfarm.loader', loader
+            systemProperty 'testfarm.root', repository
+            systemProperty 'testfarm.launch', launchFile.get().asFile
         }
     }
 
