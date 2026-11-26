@@ -40,6 +40,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     protected static final int FRAME_MARGIN = Layout.CONTENT_BORDER_HEIGHT / 2;
     private static final int TOOLTIP_PADDING = 4;
     private static final int TOOLTIP_CURSOR_GAP = 12;
+    private static final Component RESET_ALL = Component.translatable("chloride.settings.reset_all");
 
     private final SettingsScreens.Style style;
     private final Screen prev;
@@ -54,6 +55,12 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     private Page page;
     private String query = "";
     private List<SearchHit> hits = List.of();
+    // EVERY OPTION WITH ITS SEARCHABLE TEXT, BUILT BY THE FIRST SEARCH. THE OPTIONS ARE FIXED WHILE THE SCREEN LIVES
+    private List<SearchHit> index;
+    // THE WRAPPED LINES OF THE TOOLTIP ON SHOW, KEPT WHILE ITS TEXT IS THE SAME COMPONENT
+    private Component tipText;
+    private List<FormattedCharSequence> tipLines = List.of();
+    private int tipWidth;
     private SettingsView list;
     private EnhancedSearchBar bar;
     private KeyBoundButtonWidget undo;
@@ -104,6 +111,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         this.done = null;
         this.reset = null;
         this.shortcuts = List.of();
+        this.tipText = null;
 
         this.dim = this.frame();
         final int contentY = this.addHeader();
@@ -136,7 +144,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         if (this.dropdown != null && this.dropdown.isMouseOver(mouseX, mouseY)) return;
         Tip tip = this.layoutTooltipAt(mouseX, mouseY);
         if (tip == null && this.reset != null && this.reset.shown() && this.reset.isMouseOver(mouseX, mouseY))
-            tip = new Tip(Component.translatable("chloride.settings.reset_all"), this.accent());
+            tip = new Tip(RESET_ALL, this.accent());
         if (tip == null && this.list != null) tip = this.list.tooltipAt(mouseX, mouseY);
         if (tip != null) this.drawTooltip(graphics, tip, mouseX, mouseY);
     }
@@ -207,8 +215,9 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
 
     @Override
     public void onClose() {
-        // NOTHING IS COMMITTED UNLESS APPLY WAS PRESSED, SO LEAVING ALWAYS DROPS WHATEVER WAS PENDING
-        this.undo();
+        // NOTHING IS COMMITTED UNLESS APPLY WAS PRESSED, SO LEAVING DROPS WHATEVER WAS PENDING. THE BODY IS NOT REBUILT FOR IT
+        ConfigManager.CONFIG.resetAllOptionsFromBindings();
+        SaltyOptions.undoAll();
         this.minecraft.setScreen(this.prev);
     }
 
@@ -435,8 +444,8 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         if (this.list == null) return;
         final List<Section> sections = new ArrayList<>();
         for (final ModOptions mod: this.mods) {
-            final List<Option> options = this.hits.stream().filter(hit -> hit.mod() == mod).map(SearchHit::option)
-                    .sorted(Comparator.comparing(option -> option.getName().getString(), String.CASE_INSENSITIVE_ORDER)).toList();
+            final List<Option> options = this.hits.stream().filter(hit -> hit.mod() == mod)
+                    .sorted(Comparator.comparing(SearchHit::name, String.CASE_INSENSITIVE_ORDER)).map(SearchHit::option).toList();
             if (!options.isEmpty()) sections.add(new Section(mod, options));
         }
         this.list.showResults(sections);
@@ -545,23 +554,29 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     protected final void onQuery(final String query) {
         if (query.equals(this.query)) return;
         this.query = query;
-        // EVERY WORD OF THE QUERY HAS TO SHOW UP IN THE NAME OR THE TOOLTIP OF THE OPTION
         final List<SearchHit> hits = new ArrayList<>();
         if (!query.isBlank()) {
-            final String[] words = query.trim().toLowerCase(Locale.ROOT).split(" +");
-            for (final ModOptions mod: this.mods) {
-                for (final Page page: mod.pages()) {
-                    for (final OptionGroup group: page.groups()) {
-                        options:
-                        for (final Option option: group.options()) {
-                            final String text = (option.getName().getString() + " " + option.getTooltip().getString()).toLowerCase(Locale.ROOT);
-                            for (final String word: words) {
-                                if (!text.contains(word)) continue options;
+            if (this.index == null) {
+                this.index = new ArrayList<>();
+                for (final ModOptions mod: this.mods) {
+                    for (final Page page: mod.pages()) {
+                        for (final OptionGroup group: page.groups()) {
+                            for (final Option option: group.options()) {
+                                final String name = option.getName().getString();
+                                this.index.add(new SearchHit(mod, page, option, name, (name + " " + option.getTooltip().getString()).toLowerCase(Locale.ROOT)));
                             }
-                            hits.add(new SearchHit(mod, page, option));
                         }
                     }
                 }
+            }
+            // EVERY WORD OF THE QUERY HAS TO SHOW UP IN THE NAME OR THE TOOLTIP OF THE OPTION
+            final String[] words = query.trim().toLowerCase(Locale.ROOT).split(" +");
+            options:
+            for (final SearchHit option: this.index) {
+                for (final String word: words) {
+                    if (!option.text().contains(word)) continue options;
+                }
+                hits.add(option);
             }
         }
         this.hits = hits;
@@ -595,12 +610,16 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     }
 
     private void drawTooltip(final GuiGraphics graphics, final Tip tip, final int mouseX, final int mouseY) {
-        final List<FormattedCharSequence> lines = this.font.split(tip.text(), Math.min(Layout.MAX_TOOLTIP_WIDTH, this.getWidth() - Layout.TOOLTIP_OUTER_MARGIN * 2));
+        if (tip.text() != this.tipText) {
+            this.tipText = tip.text();
+            this.tipLines = this.font.split(tip.text(), Math.min(Layout.MAX_TOOLTIP_WIDTH, this.getWidth() - Layout.TOOLTIP_OUTER_MARGIN * 2));
+            this.tipWidth = 0;
+            for (final FormattedCharSequence line: this.tipLines) this.tipWidth = Math.max(this.tipWidth, this.font.width(line));
+        }
+        final List<FormattedCharSequence> lines = this.tipLines;
         final int lineHeight = this.font.lineHeight + Layout.TEXT_LINE_SPACING;
-        int width = 0;
-        for (final FormattedCharSequence line: lines) width = Math.max(width, this.font.width(line));
 
-        final int boxWidth = width + TOOLTIP_PADDING * 2;
+        final int boxWidth = this.tipWidth + TOOLTIP_PADDING * 2;
         final int boxHeight = lines.size() * lineHeight - Layout.TEXT_LINE_SPACING + TOOLTIP_PADDING * 2;
         // THE BOX FOLLOWS THE CURSOR AND FLIPS TO ITS OTHER SIDE WHENEVER IT WOULD LEAVE THE FRAME
         int boxX = mouseX + TOOLTIP_CURSOR_GAP;
@@ -628,8 +647,8 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     /** Search hits of a single mod, already sorted. */
     public record Section(ModOptions mod, List<Option> options) {}
 
-    /** A matching option with both navigation owners retained. */
-    public record SearchHit(ModOptions mod, Page page, Option option) {}
+    /** An option with the mod and page it belongs to, its name and the lower case text a search looks into. */
+    public record SearchHit(ModOptions mod, Page page, Option option, String name, String text) {}
 
     /** Mod tabs split into rows, with the detail every tab of them is drawn at. */
     public record ModRows(TabButton.Detail detail, List<List<ModOptions>> rows) {}
