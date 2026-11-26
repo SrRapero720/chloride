@@ -27,6 +27,8 @@ public final class SaltyOptions {
     private static final Set<ResourceLocation> DROPDOWNS = new HashSet<>();
     private static final Set<ResourceLocation> HIDDEN = new HashSet<>();
     private static final Map<PageKey, PageBuilder> PAGES = new HashMap<>();
+    // OPTIONS THAT REPLACE A LOCKED ONE OF ANOTHER MOD, LOCKED WITH IT
+    private static final Set<ResourceLocation> LOCKED = new HashSet<>();
 
     private SaltyOptions() {}
 
@@ -61,16 +63,24 @@ public final class SaltyOptions {
 
     /** True for an option the config locks: it is shown disabled and refuses every change. */
     public static boolean locked(final ResourceLocation id) {
-        return EntityCulling.isWhitelisted(id, ChlorideConfig.lockedOptions);
+        return LOCKED.contains(id) || EntityCulling.isWhitelisted(id, ChlorideConfig.lockedOptions);
     }
 
-    /** Returns the builder Sodium takes for {@code option}: its placeholder when it is one of Chloride's, disabled when locked. */
-    public static OptionBuilder delegate(final OptionBuilder option) {
+    /**
+     * Returns the builder Sodium takes for {@code option}: its placeholder when it is one of Chloride's, disabled
+     * when locked. An option that replaces or overlays the option {@code target} of another mod shares its lock.
+     */
+    public static OptionBuilder delegate(final OptionBuilder option, @Nullable final ResourceLocation target) {
+        final ResourceLocation id = option instanceof final SaltyOptionBuilderImpl<?> salty ? salty.id
+                : option instanceof final OptionBuilderAccessor built ? built.chloride$id() : null;
+        // BEFORE THE VALUE IS REGISTERED, WHICH IS WHEN IT READS ITS LOCK
+        if (id != null && target != null && locked(target)) LOCKED.add(id);
+
         final OptionBuilder sodium = option instanceof final SaltyOptionBuilderImpl<?> salty ? salty.delegate() : option;
         // A LOCKED OPTION STAYS IN THE STRUCTURE, SO THE OPTIONS DEPENDING ON IT REMAIN VALID
-        if (sodium instanceof final OptionBuilderAccessor built && locked(built.chloride$id())) {
+        if (id != null && locked(id)) {
             sodium.setEnabled(false);
-            Chloride.LOGGER.debug(Chloride.IT, "Locked option {}", built.chloride$id());
+            Chloride.LOGGER.debug(Chloride.IT, "Locked option {}", id);
         }
         return sodium;
     }
@@ -92,6 +102,7 @@ public final class SaltyOptions {
         DROPDOWNS.clear();
         HIDDEN.clear();
         PAGES.clear();
+        LOCKED.clear();
     }
 
     /** Returns what Chloride keeps for the option {@code id}, or {@code null} for a plain Sodium option. */

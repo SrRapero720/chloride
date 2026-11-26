@@ -18,14 +18,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class OptionGroupBuilderMixin {
     @ModifyVariable(method = "addOption", at = @At("HEAD"), argsOnly = true)
     private OptionBuilder chloride$delegate(final OptionBuilder option) {
-        return SaltyOptions.delegate(option);
+        return SaltyOptions.delegate(option, null);
     }
 
     @Inject(method = "addOption", at = @At("HEAD"), cancellable = true)
     private void chloride$skipHidden(final OptionBuilder option, final CallbackInfoReturnable<OptionGroupBuilder> cir) {
         // CHLORIDE'S OWN BUILDERS CARRY NO ID OF SODIUM'S UNTIL THEY ARE UNWRAPPED, AND NEVER HIDE THEMSELVES
         if (!(option instanceof final OptionBuilderAccessor sodium)) return;
-        if (SaltyOptions.hidden(sodium.chloride$id())) cir.setReturnValue((OptionGroupBuilder) this);
+        if (!SaltyOptions.hidden(sodium.chloride$id())) return;
+        // WHAT WAS QUEUED AFTER THE HIDDEN OPTION STILL TAKES ITS PLACE, THE RETURN HOOK NEVER SEES A CANCELLED CALL
+        final OptionBuilder queued = OptionInsertions.take(sodium.chloride$id());
+        if (queued != null) ((OptionGroupBuilder) this).addOption(queued);
+        cir.setReturnValue((OptionGroupBuilder) this);
     }
 
     @Inject(method = "addOption", at = @At("RETURN"))
