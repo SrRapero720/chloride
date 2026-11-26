@@ -2,6 +2,6 @@
   "parent": "block/template_chest",
   "textures": {
     "particle": "minecraft:block/obsidian",
-    "chest": "minecraft:entity/chest/ender"
+    "chest": "minecraft:chloride/chest/ender"
   }
 }

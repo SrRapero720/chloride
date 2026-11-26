@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/template_bed_foot",
   "textures": {
-    "bed": "minecraft:entity/bed/magenta"
+    "bed": "minecraft:chloride/bed/magenta"
   }
 }
