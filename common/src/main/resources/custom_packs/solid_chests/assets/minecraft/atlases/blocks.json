@@ -3,7 +3,7 @@
     {
       "type": "directory",
       "source": "entity/chest",
-      "prefix": "entity/chest/"
+      "prefix": "chloride/chest/"
     }
   ]
 }

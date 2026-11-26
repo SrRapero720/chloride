@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/bed",
   "textures": {
-    "bed": "entity/bed/light_blue"
+    "bed": "chloride/bed/light_blue"
   }
 }

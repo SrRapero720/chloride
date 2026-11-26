@@ -48,6 +48,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
     private final Map<String, Component> modNames = new HashMap<>();
     private final List<Row> pending = new ArrayList<>();
     private final List<AbstractWidget> rows = new ArrayList<>();
+    private final List<Option> shown = new ArrayList<>();
     private final int rowHeight;
     private final int chevronWidth;
     private int[] tops = new int[1];
@@ -151,9 +152,8 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
 
     /** Hands dropped files to the first option on show that takes them; false when none does. */
     public boolean dropFiles(final List<Path> paths) {
-        for (final AbstractWidget row: this.rows) {
-            final Option option = optionOf(row);
-            if (option == null) continue;
+        // NOT THE ROWS: A SINGLE-CHOICE LIST WITHOUT ENTRIES HAS NONE AND STILL TAKES FILES
+        for (final Option option: this.shown) {
             final SaltyEntry entry = SaltyOptions.get(idOf(option));
             if (entry != null && entry.drop(paths)) return true;
         }
@@ -218,6 +218,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
     private void reset(final int accent) {
         this.clearChildren();
         this.rows.clear();
+        this.shown.clear();
         this.pending.clear();
         this.accent = accent;
         this.scrollbar = this.addChild(new SaltyScrollbar(new Dim2i(this.getLimitX() - Layout.SCROLLBAR_WIDTH, this.getY(),
@@ -258,6 +259,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
     }
 
     private void addOption(final ModOptions owner, final Option option, final ColorTheme theme) {
+        this.shown.add(option);
         final Identifier id = idOf(option);
         final Component note = this.note(owner, id);
         final int accent = theme.theme;

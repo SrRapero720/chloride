@@ -1,5 +1,6 @@
 package me.srrapero720.chloride.impl.sodium.controls;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyAction;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOption;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
@@ -308,7 +309,7 @@ public final class OptionRows {
             final double mouseX = event.x();
             final double mouseY = event.y();
             final int button = event.button();
-            if (!super.mouseClicked(event, doubleClick) && this.option.isEnabled() && button == 0 && this.isMouseOver(mouseX, mouseY)) {
+            if (!super.mouseClicked(event, doubleClick) && this.option.isEnabled() && button == InputConstants.MOUSE_BUTTON_LEFT && this.isMouseOver(mouseX, mouseY)) {
                 this.playClickSound();
                 this.option.modifyValue(!this.option.getValidatedValue());
             }
@@ -369,7 +370,7 @@ public final class OptionRows {
             final int button = event.button();
             this.held = false;
             if (super.mouseClicked(event, doubleClick)) return true;
-            if (!this.option.isEnabled() || button != 0 || !this.isMouseOver(mouseX, mouseY)) return false;
+            if (!this.option.isEnabled() || button != InputConstants.MOUSE_BUTTON_LEFT || !this.isMouseOver(mouseX, mouseY)) return false;
             if (mouseX >= this.fieldX()) {
                 this.applyMouse(mouseX);
                 this.held = true;
@@ -398,8 +399,8 @@ public final class OptionRows {
             final int keyCode = event.key();
             if (!this.isFocused() || !this.option.isEnabled()) return false;
             final SteppedValidator range = this.option.getSteppedValidator();
-            if (keyCode == 263) this.option.modifyValue(this.option.getValidatedValue() - range.step());
-            else if (keyCode == 262) this.option.modifyValue(this.option.getValidatedValue() + range.step());
+            if (keyCode == InputConstants.KEY_LEFT) this.option.modifyValue(this.option.getValidatedValue() - range.step());
+            else if (keyCode == InputConstants.KEY_RIGHT) this.option.modifyValue(this.option.getValidatedValue() + range.step());
             else return false;
             return true;
         }
@@ -450,7 +451,7 @@ public final class OptionRows {
             final double mouseX = event.x();
             final double mouseY = event.y();
             final int button = event.button();
-            if (!super.mouseClicked(event, doubleClick) && this.option.isEnabled() && button == 0 && this.isMouseOver(mouseX, mouseY)) {
+            if (!super.mouseClicked(event, doubleClick) && this.option.isEnabled() && button == InputConstants.MOUSE_BUTTON_LEFT && this.isMouseOver(mouseX, mouseY)) {
                 this.cycle(event.hasShiftDown());
             }
             return this.isMouseOver(mouseX, mouseY);
@@ -464,7 +465,7 @@ public final class OptionRows {
         }
     }
 
-    /** Selector drawn as a dropdown: the value plus an arrow, unfolding its choices as rows underneath. */
+    /** Selector drawn as a dropdown: the value plus an arrow, its choices open in the floating {@link DropdownOverlay}. */
     public static final class Dropdown extends ValueRow {
         private final Identifier id;
         private final Choices choices;
@@ -504,7 +505,7 @@ public final class OptionRows {
             final double mouseX = event.x();
             final double mouseY = event.y();
             final int button = event.button();
-            if (!super.mouseClicked(event, doubleClick) && this.option.isEnabled() && button == 0 && this.isMouseOver(mouseX, mouseY)) {
+            if (!super.mouseClicked(event, doubleClick) && this.option.isEnabled() && button == InputConstants.MOUSE_BUTTON_LEFT && this.isMouseOver(mouseX, mouseY)) {
                 this.playClickSound();
                 this.list.screen().openDropdown(this, this.id, this.choices);
             }
@@ -545,7 +546,7 @@ public final class OptionRows {
             final double mouseX = event.x();
             final double mouseY = event.y();
             final int button = event.button();
-            if (button != 0 || !this.option.isEnabled() || !this.isMouseOver(mouseX, mouseY)) return false;
+            if (button != InputConstants.MOUSE_BUTTON_LEFT || !this.option.isEnabled() || !this.isMouseOver(mouseX, mouseY)) return false;
             this.playClickSound();
             this.option.getCurrentScreenConsumer().accept(this.screen);
             return true;
@@ -589,7 +590,7 @@ public final class OptionRows {
             final double mouseX = event.x();
             final double mouseY = event.y();
             final int button = event.button();
-            if (button != 0 || !this.option.isEnabled() || !this.isMouseOver(mouseX, mouseY)) return false;
+            if (button != InputConstants.MOUSE_BUTTON_LEFT || !this.option.isEnabled() || !this.isMouseOver(mouseX, mouseY)) return false;
             this.playClickSound();
             this.action.run();
             return true;
@@ -630,7 +631,7 @@ public final class OptionRows {
             final double mouseX = event.x();
             final double mouseY = event.y();
             final int button = event.button();
-            if (!super.mouseClicked(event, doubleClick) && this.option.isEnabled() && button == 0 && this.isMouseOver(mouseX, mouseY)) {
+            if (!super.mouseClicked(event, doubleClick) && this.option.isEnabled() && button == InputConstants.MOUSE_BUTTON_LEFT && this.isMouseOver(mouseX, mouseY)) {
                 // SINGLE CHOICE: PICKING ONE IS THE SAME AS DROPPING EVERY OTHER FLAG
                 this.playClickSound();
                 this.value.value(this.entry);
@@ -722,7 +723,7 @@ public final class OptionRows {
             final double mouseY = event.y();
             final int button = event.button();
             if (super.mouseClicked(event, doubleClick)) return true;
-            if (button != 0 || !this.option.isEnabled() || !this.isMouseOver(mouseX, mouseY)) return false;
+            if (button != InputConstants.MOUSE_BUTTON_LEFT || !this.option.isEnabled() || !this.isMouseOver(mouseX, mouseY)) return false;
             this.playClickSound();
             this.list.screen().toggleExpanded(this.id);
             return true;
@@ -767,7 +768,7 @@ public final class OptionRows {
             final double mouseX = event.x();
             final double mouseY = event.y();
             final int button = event.button();
-            if (button != 0 || mouseX < this.removeX() - Layout.OPTION_TEXT_SIDE_PADDING || !this.isMouseOver(mouseX, mouseY)) return false;
+            if (button != InputConstants.MOUSE_BUTTON_LEFT || mouseX < this.removeX() - Layout.OPTION_TEXT_SIDE_PADDING || !this.isMouseOver(mouseX, mouseY)) return false;
             this.playClickSound();
             this.value.value().remove(this.entry);
             this.list.screen().refresh();
@@ -819,7 +820,7 @@ public final class OptionRows {
             final double mouseX = event.x();
             final double mouseY = event.y();
             final int button = event.button();
-            if (button == 0 && mouseX >= this.addX() - Layout.OPTION_TEXT_SIDE_PADDING && this.isMouseOver(mouseX, mouseY)) {
+            if (button == InputConstants.MOUSE_BUTTON_LEFT && mouseX >= this.addX() - Layout.OPTION_TEXT_SIDE_PADDING && this.isMouseOver(mouseX, mouseY)) {
                 this.commit();
                 return true;
             }

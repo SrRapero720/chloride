@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/template_bed_head",
   "textures": {
-    "bed": "minecraft:entity/bed/lime"
+    "bed": "minecraft:chloride/bed/lime"
   }
 }

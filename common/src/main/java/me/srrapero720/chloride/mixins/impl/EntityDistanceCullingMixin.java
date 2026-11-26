@@ -1,9 +1,12 @@
 package me.srrapero720.chloride.mixins.impl;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.api.IRenderableEntity;
 import me.srrapero720.chloride.impl.EntityCulling;
+import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -26,11 +29,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import static me.srrapero720.chloride.Chloride.LOGGER;
@@ -39,30 +39,12 @@ public class EntityDistanceCullingMixin {
 
     @Mixin(LevelRenderer.class)
     public static class LevelRendererEntityMixin {
-        @Redirect(method = "extractVisibleEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;entitiesForRendering()Ljava/lang/Iterable;"))
-        public Iterable<Entity> redirect$entitiesForRendering(final ClientLevel instance) {
-            // UNLIMITED
-            if (ChlorideConfig.entities.culling.entityLimit >= 512) return instance.entitiesForRendering();
-            // NONE
-            if (ChlorideConfig.entities.culling.entityLimit <= 0) return Collections.emptyList();
-
-            // GET ALL ENTITIES
-            final List<Entity> copy = new ArrayList<>();
-            for (final Entity entity: instance.entitiesForRendering()) {
-                copy.add(entity);
-            }
-
-            // SORTS TO THE NEAREST ONE
-            copy.sort(EntityCulling.DISTANCE_COMPARATOR);
-
-            // LIMIT ENTITIES
-            final List<Entity> limited = new ArrayList<>(ChlorideConfig.entities.culling.entityLimit);
-            for (final Entity entity: copy) {
-                limited.add(entity);
-                if (limited.size() >= ChlorideConfig.entities.culling.entityLimit) break;
-            }
-
-            return limited;
+        @WrapOperation(method = "extractVisibleEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;entitiesForRendering()Ljava/lang/Iterable;"))
+        private Iterable<Entity> wrap$entitiesForRendering(final ClientLevel instance, final Operation<Iterable<Entity>> original, @Local(argsOnly = true) final Camera camera) {
+            final int limit = ChlorideConfig.entities.culling.entityLimit;
+            // 512 IS THE "UNLIMITED" END OF THE SLIDER
+            if (limit >= 512) return original.call(instance);
+            return EntityCulling.nearest(original.call(instance), camera, limit);
         }
     }
 
@@ -112,7 +94,7 @@ public class EntityDistanceCullingMixin {
     @Mixin(EntityType.class)
     public abstract static class EntityTypeMixin implements IRenderableEntity {
         @Unique private static final Marker e$IT = MarkerManager.getMarker("EntityCulling");
-        @Unique private boolean chloride$checked = false;
+        @Unique private List<Identifier> chloride$source;
         @Unique private boolean chloride$whitelisted = false;
 
         @Shadow
@@ -121,7 +103,9 @@ public class EntityDistanceCullingMixin {
         @Override
         @Unique
         public boolean chloride$whitelisted() {
-            if (this.chloride$checked) return this.chloride$whitelisted;
+            // THE CONFIG SWAPS THE LIST INSTANCE ON EVERY EDIT, SO THE SAME INSTANCE MEANS THE ANSWER STILL HOLDS
+            final List<Identifier> source = this.getCategory() == MobCategory.MONSTER ? ChlorideConfig.entities.culling.monsterWhitelist : ChlorideConfig.entities.culling.entityWhitelist;
+            if (this.chloride$source == source) return this.chloride$whitelisted;
 
             final var resource = this.embPlus$resourceLocation();
             if (resource == null) {
@@ -129,8 +113,8 @@ public class EntityDistanceCullingMixin {
                 return false;
             }
 
-            this.chloride$whitelisted = EntityCulling.isWhitelisted(resource, this.getCategory() == MobCategory.MONSTER ? ChlorideConfig.entities.culling.monsterWhitelist : ChlorideConfig.entities.culling.entityWhitelist);
-            this.chloride$checked = true;
+            this.chloride$whitelisted = EntityCulling.isWhitelisted(resource, source);
+            this.chloride$source = source;
 
             LOGGER.debug(e$IT,"Computed Entity whitelist with type {} for {}-{}", this.getCategory().name(), resource.toString(), this.chloride$whitelisted);
             return this.chloride$whitelisted;
@@ -182,19 +166,21 @@ public class EntityDistanceCullingMixin {
     @Mixin(BlockEntityType.class)
     public abstract static class TileEntityTypeMixin implements IRenderableEntity {
         @Unique private static final Marker e$IT = MarkerManager.getMarker("BlockEntityCulling");
-        @Unique private boolean chloride$checked = false;
+        @Unique private List<Identifier> chloride$source;
         @Unique private boolean chloride$whitelisted = false;
 
         @Override
         public boolean chloride$whitelisted() {
-            if (this.chloride$checked) return this.chloride$whitelisted;
+            // SAME INSTANCE CHECK AS THE ENTITY TYPES
+            final List<Identifier> source = ChlorideConfig.entities.culling.tileEntityWhitelist;
+            if (this.chloride$source == source) return this.chloride$whitelisted;
             final Identifier resource = BlockEntityType.getKey((BlockEntityType<?>) ((Object) this));
             if (resource == null) {
                 LOGGER.warn(e$IT, "BlockEntity key for '{}' is null, not whitelisting a broken mod block", this.getClass().getName());
                 return false;
             }
-            this.chloride$whitelisted = EntityCulling.isWhitelisted(resource, ChlorideConfig.entities.culling.tileEntityWhitelist);
-            this.chloride$checked = true;
+            this.chloride$whitelisted = EntityCulling.isWhitelisted(resource, source);
+            this.chloride$source = source;
 
             LOGGER.debug(e$IT,"Computed BlockEntity whitelist for {}-{}", resource.toString(), this.chloride$whitelisted);
             return this.chloride$whitelisted;
