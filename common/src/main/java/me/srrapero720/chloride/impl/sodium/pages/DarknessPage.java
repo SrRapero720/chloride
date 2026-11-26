@@ -12,11 +12,13 @@ import net.minecraft.resources.ResourceLocation;
 
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.*;
 
-public class DarknessPage {
+/** Options of the True Darkness page. */
+public final class DarknessPage {
     private static final ResourceLocation BLOCK_LIGHT_ONLY = Chloride.id("darknessBlockLightOnly");
 
     private DarknessPage() {}
 
+    /** Builds the page with its option groups. */
     public static OptionPageBuilder build(final ConfigBuilder b) {
         final OptionPageBuilder page = b.createOptionPage().setName(Component.translatable("chloride.darkness"));
 

@@ -16,17 +16,21 @@ import net.minecraft.resources.ResourceLocation;
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.BLOCKS;
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.STORAGE;
 
-public class EntitiesPage {
-    private EntitiesPage() {}
-
+/** Options of the Entities page. */
+public final class EntitiesPage {
     private static final ResourceLocation ENTITY_CULLING = Chloride.id("entityDistanceCulling");
     private static final ResourceLocation MONSTER_CULLING = Chloride.id("monsterDistanceCulling");
     private static final ResourceLocation TILE_CULLING = Chloride.id("tileEntityDistanceCulling");
     private static final ResourceLocation BEACON_BEAM = Chloride.id("beaconBeamRendering");
 
+    private EntitiesPage() {}
+
+    /** Builds the page with its option groups. */
     public static OptionPageBuilder build(final ConfigBuilder b) {
         final OptionPageBuilder page = b.createOptionPage().setName(Component.translatable("chloride.entities"));
-        final Component vsWarning = Component.translatable("chloride.entities.culling.vseureka.warning").withStyle(ChatFormatting.GOLD);
+        // WITH A SHIPS MOD THE VERTICAL LIMIT IS NOT USED, ITS THREE SLIDERS SAY SO AND STAY OFF
+        final Component shipsNote = EntityCulling.SHIPS ? Component.literal("\n\n")
+                .append(Component.translatable("chloride.entities.culling.vseureka.warning").withStyle(ChatFormatting.GOLD)) : Component.empty();
         final ControlValueFormatter entityLimit = n -> n >= 512
                 ? Component.translatable("options.framerateLimit.max")
                 : Component.literal(String.valueOf(n));
@@ -129,8 +133,7 @@ public class EntitiesPage {
                                 () -> Math.toIntExact(Math.round(Math.sqrt(ChlorideConfig.entities.culling.entityDistanceX)))))
                 .addOption(b.createIntegerOption(Chloride.id("entityCullingDistanceY"))
                         .setName(Component.translatable("chloride.entities.culling.distance.vertical.title"))
-                        .setTooltip(Component.translatable("chloride.entities.culling.distance.vertical.desc")
-                                .append(EntityCulling.SHIPS ? Component.literal("\n\n").append(vsWarning) : Component.empty()))
+                        .setTooltip(Component.translatable("chloride.entities.culling.distance.vertical.desc").append(shipsNote))
                         .setValueFormatter(BLOCKS)
                         .setRange(0, 256, 4)
                         .setStorageHandler(STORAGE)
@@ -170,8 +173,7 @@ public class EntitiesPage {
                                 () -> Math.toIntExact(Math.round(Math.sqrt(ChlorideConfig.entities.culling.monsterDistanceX)))))
                 .addOption(b.createIntegerOption(Chloride.id("monsterCullingDistanceY"))
                         .setName(Component.translatable("chloride.entities.culling.monster.distance.vertical.title"))
-                        .setTooltip(Component.translatable("chloride.entities.culling.monster.distance.vertical.desc")
-                                .append(EntityCulling.SHIPS ? Component.literal("\n\n").append(vsWarning) : Component.empty()))
+                        .setTooltip(Component.translatable("chloride.entities.culling.monster.distance.vertical.desc").append(shipsNote))
                         .setValueFormatter(BLOCKS)
                         .setRange(0, 256, 4)
                         .setStorageHandler(STORAGE)
@@ -210,8 +212,7 @@ public class EntitiesPage {
                                 () -> Math.toIntExact(Math.round(Math.sqrt(ChlorideConfig.entities.culling.tileEntityDistanceX)))))
                 .addOption(b.createIntegerOption(Chloride.id("tileEntityCullingDistanceY"))
                         .setName(Component.translatable("chloride.entities.culling.tile.distance.vertical.title"))
-                        .setTooltip(Component.translatable("chloride.entities.culling.tile.distance.vertical.desc")
-                                .append(EntityCulling.SHIPS ? Component.literal("\n\n").append(vsWarning) : Component.empty()))
+                        .setTooltip(Component.translatable("chloride.entities.culling.tile.distance.vertical.desc").append(shipsNote))
                         .setValueFormatter(BLOCKS)
                         .setRange(0, 256, 4)
                         .setStorageHandler(STORAGE)

@@ -17,15 +17,17 @@ import java.util.Locale;
 
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.*;
 
-public class WorldPage {
-    private WorldPage() {}
-
+/** Options of the World page. */
+public final class WorldPage {
     private static final ResourceLocation ANIMATIONS = Chloride.id("textureAnimations");
     private static final ResourceLocation LIGHT_UPDATES = Chloride.id("lightUpdates");
     private static final ResourceLocation SHADOWYNESS = Chloride.id("shadowyness");
     public static final ResourceLocation WEATHER = Chloride.id("weather");
     private static final LeavesCulling.Mode[] LEAVES_MODES = LeavesCulling.Mode.values();
 
+    private WorldPage() {}
+
+    /** Builds the page with its option groups. */
     public static OptionPageBuilder build(final ConfigBuilder b) {
         final OptionPageBuilder page = b.createOptionPage().setName(Component.translatable("chloride.world"));
 
