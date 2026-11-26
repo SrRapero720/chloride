@@ -1,6 +1,7 @@
 package me.srrapero720.chloride.impl.sodium.screens;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.impl.SettingsScreens;
 import me.srrapero720.chloride.impl.sodium.controls.*;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOption;
@@ -20,6 +21,8 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import org.apache.logging.log4j.Marker;
+import org.apache.logging.log4j.MarkerManager;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -31,6 +34,7 @@ import java.util.*;
  * lays out its navigation between header and footer, through {@link #initContent}.
  */
 public abstract class SaltySettingsScreen extends Screen implements Dimensioned {
+    private static final Marker IT = MarkerManager.getMarker(SaltySettingsScreen.class.getSimpleName());
     protected static final int CONTENT_MIN_WIDTH = 505;
     protected static final int CONTENT_MAX_WIDTH = 555;
     protected static final int FRAME_MARGIN = Layout.CONTENT_BORDER_HEIGHT / 2;
@@ -187,7 +191,12 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     @Override
     public void onFilesDrop(final List<Path> paths) {
         // WHATEVER IS ON SHOW DECIDES WHAT TO DO WITH THE FILES, THE LIST IS REBUILT AROUND THE RESULT
-        if (this.list != null && this.list.dropFiles(paths)) this.refresh();
+        try {
+            if (this.list != null && this.list.dropFiles(paths)) this.refresh();
+        } catch (final RuntimeException e) {
+            // THE DROP COMES FROM A WINDOW CALLBACK, WHERE AN EXCEPTION OF A HANDLER CLOSES THE GAME
+            Chloride.LOGGER.error(IT, "Dropped files could not be handled", e);
+        }
     }
 
     @Override

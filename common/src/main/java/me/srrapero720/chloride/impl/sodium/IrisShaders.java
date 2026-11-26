@@ -19,6 +19,7 @@ import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -122,11 +123,14 @@ public final class IrisShaders {
 
     private static void install(final List<Path> paths) {
         for (final Path pack: paths) {
-            if (!Iris.isValidShaderpack(pack)) continue;
+            // A DRIVE ROOT HAS NO NAME TO INSTALL UNDER
+            final Path name = pack.getFileName();
+            if (name == null) continue;
             try {
-                Iris.getShaderpacksDirectoryManager().copyPackIntoDirectory(pack.getFileName().toString(), pack);
-            } catch (final IOException e) {
-                Chloride.LOGGER.warn("Failed to install the dropped shaderpack {}", pack, e);
+                // IRIS WALKS THE WHOLE DROPPED FOLDER, AND A FOLDER IT CANNOT READ INSIDE THROWS UNCHECKED
+                if (Iris.isValidShaderpack(pack)) Iris.getShaderpacksDirectoryManager().copyPackIntoDirectory(name.toString(), pack);
+            } catch (final IOException | UncheckedIOException e) {
+                Chloride.LOGGER.warn(IT, "Failed to install the dropped shader pack {}", name, e);
             }
         }
     }

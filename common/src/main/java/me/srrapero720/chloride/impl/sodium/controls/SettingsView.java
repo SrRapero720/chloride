@@ -29,10 +29,12 @@ public interface SettingsView {
     @Nullable
     SaltySettingsScreen.Tip tooltipAt(int mouseX, int mouseY);
 
-    /** Hands dropped files to the first option on show that takes them, false when none does. */
+    /** Hands dropped files to the first enabled option on show that takes them, false when none does. */
     default boolean dropFiles(final List<Path> paths) {
         // NOT THE ROWS: A SINGLE-CHOICE LIST WITHOUT ENTRIES HAS NONE AND STILL TAKES FILES
         for (final Option option: this.shown()) {
+            // A DISABLED OR LOCKED OPTION TAKES NO FILES EITHER
+            if (!option.isEnabled()) continue;
             final SaltyEntry entry = SaltyOptions.get(SaltyOptions.id(option));
             if (entry != null && entry.drop(paths)) return true;
         }
