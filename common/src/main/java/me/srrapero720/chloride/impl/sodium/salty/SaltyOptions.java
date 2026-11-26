@@ -39,15 +39,17 @@ public final class SaltyOptions {
         DROPDOWNS.add(id);
     }
 
+    /** True for an enum option drawn as a dropdown. */
     public static boolean dropdown(final ResourceLocation id) {
         return DROPDOWNS.contains(id);
     }
 
-    /** Hides an option of another mod; the group it belongs to is dropped as well when it ends up empty. */
+    /** Hides an option of another mod. The group it belongs to is dropped as well when it ends up empty. */
     public static void hide(final ResourceLocation id) {
         HIDDEN.add(id);
     }
 
+    /** True for an option hidden from its mod's page. */
     public static boolean hidden(final ResourceLocation id) {
         return HIDDEN.contains(id);
     }
@@ -78,12 +80,13 @@ public final class SaltyOptions {
         PAGES.put(new PageKey(configId, name), replacement);
     }
 
+    /** Returns the page that takes the place of the one named {@code name} of the mod {@code configId}, or {@code null}. */
     @Nullable
     public static PageBuilder replacement(final String configId, final Component name) {
         return PAGES.get(new PageKey(configId, name));
     }
 
-    /** Drops every registration; the config structure is rebuilt whenever the active screen changes. */
+    /** Drops every registration. The config structure is rebuilt whenever the active style changes. */
     public static void clear() {
         ENTRIES.clear();
         DROPDOWNS.clear();
@@ -91,11 +94,13 @@ public final class SaltyOptions {
         PAGES.clear();
     }
 
+    /** Returns what Chloride keeps for the option {@code id}, or {@code null} for a plain Sodium option. */
     @Nullable
     public static SaltyEntry get(final ResourceLocation id) {
         return ENTRIES.get(id);
     }
 
+    /** True while some entry holds a value that was not applied. */
     public static boolean anyChanged() {
         for (final SaltyEntry entry: ENTRIES.values()) {
             if (entry.changed()) return true;
@@ -103,6 +108,7 @@ public final class SaltyOptions {
         return false;
     }
 
+    /** Writes every pending value through its binding and flushes the storage handlers involved. */
     public static void applyAll() {
         final Set<StorageEventHandler> handlers = new HashSet<>();
         for (final SaltyEntry entry: ENTRIES.values()) {
@@ -113,6 +119,7 @@ public final class SaltyOptions {
         for (final StorageEventHandler handler: handlers) handler.afterSave();
     }
 
+    /** Drops every pending value and reads the bindings again. */
     public static void undoAll() {
         for (final SaltyEntry entry: ENTRIES.values()) entry.undo();
     }

@@ -19,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
  * }</pre>
  *
  * These options are only registered while one of Chloride's screens is active, because Sodium's own screen
- * cannot render them. Guard their registration with {@code SaltyConfigBuilder.available()}.
+ * cannot render them. Check {@code SaltyConfigBuilder.available()} before registering one.
  */
 public interface SaltyConfigBuilder extends ConfigBuilder {
     /** Casts Sodium's builder to this interface. */
@@ -32,58 +32,36 @@ public interface SaltyConfigBuilder extends ConfigBuilder {
         return SettingsScreens.extended();
     }
 
-    /**
-     * Creates a text option, drawn as an inline edit box.
-     *
-     * @param id The unique identifier for this option.
-     */
+    /** Creates a text option, drawn as an inline edit box. */
     StringOptionBuilder createStringOption(ResourceLocation id);
 
-    /**
-     * Creates a list-of-identifiers option, drawn as a collapsible list with an entry per identifier plus an
-     * input row to append new ones.
-     *
-     * @param id The unique identifier for this option.
-     */
+    /** Creates an option holding a list of identifiers, drawn as a foldable list with a row per entry and one to add more. */
     IdentifierListOptionBuilder createIdentifierListOption(ResourceLocation id);
 
-    /**
-     * Creates a string option limited to a set of values, drawn as a dropdown.
-     *
-     * @param id The unique identifier for this option.
-     */
+    /** Creates an option holding one string out of a set, drawn as a dropdown or as one flag row per value. */
     ChoiceOptionBuilder createChoiceOption(ResourceLocation id);
 
     /**
      * Creates an enum option drawn as a dropdown instead of Sodium's cycling bars. The returned builder is
-     * Sodium's own, so the option keeps working on every screen; only its looks change here.
-     *
-     * @param id        The unique identifier for this option.
-     * @param enumClass The enum class for this option.
+     * Sodium's own, so the option keeps working on every screen and only its looks change on Chloride's.
      */
     <E extends Enum<E>> EnumOptionBuilder<E> createDropdownEnumOption(ResourceLocation id, Class<E> enumClass);
 
-    /**
-     * Creates an option that runs something instead of holding a value, drawn as a button.
-     *
-     * @param id The unique identifier for this option.
-     */
+    /** Creates an option that runs something instead of holding a value, drawn as a button. */
     ActionOptionBuilder createActionOption(ResourceLocation id);
 
     /**
-     * Hides an option registered by another mod. The group that held it is dropped too when nothing else is
-     * left in it, so replacing a mod's entry point into its own screen leaves no empty space behind.
-     *
-     * @param id The id of the option to hide.
+     * Hides an option registered by another mod, together with its group when nothing else is left in it.
+     * Never hide an option another one depends on: Sodium refuses to build a config with a missing dependency.
      */
     void hideOption(ResourceLocation id);
 
     /**
-     * Replaces a page of another mod with one of your own, which is how a screen another mod opens externally
+     * Replaces a page of another mod with one of your own, which is how a screen that mod opens externally
      * can be brought into the settings instead.
      *
      * @param configId    The config id of the mod owning the page.
-     * @param name        The name of the page to replace.
+     * @param name        The name of the page to replace, the same component the mod registered it with.
      * @param replacement The page shown in its place.
      */
     void replacePage(String configId, Component name, PageBuilder replacement);
