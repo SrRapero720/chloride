@@ -102,7 +102,7 @@ public class Overlay {
     }
 
     private static void renderOverlays(final Minecraft mc, final GuiGraphics graphics, final Font font, final double guiScale) {
-        // NO RENDER UNDER F3 NOR UNDER THE CHART PROFILER PIE KEEPS ON
+        // NO RENDER UNDER F3 NOR WHILE PROFILER PIE KEEPS THE CHART ON SCREEN
         if (mc.options.renderDebug || ChlorideConfig.ui.profilerPie) return;
 
         final var player = mc.player;
