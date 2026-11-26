@@ -35,6 +35,8 @@ public final class IrisShaders {
     private static final ResourceLocation IRIS_SETTINGS = ResourceLocation.fromNamespaceAndPath("iris", "settings");
     private static final ResourceLocation SHADERS_ENABLED = Chloride.id("shadersEnabled");
     private static final Component PAGE_NAME = Component.translatable("options.iris.shaderPackSelection.title");
+    // THE PACK LIST IS A FOLDER LISTING ON THE RENDER THREAD AND EVERY REBUILD OF THE OPTION LIST ASKS FOR IT
+    private static final long PACKS_TTL_MS = 1_000L;
 
     // SODIUM WANTS ONE ON EVERY STATEFUL OPTION. IRIS SAVES FROM THE BINDINGS ALREADY, THIS ONLY LEAVES THE FILE ON DISK
     private static final StorageEventHandler STORAGE = () -> {
@@ -44,6 +46,9 @@ public final class IrisShaders {
             Chloride.LOGGER.warn(IT, "Failed to save the Iris config", e);
         }
     };
+
+    private static List<String> packs = List.of();
+    private static long packsRead;
 
     private IrisShaders() {}
 
@@ -105,11 +110,14 @@ public final class IrisShaders {
     }
 
     private static List<String> packs() {
+        final long now = Util.getMillis();
+        if (now - packsRead < PACKS_TTL_MS) return packs;
+        packsRead = now;
         try {
-            return Iris.getShaderpacksDirectoryManager().enumerate();
+            return packs = Iris.getShaderpacksDirectoryManager().enumerate();
         } catch (final IOException e) {
             Chloride.LOGGER.warn(IT, "Failed to list the shaderpacks directory", e);
-            return List.of();
+            return packs = List.of();
         }
     }
 
@@ -133,5 +141,7 @@ public final class IrisShaders {
                 Chloride.LOGGER.warn(IT, "Failed to install the dropped shader pack {}", name, e);
             }
         }
+        // THE LIST REBUILT AFTER THE DROP READS THE FOLDER AGAIN
+        packsRead = 0L;
     }
 }
