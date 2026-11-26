@@ -48,7 +48,7 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
         return new Identifiers(builder, id);
     }
 
-    public static StringListOptionBuilder choices(final ConfigBuilder builder, final ResourceLocation id) {
+    public static ChoiceOptionBuilder choices(final ConfigBuilder builder, final ResourceLocation id) {
         return new Choices(builder, id);
     }
 
@@ -154,7 +154,7 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
         }
     }
 
-    private static final class Choices extends SaltyOptionBuilderImpl<StringListOptionBuilder> implements StringListOptionBuilder {
+    private static final class Choices extends SaltyOptionBuilderImpl<ChoiceOptionBuilder> implements ChoiceOptionBuilder {
         private Supplier<List<String>> entries = List::of;
         private Style style = Style.DROPDOWN;
         private Consumer<String> save;
@@ -173,25 +173,25 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
         }
 
         @Override
-        public StringListOptionBuilder setStyle(final Style style) {
+        public ChoiceOptionBuilder setStyle(final Style style) {
             this.style = style;
             return this;
         }
 
         @Override
-        public StringListOptionBuilder setEntries(final Supplier<List<String>> entries) {
+        public ChoiceOptionBuilder setEntries(final Supplier<List<String>> entries) {
             this.entries = entries;
             return this;
         }
 
         @Override
-        public StringListOptionBuilder setDefaultValue(final String value) {
+        public ChoiceOptionBuilder setDefaultValue(final String value) {
             this.fallback = value;
             return this;
         }
 
         @Override
-        public StringListOptionBuilder setBinding(final Consumer<String> save, final Supplier<String> load) {
+        public ChoiceOptionBuilder setBinding(final Consumer<String> save, final Supplier<String> load) {
             this.save = save;
             this.load = load;
             return this;

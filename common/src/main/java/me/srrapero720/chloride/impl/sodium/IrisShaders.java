@@ -1,8 +1,8 @@
 package me.srrapero720.chloride.impl.sodium;
 
 import me.srrapero720.chloride.Chloride;
+import me.srrapero720.chloride.api.config.ChoiceOptionBuilder;
 import me.srrapero720.chloride.api.config.SaltyConfigBuilder;
-import me.srrapero720.chloride.api.config.StringListOptionBuilder;
 import me.srrapero720.chloride.mixins.impl.iris.ShaderPackScreenAccessor;
 import net.caffeinemc.mods.sodium.api.config.ConfigState;
 import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
@@ -80,8 +80,8 @@ public final class IrisShaders {
                                 .setTooltip(Component.translatable("chloride.iris.settings.desc"))
                                 .setEnabledProvider(state -> Iris.getCurrentPack().isPresent(), SHADERS_ENABLED, ConfigState.UPDATE_ON_REBUILD)
                                 .setScreenConsumer(IrisShaders::openPackSettings))
-                        .addOption(salty.createStringListOption(Chloride.id("shaderPack"))
-                                .setStyle(StringListOptionBuilder.Style.RADIO)
+                        .addOption(salty.createChoiceOption(Chloride.id("shaderPack"))
+                                .setStyle(ChoiceOptionBuilder.Style.RADIO)
                                 .setName(Component.translatable("chloride.iris.packs"))
                                 .setTooltip(Component.translatable("chloride.iris.packs.desc"))
                                 .setStorageHandler(STORAGE)

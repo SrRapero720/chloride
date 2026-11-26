@@ -52,7 +52,7 @@ public interface SaltyConfigBuilder extends ConfigBuilder {
      *
      * @param id The unique identifier for this option.
      */
-    StringListOptionBuilder createStringListOption(ResourceLocation id);
+    ChoiceOptionBuilder createChoiceOption(ResourceLocation id);
 
     /**
      * Creates an enum option drawn as a dropdown instead of Sodium's cycling bars. The returned builder is

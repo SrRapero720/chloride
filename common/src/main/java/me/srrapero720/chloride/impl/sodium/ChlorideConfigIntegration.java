@@ -63,7 +63,7 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
         if (SaltyConfigBuilder.available()) {
             final List<String> resolutions = resolutions();
             mod.registerOptionReplacement(SODIUM_FULLSCREEN_RESOLUTION, SaltyConfigBuilder.of(builder)
-                    .createStringListOption(SODIUM_FULLSCREEN_RESOLUTION)
+                    .createChoiceOption(SODIUM_FULLSCREEN_RESOLUTION)
                     .setName(Component.translatable("options.fullscreen.resolution"))
                     .setTooltip(Component.translatable("sodium.options.fullscreen_resolution.tooltip"))
                     .setStorageHandler(SodiumFeatures.VANILLA_STORAGE)
