@@ -195,6 +195,12 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     }
 
     @Override
+    public boolean shouldCloseOnEsc() {
+        // SAME RULE AS THE DONE BUTTON AND SODIUM'S OWN SCREEN: PENDING CHANGES ARE APPLIED OR UNDONE FIRST
+        return !this.hasPendingChanges();
+    }
+
+    @Override
     public void onClose() {
         // NOTHING IS COMMITTED UNLESS APPLY WAS PRESSED, SO LEAVING ALWAYS DROPS WHATEVER WAS PENDING
         this.undo();

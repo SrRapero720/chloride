@@ -1,5 +1,6 @@
 package me.srrapero720.chloride.impl.sodium.controls;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.caffeinemc.mods.sodium.client.config.structure.ModOptions;
 import net.caffeinemc.mods.sodium.client.gui.ColorTheme;
 import net.caffeinemc.mods.sodium.client.gui.Colors;
@@ -96,7 +97,7 @@ public abstract class TabButton extends AbstractWidget {
 
     @Override
     public final boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-        if (button != 0 || !this.isMouseOver(mouseX, mouseY)) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT || !this.isMouseOver(mouseX, mouseY)) return false;
         this.activate();
         return true;
     }

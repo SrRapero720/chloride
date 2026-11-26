@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.Locale;
 import java.util.function.Function;
 
 public class SodiumFeatures {
@@ -16,7 +17,7 @@ public class SodiumFeatures {
     public static final StorageEventHandler VANILLA_STORAGE = () -> Minecraft.getInstance().options.save();
 
     public static <E extends Enum<E>> Function<E, Component> enumNames(final String translation) {
-        return e -> Component.translatable(translation + "." + e.name().toLowerCase());
+        return e -> Component.translatable(translation + "." + e.name().toLowerCase(Locale.ROOT));
     }
 
     public static final ControlValueFormatter VOID_HORIZON = v -> v == 63.0f ? Component.translatable("chloride.world.void_horizon.vanilla") : Component.literal(String.valueOf(v));

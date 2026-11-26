@@ -1,5 +1,6 @@
 package me.srrapero720.chloride.impl.sodium.controls;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.caffeinemc.mods.sodium.client.gui.ColorTheme;
 import net.caffeinemc.mods.sodium.client.gui.Colors;
 import net.caffeinemc.mods.sodium.client.gui.Layout;
@@ -100,7 +101,7 @@ public class DropdownOverlay extends AbstractWidget {
     /** Picks the choice under the cursor; {@code false} means the click landed outside and should dismiss it. */
     @Override
     public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-        if (button != 0 || !this.isMouseOver(mouseX, mouseY)) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT || !this.isMouseOver(mouseX, mouseY)) return false;
         if (this.scrollbar.mouseClicked(mouseX, mouseY, button)) return true;
 
         final int index = this.indexAt((int) mouseX, (int) mouseY);

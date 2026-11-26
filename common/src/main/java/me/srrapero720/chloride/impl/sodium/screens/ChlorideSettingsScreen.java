@@ -106,7 +106,7 @@ public class ChlorideSettingsScreen extends SaltySettingsScreen {
 
     private int addPageTabs(final int x, final int y, final int width) {
         final List<Page> pages = this.mod().pages();
-        final int columns = Math.clamp(pages.size(), 1, width / Layout.BUTTON_LONG);
+        final int columns = Math.clamp(pages.size(), 1, Math.max(1, width / Layout.BUTTON_LONG));
         final int rows = (pages.size() + columns - 1) / columns;
         final int[] counts = new int[rows];
         for (int row = 0, placed = 0; row < rows; row++) {
