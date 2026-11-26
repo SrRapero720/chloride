@@ -19,7 +19,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -42,6 +41,8 @@ public final class ParticleListScreen extends Screen {
     private static final int TOGGLE_WIDTH = 44;
 
     private final Screen parent;
+    // THE REGISTRY IS FROZEN BY THE TIME A SCREEN OPENS, SO IT IS SORTED ONCE AND NOT ON EVERY KEYSTROKE
+    private final List<ResourceLocation> keys = BuiltInRegistries.PARTICLE_TYPE.keySet().stream().sorted(Comparator.comparing(ResourceLocation::toString)).toList();
     private ParticleList list;
     private EditBox search;
     private boolean dirty;
@@ -90,11 +91,8 @@ public final class ParticleListScreen extends Screen {
         // SHOWS THE PARTICLES WHOSE ID OR MOD NAME HOLDS THE FILTER, SORTED BY ID
         private void refresh(final String filter) {
             final String query = filter.trim().toLowerCase(Locale.ROOT);
-            final List<ResourceLocation> keys = new ArrayList<>(BuiltInRegistries.PARTICLE_TYPE.keySet());
-            keys.sort(Comparator.comparing(ResourceLocation::toString));
-
             this.clearEntries();
-            for (final ResourceLocation key: keys) {
+            for (final ResourceLocation key: ParticleListScreen.this.keys) {
                 if (!query.isEmpty() && !key.toString().contains(query) && !this.providerName(key).toLowerCase(Locale.ROOT).contains(query))
                     continue;
                 this.addEntry(new Entry(key));
@@ -121,10 +119,12 @@ public final class ParticleListScreen extends Screen {
 
         private final class Entry extends ContainerObjectSelectionList.Entry<Entry> {
             private final ResourceLocation key;
+            private final String id;
             private final CycleButton<Boolean> toggle;
 
             private Entry(final ResourceLocation key) {
                 this.key = key;
+                this.id = key.toString();
                 this.toggle = CycleButton.onOffBuilder(!Particles.disabled(key))
                         .displayOnlyValue()
                         .create(0, 0, TOGGLE_WIDTH, BUTTON_HEIGHT, Component.empty(), (button, enabled) -> {
@@ -138,7 +138,7 @@ public final class ParticleListScreen extends Screen {
             @Override
             public void render(final GuiGraphics graphics, final int index, final int top, final int left, final int width, final int height,
                                final int mouseX, final int mouseY, final boolean hovering, final float partialTick) {
-                graphics.drawString(ParticleListScreen.this.font, this.key.toString(), left + 2, top + 4, 0xFFFFFF);
+                graphics.drawString(ParticleListScreen.this.font, this.id, left + 2, top + 4, 0xFFFFFF);
                 graphics.drawString(ParticleListScreen.this.font, ParticleList.this.providerName(this.key), left + 2, top + 16, 0xFFAAAAAA);
 
                 this.toggle.setX(left + width - TOGGLE_WIDTH - 4);
