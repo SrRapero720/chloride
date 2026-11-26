@@ -68,7 +68,7 @@ public final class ChlorideSettingsScreen extends SaltySettingsScreen {
             }
         }
 
-        // ROWS SURVIVE A RELAYOUT SO THE SWAP ANIMATES; A DIFFERENT ROW COUNT STARTS THEM ALREADY IN PLACE
+        // ROWS SURVIVE A RELAYOUT SO THE SWAP ANIMATES. A DIFFERENT ROW COUNT STARTS THEM ALREADY IN PLACE
         final boolean reused = this.modRows.size() == rows;
         if (!reused) {
             this.modRows.clear();

@@ -8,7 +8,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import java.util.function.IntConsumer;
 
 /** Scrollbar shared by every Salty layout, with one neutral color scheme. */
-public class SaltyScrollbar extends ScrollbarWidget {
+public final class SaltyScrollbar extends ScrollbarWidget {
     private static final int TRACK_COLOR = Colors.BACKGROUND_MEDIUM;
     private static final int THUMB_COLOR = Colors.FOREGROUND_DISABLED;
     private static final int THUMB_HOVERED_COLOR = Colors.FOREGROUND;

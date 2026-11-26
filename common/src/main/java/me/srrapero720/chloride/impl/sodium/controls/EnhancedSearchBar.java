@@ -19,8 +19,8 @@ import java.util.function.Consumer;
  * Search bar built like Sodium's: an unbordered edit box over a translucent fill, with a clear button that
  * only shows up while there is a query. Every text change is pushed to the given consumer.
  */
-public class EnhancedSearchBar extends AbstractParentWidget {
-    public static final int MAX_QUERY_LENGTH = 200;
+public final class EnhancedSearchBar extends AbstractParentWidget {
+    private static final int MAX_QUERY_LENGTH = 200;
     private static final ButtonTheme CLEAR_THEME = new ButtonTheme(Colors.FOREGROUND, Colors.FOREGROUND, Colors.FOREGROUND_DISABLED,
             Colors.BACKGROUND_MEDIUM, Colors.BACKGROUND_LIGHT, Colors.BACKGROUND_LIGHT);
 

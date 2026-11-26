@@ -35,13 +35,13 @@ import java.util.function.IntSupplier;
  * the same right-hand field, and so its extended option types share the look.
  */
 public final class OptionRows {
-    /** Darkens the field over whatever the row painted, on both the idle and the hovered fill. */
+    // DARKENS THE FIELD OVER WHATEVER THE ROW PAINTED, ON BOTH THE IDLE AND THE HOVERED FILL
     private static final int FIELD_SHADE = 0x60000000;
     private static final int IDLE_BAR_ALPHA = 0x40000000;
     private static final int INVALID_INPUT_COLOR = 0xFFFF5555;
     private static final Component ARROW = Component.literal("▼");
     private static final Component ARROW_UP = Component.literal("▲");
-    /** Diamonds every row that unfolds under an option is marked with, hollow until it is hovered or active. */
+    // DIAMONDS EVERY ROW THAT UNFOLDS UNDER AN OPTION IS MARKED WITH, HOLLOW UNTIL IT IS HOVERED OR ACTIVE
     static final Component ENTRY = Component.literal("◇");
     static final Component ENTRY_HOVERED = Component.literal("◆");
     private static final Component REMOVE = Component.literal("×");
@@ -71,11 +71,7 @@ public final class OptionRows {
     }
 
     /** Creates row actions for a native Sodium option. */
-    public static OptionState state(final StatefulOption<?> option) {
-        return stateOf(option);
-    }
-
-    private static <V> OptionState stateOf(final StatefulOption<V> option) {
+    public static <V> OptionState state(final StatefulOption<V> option) {
         return new OptionState(
                 option::hasChanged,
                 () -> !Objects.equals(option.getAppliedValue(), option.getDefaultValue().get(ConfigManager.CONFIG)),
@@ -100,23 +96,24 @@ public final class OptionRows {
             this.theme = theme;
         }
 
-        /** The option this row stands for, or {@code null} for the rows that unfold under one. */
+        /** Returns the option this row stands for, or {@code null} for the rows that unfold under one. */
         @Nullable
         public Option option() {
             return null;
         }
 
+        /** Returns the list this row belongs to. */
         public SettingsList list() {
             return this.list;
         }
 
-        // HALF THE ROW, 15% OFF, THEN ANOTHER 25% OFF, SNAPPED DOWN TO A ROUND NUMBER OF PIXELS
+        /** Returns the left edge of the option field: half the row, 15% off, then another 25% off, snapped down to ten pixels. */
         public int fieldX() {
             final int width = this.contentLimitX() - this.getX();
             return this.contentLimitX() - width / 2 * 85 / 100 * 75 / 100 / 10 * 10;
         }
 
-        /** Right edge of the option field, excluding trailing action slots. */
+        /** Returns the right edge of the option field, which leaves the trailing action slots out. */
         public int contentLimitX() {
             return this.getLimitX();
         }
@@ -248,7 +245,7 @@ public final class OptionRows {
             this.reset.render(graphics, mouseX, mouseY, 0.0f);
         }
 
-        // ONLY STATEFUL OPTIONS CAN HIDE THEIR CONTROL WHILE DISABLED; THE REST ALWAYS SHOW IT
+        // ONLY STATEFUL OPTIONS CAN HIDE THEIR CONTROL WHILE DISABLED, THE REST ALWAYS SHOW IT
         protected boolean showControl() {
             return !(this.option instanceof final StatefulOption<?> stateful) || stateful.showControl();
         }
@@ -270,6 +267,7 @@ public final class OptionRows {
             this.option = option;
         }
 
+        /** Returns the option as the boolean one it is. */
         public BooleanOption booleanOption() {
             return this.option;
         }

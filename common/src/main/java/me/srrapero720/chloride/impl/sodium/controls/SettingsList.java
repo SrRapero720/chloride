@@ -34,7 +34,7 @@ import java.util.function.Function;
  * selected page or the hits of a search. Rows outside the viewport are skipped while rendering, so pages
  * with hundreds of entries (the per-particle toggles) cost the same as short ones.
  */
-public class SettingsList extends AbstractOptionList implements SettingsView {
+public final class SettingsList extends AbstractOptionList implements SettingsView {
     private static final Component CHEVRON = Component.literal(">");
     // BARELY THERE: IT ONLY TELLS A BODY BOX APART FROM THE SCREEN BEHIND IT
     static final int BODY_SHADE = 0x30000000;
@@ -118,10 +118,12 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         return new SaltySettingsScreen.Tip(text, this.accents[index]);
     }
 
+    /** Returns the screen this list belongs to. */
     public SaltySettingsScreen screen() {
         return this.screen;
     }
 
+    /** Returns a copy of the rows on show, from the top down. */
     public List<AbstractWidget> rows() {
         return List.copyOf(this.rows);
     }
@@ -248,7 +250,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
             }
             case SaltyOption.Choices strings -> {
                 final List<String> entries = strings.entries();
-                // A SINGLE-CHOICE LIST BECOMES ONE FLAG ROW PER VALUE; THE REST FLOAT THEIR CHOICES INSTEAD
+                // A SINGLE-CHOICE LIST BECOMES ONE FLAG ROW PER VALUE, THE REST FLOAT THEIR CHOICES INSTEAD
                 if (strings.radio()) {
                     for (final String entry: entries) {
                         this.add(accent, note, this.rowHeight, dim -> new OptionRows.Flag(this, dim.insetLeft(inset), option, strings, entry, theme));
@@ -352,7 +354,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         }
     }
 
-    // MOD AND GROUP TITLES; SODIUM DRAWS THE SAME FLAVOURS AS PLAIN LABELS OVER A FLAT FILL
+    // MOD AND GROUP TITLES, DRAWN LIKE SODIUM'S: A PLAIN LABEL OVER A FLAT FILL
     private class Header extends AbstractWidget {
         private final Component label;
         private final int textColor;

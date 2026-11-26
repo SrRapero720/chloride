@@ -17,11 +17,11 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-/** Grouped and scrollable vertical navigation used by TexTrue's Reese-inspired design. */
+/** Scrollable rail of the Reese style: a header per mod with its pages under it. */
 public final class ReeseTabRail extends AbstractParentWidget {
-    public static final int HEADER_HEIGHT = 22;
-    public static final int PAGE_HEIGHT = 18;
-    public static final int GROUP_PADDING = 4;
+    private static final int HEADER_HEIGHT = 22;
+    private static final int PAGE_HEIGHT = 18;
+    private static final int GROUP_PADDING = 4;
 
     private final List<ReeseTabButton> buttons = new ArrayList<>();
     private final ScrollbarWidget scrollbar;
@@ -64,10 +64,12 @@ public final class ReeseTabRail extends AbstractParentWidget {
         }
     }
 
+    /** Returns how far the rail is scrolled, which a rebuilt rail starts from. */
     public int scrollAmount() {
         return this.scrollbar.getScrollAmount();
     }
 
+    /** Returns the tooltip of the tab under the cursor, or {@code null}. */
     @Nullable
     public SaltySettingsScreen.Tip tooltipAt(final int mouseX, final int mouseY) {
         if (!this.isMouseOver(mouseX, mouseY)) return null;

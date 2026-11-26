@@ -15,9 +15,10 @@ import net.minecraft.resources.ResourceLocation;
  * Floating list of choices a dropdown row unfolds. It sits outside the layout: the screen draws it last, over
  * whatever the body is showing, and hands it input first. Long lists cap their height and scroll instead.
  */
-public class DropdownOverlay extends AbstractWidget {
-    /** How many choices the list shows before it starts scrolling. */
-    public static final int MAX_ROWS = 8;
+public final class DropdownOverlay extends AbstractWidget {
+    // HOW MANY CHOICES THE LIST SHOWS BEFORE IT STARTS SCROLLING
+    private static final int MAX_ROWS = 8;
+
     private final ResourceLocation id;
     private final OptionRows.Choices choices;
     private final ColorTheme theme;
@@ -37,7 +38,7 @@ public class DropdownOverlay extends AbstractWidget {
     }
 
     // ANCHORED TO THE FIELD OF THE ROW THAT OPENED IT, BELOW WHEN THERE IS ROOM AND ABOVE OTHERWISE
-    public static Dim2i dimension(final OptionRows.Row row, final OptionRows.Choices choices, final Dim2i frame) {
+    private static Dim2i dimension(final OptionRows.Row row, final OptionRows.Choices choices, final Dim2i frame) {
         final int height = Math.min(choices.labels().size(), MAX_ROWS) * row.getHeight();
         final int x = row.fieldX();
         final int below = row.getLimitY();
@@ -45,6 +46,7 @@ public class DropdownOverlay extends AbstractWidget {
         return new Dim2i(x, y, row.contentLimitX() - x, height);
     }
 
+    /** Returns the id of the option this list belongs to. */
     public ResourceLocation id() {
         return this.id;
     }
@@ -82,7 +84,7 @@ public class DropdownOverlay extends AbstractWidget {
         graphics.pose().popPose();
     }
 
-    /** Picks the choice under the cursor; {@code false} means the click landed outside and should dismiss it. */
+    // PICKS THE CHOICE UNDER THE CURSOR. false MEANS THE CLICK LANDED OUTSIDE AND THE SCREEN DISMISSES THE LIST
     @Override
     public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
         if (button != InputConstants.MOUSE_BUTTON_LEFT || !this.isMouseOver(mouseX, mouseY)) return false;

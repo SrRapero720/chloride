@@ -10,7 +10,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-public class StyleSwitchButton extends FlatButtonWidget {
+/** Square button with the mod logo that switches to the next settings style, with a tooltip naming the active one. */
+public final class StyleSwitchButton extends FlatButtonWidget {
     private final Component tooltip;
 
     public StyleSwitchButton(final Dim2i dim, final SettingsScreens.Style current, final Screen prev) {
