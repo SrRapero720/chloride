@@ -36,8 +36,8 @@ public class ZoomPage {
                 .addOption(b.createIntegerOption(Chloride.id("maxZoom"))
                         .setName(Component.translatable("chloride.zoom.max.title"))
                         .setTooltip(Component.translatable("chloride.zoom.max.desc"))
-                        .setValueFormatter(suffix("°"))
-                        .setRange(10, 100, 1)
+                        .setValueFormatter(suffix("x"))
+                        .setRange(1, 100, 1)
                         .setStorageHandler(STORAGE)
                         .setDefaultValue(50)
                         .setBinding(v -> ChlorideConfig.zoom.max = (double) v,

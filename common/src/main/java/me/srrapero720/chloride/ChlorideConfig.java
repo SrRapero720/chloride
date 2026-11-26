@@ -449,9 +449,10 @@ public class ChlorideConfig {
 
             @Spec.Field
             @Comment("Entities never culled; 'modid:all' matches a whole namespace")
-            public List<Identifier> entityWhitelist = toId("minecraft:ghast", "minecraft:ender_dragon", "iceandfire:all", "create:all");
+            public List<Identifier> entityWhitelist = toId("iceandfire:all", "create:all");
 
-            @Spec.Field public List<Identifier> monsterWhitelist = toId();
+            // GHASTS AND THE DRAGON ARE MONSTERS BY CATEGORY, THE ENTITY LIST NEVER REACHED THEM
+            @Spec.Field public List<Identifier> monsterWhitelist = toId("minecraft:ghast", "minecraft:ender_dragon");
             @Spec.Field public List<Identifier> tileEntityWhitelist = toId("waterframes:all");
         }
     }
