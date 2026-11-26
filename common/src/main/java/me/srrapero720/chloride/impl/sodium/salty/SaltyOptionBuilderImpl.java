@@ -167,6 +167,7 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
 
         @Override
         public StringOptionBuilder setMaxLength(final int length) {
+            Validate.isTrue(length > 0, "Max length must be positive");
             this.maxLength = length;
             return this;
         }
