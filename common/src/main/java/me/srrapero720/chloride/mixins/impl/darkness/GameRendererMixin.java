@@ -18,10 +18,11 @@ public abstract class GameRendererMixin {
     @Shadow @Final public Minecraft minecraft;
 
     @Inject(method = "renderLevel", at = @At(value = "HEAD"))
-    private void inject$renderLevel(DeltaTracker p_348589_, CallbackInfo ci) {
+    private void inject$renderLevel(final DeltaTracker deltaTracker, final CallbackInfo ci) {
         if (this.lightTexture.updateLightTexture) {
             this.minecraft.getProfiler().push("darkenLightTexture");
-            Darkness.updateLuminance(p_348589_.getGameTimeDeltaTicks(), this.minecraft, (GameRenderer) (Object) this, this.lightTexture.blockLightRedFlicker);
+            // SAME PARTIAL TICK renderLevel HANDS TO THE LIGHT TEXTURE
+            Darkness.updateLuminance(deltaTracker.getGameTimeDeltaPartialTick(true), this.minecraft, (GameRenderer) (Object) this, this.lightTexture.blockLightRedFlicker);
             this.minecraft.getProfiler().pop();
         }
     }

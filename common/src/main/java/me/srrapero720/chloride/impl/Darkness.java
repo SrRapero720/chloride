@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.Vec3;
 
@@ -20,16 +21,16 @@ public class Darkness {
         return new Vec3(Math.max(MIN, vanilla.x * factor), Math.max(MIN, vanilla.y * factor), Math.max(MIN, vanilla.z * factor));
 	}
 
-    private static boolean isDark(final net.minecraft.world.level.Level world) {
+    private static boolean isDark(final Level world) {
 		if (ChlorideConfig.darkness.mode == DarkMode.VANILLA) return false;
 
-		final ResourceKey<net.minecraft.world.level.Level> dimType = world.dimension();
+		final ResourceKey<Level> dimType = world.dimension();
 
-		if (dimType == net.minecraft.world.level.Level.OVERWORLD) {
+		if (dimType == Level.OVERWORLD) {
 			return ChlorideConfig.darkness.onOverworld;
-		} else if (dimType == net.minecraft.world.level.Level.NETHER) {
+		} else if (dimType == Level.NETHER) {
 			return ChlorideConfig.darkness.onNether;
-		} else if (dimType == net.minecraft.world.level.Level.END) {
+		} else if (dimType == Level.END) {
 			return ChlorideConfig.darkness.onEnd;
 		} else if (EntityCulling.isWhitelisted(dimType.location(), ChlorideConfig.darkness.dimensionWhitelist)) {
             return true;
@@ -40,10 +41,11 @@ public class Darkness {
 		}
 	}
 
-	private static float skyFactor(final net.minecraft.world.level.Level world) {
+	private static float skyFactor(final Level world) {
         if (!isDark(world)) return 1;
 
-        if (!world.dimensionType().hasSkyLight()) return 0; // alrweady checks for block light only
+        // BLOCK LIGHT ONLY TURNS THE SKY OFF EVERYWHERE, THE SAME WAY A DIMENSION WITHOUT SKY LIGHT HAS IT
+        if (ChlorideConfig.darkness.blockLightOnly || !world.dimensionType().hasSkyLight()) return 0;
 
 		final float angle = world.getTimeOfDay(0);
         if (!(angle > 0.25f) || !(angle < 0.75f)) return 1;
@@ -143,7 +145,7 @@ public class Darkness {
                 blue = blue * (0.99F - min) + min;
 
                 //the end
-                if (level.dimension() == net.minecraft.world.level.Level.END) {
+                if (level.dimension() == Level.END) {
                     red = skyFactor * 0.22F + blockBase * 0.75f;
                     green = skyFactor * 0.28F + blockGreen * 0.75f;
                     blue = skyFactor * 0.25F + blockBlue * 0.75f;
