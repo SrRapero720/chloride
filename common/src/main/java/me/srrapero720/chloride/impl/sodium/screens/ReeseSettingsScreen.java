@@ -29,15 +29,6 @@ public class ReeseSettingsScreen extends SaltySettingsScreen {
         super(Component.translatable("chloride.settings.reese"), SettingsScreens.Style.TEXTRUE, prev);
     }
 
-    public Set<String> collapsedGroups() {
-        return Set.copyOf(this.collapsed);
-    }
-
-    @Nullable
-    public ReeseTabRail rail() {
-        return this.rail;
-    }
-
     @Override
     protected void initContent(final Dim2i area) {
         if (this.rail != null) this.railScroll = this.rail.scrollAmount();

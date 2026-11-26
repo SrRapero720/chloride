@@ -24,10 +24,6 @@ public class PopuliSettingsScreen extends SaltySettingsScreen {
         super(Component.translatable("chloride.settings.populi"), SettingsScreens.Style.POPULI, prev);
     }
 
-    public List<PopuliTabButton> tabs() {
-        return List.copyOf(this.tabs);
-    }
-
     @Override
     protected void initContent(final Dim2i area) {
         this.tabs.clear();

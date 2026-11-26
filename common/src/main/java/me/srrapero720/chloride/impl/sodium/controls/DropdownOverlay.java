@@ -49,22 +49,6 @@ public class DropdownOverlay extends AbstractWidget {
         return this.id;
     }
 
-    public OptionRows.Choices choices() {
-        return this.choices;
-    }
-
-    public ColorTheme theme() {
-        return this.theme;
-    }
-
-    public ScrollbarWidget scrollbar() {
-        return this.scrollbar;
-    }
-
-    public int rowHeight() {
-        return this.rowHeight;
-    }
-
     @Override
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
         graphics.pose().pushPose();

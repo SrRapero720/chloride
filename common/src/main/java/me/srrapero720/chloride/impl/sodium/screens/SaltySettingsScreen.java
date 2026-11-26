@@ -224,6 +224,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         return this.prev;
     }
 
+    /** Returns the floating choice list on show, or {@code null} when no dropdown is open. */
     @Nullable
     public final DropdownOverlay dropdown() {
         return this.dropdown;
@@ -234,32 +235,8 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         return this.list instanceof final SettingsList value ? value : null;
     }
 
-    @Nullable
-    public final EnhancedSearchBar searchBar() {
-        return this.bar;
-    }
-
-    @Nullable
-    public final KeyBoundButtonWidget undoButton() {
-        return this.undo;
-    }
-
-    @Nullable
-    public final KeyBoundButtonWidget applyButton() {
-        return this.apply;
-    }
-
-    @Nullable
-    public final KeyBoundButtonWidget doneButton() {
-        return this.done;
-    }
-
     public boolean expanded(final ResourceLocation id) {
         return this.expanded.contains(id);
-    }
-
-    public final Set<ResourceLocation> expandedOptions() {
-        return Set.copyOf(this.expanded);
     }
 
     public boolean dropdownOpen(final ResourceLocation id) {

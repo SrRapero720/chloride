@@ -66,10 +66,6 @@ public class OptionActionButton extends AbstractWidget {
         return this.shown.getAsBoolean();
     }
 
-    public Type type() {
-        return this.type;
-    }
-
     @Override
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
         if (!this.shown()) return;

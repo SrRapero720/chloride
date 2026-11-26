@@ -68,29 +68,6 @@ public class ChlorideTabButton extends TabButton {
         return color & 0xFFFFFF | alpha;
     }
 
-    @Nullable
-    public Component label() {
-        return this.label;
-    }
-
-    @Nullable
-    public Component version() {
-        return this.version;
-    }
-
-    @Nullable
-    public ResourceLocation icon() {
-        return this.icon;
-    }
-
-    public boolean monochrome() {
-        return this.monochrome;
-    }
-
-    public boolean centered() {
-        return this.centered;
-    }
-
     @Override
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
         this.hovered = this.isMouseOver(mouseX, mouseY);

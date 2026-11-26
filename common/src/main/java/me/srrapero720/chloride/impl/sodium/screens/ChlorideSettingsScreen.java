@@ -27,10 +27,6 @@ public class ChlorideSettingsScreen extends SaltySettingsScreen {
         super(Component.translatable("chloride.settings.chloride"), SettingsScreens.Style.CHLORIDE, prev);
     }
 
-    public List<ChlorideTabButton> tabs() {
-        return List.copyOf(this.tabs);
-    }
-
     @Override
     protected void initContent(final Dim2i area) {
         this.tabs.clear();

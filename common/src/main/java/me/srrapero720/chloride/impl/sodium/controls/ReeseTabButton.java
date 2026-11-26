@@ -43,18 +43,6 @@ public final class ReeseTabButton extends TabButton {
         this.header = header;
     }
 
-    public ModOptions mod() {
-        return this.mod;
-    }
-
-    public Component label() {
-        return this.label;
-    }
-
-    public boolean header() {
-        return this.header;
-    }
-
     @Override
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
         this.hovered = this.isMouseOver(mouseX, mouseY);

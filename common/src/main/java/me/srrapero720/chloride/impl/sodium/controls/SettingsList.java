@@ -17,7 +17,6 @@ import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
 import net.caffeinemc.mods.sodium.client.gui.options.control.AbstractOptionList;
 import net.caffeinemc.mods.sodium.client.gui.options.control.ControlElement;
 import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractWidget;
-import net.caffeinemc.mods.sodium.client.gui.widgets.ScrollbarWidget;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.ComponentPath;
@@ -133,20 +132,8 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         return this.screen;
     }
 
-    public int rowHeight() {
-        return this.rowHeight;
-    }
-
     public List<AbstractWidget> rows() {
         return List.copyOf(this.rows);
-    }
-
-    public int accent() {
-        return this.accent;
-    }
-
-    public ScrollbarWidget scrollbar() {
-        return this.scrollbar;
     }
 
     /** Hands dropped files to the first option on show that takes them; false when none does. */

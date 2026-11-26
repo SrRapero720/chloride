@@ -57,33 +57,6 @@ public final class PopuliTabButton extends TabButton {
         this.label = fitted == null ? null : Component.literal(fitted);
     }
 
-    public ModOptions mod() {
-        return this.mod;
-    }
-
-    @Nullable
-    public Component label() {
-        return this.label;
-    }
-
-    @Nullable
-    public Component version() {
-        return this.version;
-    }
-
-    @Nullable
-    public ResourceLocation icon() {
-        return this.icon;
-    }
-
-    public boolean page() {
-        return this.page;
-    }
-
-    public boolean iconOnly() {
-        return this.iconOnly;
-    }
-
     @Override
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
         this.hovered = this.isMouseOver(mouseX, mouseY);

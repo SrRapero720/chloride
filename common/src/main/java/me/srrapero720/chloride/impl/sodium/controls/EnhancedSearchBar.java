@@ -59,14 +59,6 @@ public class EnhancedSearchBar extends AbstractParentWidget {
         return this.box.isFocused();
     }
 
-    public EditBox box() {
-        return this.box;
-    }
-
-    public FlatButtonWidget clearButton() {
-        return this.clear;
-    }
-
     @Override
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
         this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), Colors.BACKGROUND_DEFAULT);

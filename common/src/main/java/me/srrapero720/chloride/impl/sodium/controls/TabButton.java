@@ -76,10 +76,6 @@ public abstract class TabButton extends AbstractWidget {
         return this.theme.theme;
     }
 
-    public final ColorTheme theme() {
-        return this.theme;
-    }
-
     public final boolean selected() {
         return this.selected.getAsBoolean();
     }

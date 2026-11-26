@@ -38,18 +38,6 @@ public class SaltyScrollbar extends ScrollbarWidget {
         this.setScrollbarContext(this.horizontal ? this.getWidth() : this.getHeight(), total);
     }
 
-    public int visibleAmount() {
-        return this.visible;
-    }
-
-    public int totalAmount() {
-        return this.total;
-    }
-
-    public boolean horizontal() {
-        return this.horizontal;
-    }
-
     @Override
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
         if (!this.canScroll()) return;

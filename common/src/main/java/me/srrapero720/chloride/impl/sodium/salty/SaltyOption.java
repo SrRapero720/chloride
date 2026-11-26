@@ -45,16 +45,6 @@ public abstract class SaltyOption<V> extends SaltyEntry {
         this.pending = value;
     }
 
-    /** The value loaded from the binding or last applied by this screen. */
-    public V applied() {
-        return this.copy(this.applied);
-    }
-
-    /** The value configured as this option's default. */
-    public V defaultValue() {
-        return this.copy(this.fallback);
-    }
-
     /** True when the loaded value matches the configured default. */
     public boolean appliedDefault() {
         return Objects.equals(this.applied, this.fallback);

@@ -68,14 +68,6 @@ public final class ReeseTabRail extends AbstractParentWidget {
         return this.scrollbar.getScrollAmount();
     }
 
-    public List<ReeseTabButton> buttons() {
-        return List.copyOf(this.buttons);
-    }
-
-    public ScrollbarWidget scrollbar() {
-        return this.scrollbar;
-    }
-
     @Nullable
     public Tooltip tooltipAt(final int mouseX, final int mouseY) {
         if (!this.isMouseOver(mouseX, mouseY)) return null;

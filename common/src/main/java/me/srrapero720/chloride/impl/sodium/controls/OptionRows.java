@@ -111,10 +111,6 @@ public final class OptionRows {
             return this.list;
         }
 
-        public ColorTheme theme() {
-            return this.theme;
-        }
-
         // HALF THE ROW, 15% OFF, THEN ANOTHER 25% OFF, SNAPPED DOWN TO A ROUND NUMBER OF PIXELS
         public int fieldX() {
             final int width = this.contentLimitX() - this.getX();
@@ -225,18 +221,6 @@ public final class OptionRows {
             return this.option;
         }
 
-        public final OptionState state() {
-            return this.state;
-        }
-
-        public final OptionActionButton undoButton() {
-            return this.undo;
-        }
-
-        public final OptionActionButton resetButton() {
-            return this.reset;
-        }
-
         protected final void drawCheck(final GuiGraphics graphics, final boolean ticked) {
             final boolean enabled = this.option.isEnabled();
             final int x = (this.fieldX() + this.contentLimitX() - Layout.CONTROL_ICON_SIZE) / 2;
@@ -319,10 +303,6 @@ public final class OptionRows {
             this.option = option;
         }
 
-        public IntegerOption integerOption() {
-            return this.option;
-        }
-
         @Override
         public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRow(graphics, mouseX, mouseY);
@@ -402,10 +382,6 @@ public final class OptionRows {
             this.choices = choices;
         }
 
-        public Choices choices() {
-            return this.choices;
-        }
-
         @Override
         public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRow(graphics, mouseX, mouseY);
@@ -461,10 +437,12 @@ public final class OptionRows {
             this.choices = choices;
         }
 
+        /** Returns the id its floating list opens under. */
         public ResourceLocation id() {
             return this.id;
         }
 
+        /** Returns the choices its floating list shows. */
         public Choices choices() {
             return this.choices;
         }
@@ -505,10 +483,6 @@ public final class OptionRows {
             this.screen = screen;
         }
 
-        public Screen screen() {
-            return this.screen;
-        }
-
         @Override
         public Option option() {
             return this.option;
@@ -540,10 +514,6 @@ public final class OptionRows {
             super(list, dim, theme);
             this.option = option;
             this.action = action;
-        }
-
-        public SaltyAction action() {
-            return this.action;
         }
 
         @Override
@@ -585,14 +555,6 @@ public final class OptionRows {
             this.entry = entry;
         }
 
-        public SaltyOption.Choices value() {
-            return this.value;
-        }
-
-        public String entry() {
-            return this.entry;
-        }
-
         @Override
         public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRow(graphics, mouseX, mouseY, Component.literal(this.entry));
@@ -630,14 +592,6 @@ public final class OptionRows {
             this.addRenderableChild(this.box);
         }
 
-        public SaltyOption.Text value() {
-            return this.value;
-        }
-
-        public EditBox box() {
-            return this.box;
-        }
-
         @Override
         public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRow(graphics, mouseX, mouseY);
@@ -666,14 +620,6 @@ public final class OptionRows {
             super(list, dim, option, OptionRows.state(value).refreshing(list.screen()::refresh), theme);
             this.id = id;
             this.value = value;
-        }
-
-        public ResourceLocation id() {
-            return this.id;
-        }
-
-        public SaltyOption.Identifiers value() {
-            return this.value;
         }
 
         @Override
@@ -709,14 +655,6 @@ public final class OptionRows {
             super(list, dim, theme);
             this.value = value;
             this.entry = entry;
-        }
-
-        public SaltyOption.Identifiers value() {
-            return this.value;
-        }
-
-        public ResourceLocation entry() {
-            return this.entry;
         }
 
         @Override
@@ -759,14 +697,6 @@ public final class OptionRows {
             this.box.setResponder(text -> this.box.setTextColor(text.isEmpty() || ResourceLocation.tryParse(text) != null
                     ? Colors.FOREGROUND : INVALID_INPUT_COLOR));
             this.addRenderableChild(this.box);
-        }
-
-        public SaltyOption.Identifiers value() {
-            return this.value;
-        }
-
-        public EditBox box() {
-            return this.box;
         }
 
         @Override

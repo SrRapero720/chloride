@@ -19,10 +19,6 @@ public class StyleSwitchButton extends FlatButtonWidget {
         this.tooltip = Component.translatable("chloride.settings.design", current.title());
     }
 
-    public Component tooltip() {
-        return this.tooltip;
-    }
-
     @Override
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
         if (!this.isVisible()) return;
