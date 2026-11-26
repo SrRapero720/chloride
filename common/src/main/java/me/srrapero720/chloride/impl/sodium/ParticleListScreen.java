@@ -3,6 +3,7 @@ package me.srrapero720.chloride.impl.sodium;
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.Particles;
+import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -130,6 +131,8 @@ public final class ParticleListScreen extends Screen {
                             Particles.toggle(key, enabled);
                             ParticleListScreen.this.dirty = true;
                         });
+                // THE SAME LOCK THE INLINE TOGGLE OF CHLORIDE'S SCREENS OBEYS
+                this.toggle.active = !SaltyOptions.locked(Chloride.id(Particles.OPTION, key));
             }
 
             @Override

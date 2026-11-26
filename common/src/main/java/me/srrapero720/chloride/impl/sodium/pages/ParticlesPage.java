@@ -56,7 +56,8 @@ public final class ParticlesPage {
         if (SettingsScreens.extended()) {
             final OptionGroupBuilder group = b.createOptionGroup().setName(Component.translatable("chloride.particles.list"));
             for (final ResourceLocation id: BuiltInRegistries.PARTICLE_TYPE.keySet().stream().sorted().toList()) {
-                group.addOption(b.createBooleanOption(id)
+                // AN ID OF ITS OWN, THE PARTICLE ID COULD BE THE OPTION ID OF THE MOD THAT ADDS THE PARTICLE
+                group.addOption(b.createBooleanOption(Chloride.id(Particles.OPTION, id))
                         .setName(Component.literal(id.toString()))
                         .setTooltip(Component.translatable("chloride.particles.toggle.desc"))
                         .setStorageHandler(STORAGE)
