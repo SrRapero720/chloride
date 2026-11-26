@@ -47,8 +47,8 @@ public final class IrisShaders {
         }
     };
 
-    private static List<String> packs = List.of();
-    private static long packsRead;
+    private static List<String> listed = List.of();
+    private static long listedAt;
 
     private IrisShaders() {}
 
@@ -111,13 +111,13 @@ public final class IrisShaders {
 
     private static List<String> packs() {
         final long now = Util.getMillis();
-        if (now - packsRead < PACKS_TTL_MS) return packs;
-        packsRead = now;
+        if (now - listedAt < PACKS_TTL_MS) return listed;
+        listedAt = now;
         try {
-            return packs = Iris.getShaderpacksDirectoryManager().enumerate();
+            return listed = Iris.getShaderpacksDirectoryManager().enumerate();
         } catch (final IOException e) {
             Chloride.LOGGER.warn(IT, "Failed to list the shaderpacks directory", e);
-            return packs = List.of();
+            return listed = List.of();
         }
     }
 
@@ -142,6 +142,6 @@ public final class IrisShaders {
             }
         }
         // THE LIST REBUILT AFTER THE DROP READS THE FOLDER AGAIN
-        packsRead = 0L;
+        listedAt = 0L;
     }
 }
