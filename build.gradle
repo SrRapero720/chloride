@@ -181,6 +181,7 @@ configure(loaders) {
     }
 
     jar {
+        from rootProject.file('LICENSE.md')
         manifest.attributes('Specification-Title': modid, 'Specification-Vendor': modauthor, 'Specification-Version': modversion,
                 'Implementation-Title': modname, 'Implementation-Version': modversion, 'Implementation-Vendor': modauthor)
     }
