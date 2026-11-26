@@ -2,11 +2,9 @@ package me.srrapero720.chloride.impl.sodium.controls;
 
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyAction;
-import me.srrapero720.chloride.impl.sodium.salty.SaltyEntry;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOption;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import me.srrapero720.chloride.impl.sodium.screens.SaltySettingsScreen;
-import me.srrapero720.chloride.mixins.impl.sodium.OptionAccessor;
 import net.caffeinemc.mods.sodium.api.config.option.OptionImpact;
 import net.caffeinemc.mods.sodium.client.config.ConfigManager;
 import net.caffeinemc.mods.sodium.client.config.structure.*;
@@ -28,7 +26,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
-import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Function;
 
@@ -44,7 +41,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
 
     private final SaltySettingsScreen screen;
     private final Map<String, Component> modNames = new HashMap<>();
-    private final List<Row> pending = new ArrayList<>();
+    private final List<Slot> pending = new ArrayList<>();
     private final List<AbstractWidget> rows = new ArrayList<>();
     private final List<Option> shown = new ArrayList<>();
     private final int rowHeight;
@@ -62,20 +59,8 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         this.chevronWidth = Layout.OPTION_TEXT_SIDE_PADDING + this.font.width(CHEVRON);
     }
 
-    /** Shows every group of {@code page}, separated by blank filler rows. */
-    public void showPage(final ModOptions mod, final Page page) {
-        this.showPage(mod, page, null);
-    }
-
-    /** Shows only the matching options of {@code page}, preserving their original groups and order. */
-    public void showPageResults(final ModOptions mod, final Page page, final List<Option> options) {
-        final Set<Option> matches = Collections.newSetFromMap(new IdentityHashMap<>());
-        matches.addAll(options);
-
-        this.showPage(mod, page, matches);
-    }
-
-    private void showPage(final ModOptions mod, final Page page, @Nullable final Set<Option> matches) {
+    @Override
+    public void showPage(final ModOptions mod, final Page page, @Nullable final Set<Option> matches) {
         final ColorTheme theme = mod.theme();
         this.reset(theme.theme);
         for (final OptionGroup group: page.groups()) {
@@ -91,7 +76,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         this.finish();
     }
 
-    /** Shows search hits, one section per mod in ribbon order and alphabetical inside each one. */
+    @Override
     public void showResults(final List<SaltySettingsScreen.Section> sections) {
         this.reset(this.screen.accent());
         for (final SaltySettingsScreen.Section section: sections) {
@@ -106,8 +91,13 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         this.finish();
     }
 
-    /** Tooltip of the row under the cursor, or {@code null} when it has none. */
+    @Override
+    public List<Option> shown() {
+        return this.shown;
+    }
+
     @Nullable
+    @Override
     public SaltySettingsScreen.Tip tooltipAt(final int mouseX, final int mouseY) {
         final int index = this.rowIndexAt(mouseX, mouseY);
         if (index < 0) return null;
@@ -134,16 +124,6 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
 
     public List<AbstractWidget> rows() {
         return List.copyOf(this.rows);
-    }
-
-    /** Hands dropped files to the first option on show that takes them; false when none does. */
-    public boolean dropFiles(final List<Path> paths) {
-        // NOT THE ROWS: A SINGLE-CHOICE LIST WITHOUT ENTRIES HAS NONE AND STILL TAKES FILES
-        for (final Option option: this.shown) {
-            final SaltyEntry entry = SaltyOptions.get(idOf(option));
-            if (entry != null && entry.drop(paths)) return true;
-        }
-        return false;
     }
 
     @Override
@@ -189,11 +169,6 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         return true;
     }
 
-    // SODIUM KEEPS THE OPTION ID PACKAGE-PRIVATE, SO IT COMES THROUGH THE ACCESSOR MIXIN
-    private static ResourceLocation idOf(final Option option) {
-        return ((OptionAccessor) (Object) option).chloride$id();
-    }
-
     @Nullable
     private static Option optionOf(final AbstractWidget row) {
         if (row instanceof final OptionRows.Row value) return value.option();
@@ -226,17 +201,17 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         this.accents = new int[count];
         this.notes = new Component[count];
         for (int i = 0; i < count; i++) {
-            final Row row = this.pending.get(i);
-            this.accents[i] = row.accent();
-            this.notes[i] = row.note();
-            this.rows.add(this.addChild(row.factory().apply(new Dim2i(this.getX(), this.getY() + this.tops[i], this.rowWidth, row.height()))));
+            final Slot slot = this.pending.get(i);
+            this.accents[i] = slot.accent();
+            this.notes[i] = slot.note();
+            this.rows.add(this.addChild(slot.factory().apply(new Dim2i(this.getX(), this.getY() + this.tops[i], this.rowWidth, slot.height()))));
         }
         this.pending.clear();
         this.scrollbar.setScrollbarContext(offset);
     }
 
     private void add(final int accent, @Nullable final Component note, final int height, final Function<Dim2i, AbstractWidget> factory) {
-        this.pending.add(new Row(accent, note, height, factory));
+        this.pending.add(new Slot(accent, note, height, factory));
     }
 
     // GROUP SPACING IS JUST AN EMPTY HALF-HEIGHT SLOT, WHICH KEEPS THE LAYOUT FREE OF SPECIAL CASES
@@ -246,7 +221,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
 
     private void addOption(final ModOptions owner, final Option option, final ColorTheme theme) {
         this.shown.add(option);
-        final ResourceLocation id = idOf(option);
+        final ResourceLocation id = SaltyOptions.id(option);
         final Component note = this.note(owner, id);
         final int accent = theme.theme;
         final int inset = this.chevronWidth;
@@ -314,7 +289,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
     }
 
     private static <E extends Enum<E>> OptionRows.Choices choices(final EnumOption<E> option) {
-        final List<E> values = Arrays.stream(option.enumClass.getEnumConstants()).filter(option::isValueAllowed).toList();
+        final List<E> values = SettingsView.allowed(option);
         return new OptionRows.Choices(values.stream().map(option::getElementName).toList(),
                 () -> values.indexOf(option.getValidatedValue()), index -> option.modifyValue(values.get(index)));
     }
@@ -358,7 +333,8 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         return low;
     }
 
-    private record Row(int accent, @Nullable Component note, int height, Function<Dim2i, AbstractWidget> factory) {}
+    // A ROW WAITING FOR THE LAYOUT: ITS WIDGET IS ONLY BUILT ONCE THE ROW WIDTH IS KNOWN
+    private record Slot(int accent, @Nullable Component note, int height, Function<Dim2i, AbstractWidget> factory) {}
 
     // BLANK FILLER ROW: IT ONLY TAKES UP SPACE, WITH NO RENDER, NO HOVER AND NO PLACE IN THE TAB ORDER
     private static final class Spacer extends AbstractWidget {

@@ -3,10 +3,12 @@ package me.srrapero720.chloride.impl.sodium.salty;
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.EntityCulling;
+import me.srrapero720.chloride.mixins.impl.sodium.OptionAccessor;
 import me.srrapero720.chloride.mixins.impl.sodium.OptionBuilderAccessor;
 import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.PageBuilder;
+import net.caffeinemc.mods.sodium.client.config.structure.Option;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
@@ -48,6 +50,11 @@ public final class SaltyOptions {
 
     public static boolean hidden(final ResourceLocation id) {
         return HIDDEN.contains(id);
+    }
+
+    /** Returns the id of an option, which Sodium keeps package-private. */
+    public static ResourceLocation id(final Option option) {
+        return ((OptionAccessor) option).chloride$id();
     }
 
     /** True for an option the config locks: it is shown disabled and refuses every change. */

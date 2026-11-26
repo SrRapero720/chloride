@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyAction;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOption;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
-import me.srrapero720.chloride.mixins.impl.sodium.OptionAccessor;
 import net.caffeinemc.mods.sodium.api.config.option.SteppedValidator;
 import net.caffeinemc.mods.sodium.client.config.ConfigManager;
 import net.caffeinemc.mods.sodium.client.config.structure.*;
@@ -209,7 +208,7 @@ public final class OptionRows {
             this.option = option;
             this.state = state;
             // A LOCKED OPTION REFUSES EVERY CHANGE, SO ITS ACTIONS WOULD ONLY BE DEAD BUTTONS
-            final boolean locked = SaltyOptions.locked(((OptionAccessor) option).chloride$id());
+            final boolean locked = SaltyOptions.locked(SaltyOptions.id(option));
             this.undo = new OptionActionButton(this, OptionActionButton.Type.UNDO, () -> !locked && actionsShown.getAsBoolean() && state.changed().getAsBoolean(), state.restore());
             this.reset = new OptionActionButton(this, OptionActionButton.Type.RESET, () -> !locked && actionsShown.getAsBoolean() && state.appliedNonDefault().getAsBoolean(), state.reset());
             this.addRenderableChild(this.undo);

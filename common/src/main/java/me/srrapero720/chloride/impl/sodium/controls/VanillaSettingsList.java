@@ -5,7 +5,6 @@ import me.srrapero720.chloride.impl.sodium.salty.SaltyEntry;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOption;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import me.srrapero720.chloride.impl.sodium.screens.SaltySettingsScreen;
-import me.srrapero720.chloride.mixins.impl.sodium.OptionAccessor;
 import net.caffeinemc.mods.sodium.api.config.option.SteppedValidator;
 import net.caffeinemc.mods.sodium.client.config.structure.*;
 import net.caffeinemc.mods.sodium.client.gui.options.control.ExternalButtonControl;
@@ -23,7 +22,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
-import java.nio.file.Path;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 
@@ -53,18 +51,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
     }
 
     @Override
-    public void showPage(final ModOptions mod, final Page page) {
-        this.showPage(mod, page, null);
-    }
-
-    @Override
-    public void showPageResults(final ModOptions mod, final Page page, final List<Option> options) {
-        final Set<Option> matches = Collections.newSetFromMap(new IdentityHashMap<>());
-        matches.addAll(options);
-        this.showPage(mod, page, matches);
-    }
-
-    private void showPage(final ModOptions mod, final Page page, @Nullable final Set<Option> matches) {
+    public void showPage(final ModOptions mod, final Page page, @Nullable final Set<Option> matches) {
         this.clearEntries();
         this.shown.clear();
         this.pending = null;
@@ -92,12 +79,8 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
     }
 
     @Override
-    public boolean dropFiles(final List<Path> paths) {
-        for (final Option option: this.shown) {
-            final SaltyEntry entry = SaltyOptions.get(idOf(option));
-            if (entry != null && entry.drop(paths)) return true;
-        }
-        return false;
+    public List<Option> shown() {
+        return this.shown;
     }
 
     @Nullable
@@ -108,7 +91,8 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
 
     private void addOption(final Option option) {
         this.shown.add(option);
-        final SaltyEntry salty = SaltyOptions.get(idOf(option));
+        final ResourceLocation id = SaltyOptions.id(option);
+        final SaltyEntry salty = SaltyOptions.get(id);
         final AbstractWidget control;
         switch (salty) {
             case final SaltyAction action -> control = Button.builder(CommonComponents.optionNameValue(option.getName(), action.label()),
@@ -124,10 +108,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
             case final SaltyOption.Choices choices -> {
                 final List<String> values = choices.entries();
                 if (values.isEmpty()) {
-                    final Button empty = Button.builder(CommonComponents.optionNameValue(option.getName(),
-                            Component.translatable("chloride.settings.empty")), button -> {}).build();
-                    empty.active = false;
-                    control = empty;
+                    control = placeholder(option, "chloride.settings.empty");
                 } else {
                     control = CycleButton.builder(Component::literal)
                             .withValues(values)
@@ -136,7 +117,6 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
                 }
             }
             case final SaltyOption.Identifiers identifiers -> {
-                final ResourceLocation id = idOf(option);
                 final Component value = Component.translatable("chloride.settings.list.entries", identifiers.value().size());
                 control = Button.builder(CommonComponents.optionNameValue(option.getName(), value),
                         button -> this.screen.toggleExpanded(id)).build();
@@ -161,12 +141,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
                 case final ExternalButtonOption external -> Button.builder(CommonComponents.optionNameValue(option.getName(),
                                 ExternalButtonControl.BASE_BUTTON_TEXT),
                         button -> external.getCurrentScreenConsumer().accept(this.screen)).build();
-                default -> {
-                    final Button unsupported = Button.builder(CommonComponents.optionNameValue(option.getName(),
-                            Component.translatable("chloride.settings.unsupported")), button -> {}).build();
-                    unsupported.active = false;
-                    yield unsupported;
-                }
+                default -> placeholder(option, "chloride.settings.unsupported");
             };
         }
 
@@ -181,7 +156,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
             this.addEntry(this.pending);
         }
         // A LOCKED OPTION REFUSES EVERY CHANGE, SO ITS RESET STAYS OFF
-        final boolean locked = state != null && SaltyOptions.locked(idOf(option));
+        final boolean locked = state != null && SaltyOptions.locked(SaltyOptions.id(option));
         this.pending.add(option, control, state == null ? null : new ResetButton(() -> !locked && state.appliedNonDefault().getAsBoolean(), () -> {
             state.reset().run();
             // THE CONTROLS ARE BUILT FROM THE VALUES, SO THE LIST IS REBUILT AND PUT BACK WHERE IT WAS
@@ -192,21 +167,19 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
     }
 
     private <E extends Enum<E>> AbstractWidget enumControl(final EnumOption<E> option) {
-        final List<E> values = Arrays.stream(option.enumClass.getEnumConstants()).filter(option::isValueAllowed).toList();
-        if (values.isEmpty()) {
-            final Button empty = Button.builder(CommonComponents.optionNameValue(option.getName(),
-                    Component.translatable("chloride.settings.empty")), button -> {}).build();
-            empty.active = false;
-            return empty;
-        }
+        final List<E> values = SettingsView.allowed(option);
+        if (values.isEmpty()) return placeholder(option, "chloride.settings.empty");
         return CycleButton.builder(option::getElementName)
                 .withValues(values)
                 .withInitialValue(option.getValidatedValue())
                 .create(0, 0, 150, 20, option.getName(), (button, value) -> option.modifyValue(value));
     }
 
-    private static ResourceLocation idOf(final Option option) {
-        return ((OptionAccessor) option).chloride$id();
+    // AN OPTION WITHOUT A CONTROL OF ITS OWN STILL TAKES ITS CELL, AS A DEAD BUTTON THAT SAYS WHY
+    private static Button placeholder(final Option option, final String reason) {
+        final Button button = Button.builder(CommonComponents.optionNameValue(option.getName(), Component.translatable(reason)), pressed -> {}).build();
+        button.active = false;
+        return button;
     }
 
     /** Identifier input committed with Enter, matching vanilla text-field keyboard behavior. */

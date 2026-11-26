@@ -5,7 +5,6 @@ import me.srrapero720.chloride.impl.SettingsScreens;
 import me.srrapero720.chloride.impl.sodium.controls.*;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOption;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
-import me.srrapero720.chloride.mixins.impl.sodium.OptionAccessor;
 import net.caffeinemc.mods.sodium.client.config.ConfigManager;
 import net.caffeinemc.mods.sodium.client.config.structure.*;
 import net.caffeinemc.mods.sodium.client.gui.Colors;
@@ -359,7 +358,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     }
 
     protected final void showPage(final ModOptions mod, final Page page) {
-        if (this.list != null) this.list.showPage(mod, page);
+        if (this.list != null) this.list.showPage(mod, page, null);
     }
 
     protected final void showSearchResults() {
@@ -367,7 +366,13 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     }
 
     protected final void showPageSearchResults(final ModOptions mod, final Page page) {
-        if (this.list != null) this.list.showPageResults(mod, page, this.searchOptions(page));
+        if (this.list == null) return;
+        // BY IDENTITY: TWO OPTIONS OF DIFFERENT MODS MAY BE EQUAL AND ONLY ONE OF THEM IS A HIT
+        final Set<Option> matches = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (final SearchHit hit: this.hits) {
+            if (hit.page() == page) matches.add(hit.option());
+        }
+        this.list.showPage(mod, page, matches);
     }
 
     public final void refresh() {
@@ -379,10 +384,6 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     protected void refreshContent() {
         if (this.searching()) this.showSearchResults();
         else this.showPage(this.mod, this.page);
-    }
-
-    protected final List<Option> searchOptions(final Page page) {
-        return this.hits.stream().filter(hit -> hit.page() == page).map(SearchHit::option).toList();
     }
 
     protected final boolean hasSearchResults(final Page page) {
@@ -549,7 +550,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
             for (final Page page: mod.pages()) {
                 for (final OptionGroup group: page.groups()) {
                     for (final Option option: group.options()) {
-                        final ResourceLocation id = ((OptionAccessor) option).chloride$id();
+                        final ResourceLocation id = SaltyOptions.id(option);
                         if (option instanceof final StatefulOption<?> stateful) {
                             if (Objects.equals(stateful.getAppliedValue(), stateful.getDefaultValue().get(ConfigManager.CONFIG)) || SaltyOptions.locked(id)) continue;
                             if (!reset) return true;
