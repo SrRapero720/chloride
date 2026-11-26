@@ -176,7 +176,8 @@ config file:
 
 Chloride's settings screens can draw option types _Sodium_ doesn't have: text boxes, dropdowns, lists of ids and
 action buttons. Any mod can use them through `SaltyConfigBuilder`, an extension of _Sodium_'s config API in the
-package `me.srrapero720.chloride.api.config`. Everything outside that package is internal and changes without notice.
+package `me.srrapero720.chloride.api.config`. Everything outside it is internal and changes without notice, except
+the events listed under GOOD TO KNOW.
 
 <h2 style="color: #2FBF2F;"><strong>📦 SETUP</strong></h2>
 
@@ -199,16 +200,16 @@ dependencies {
 ```
 
 Your options are registered the way _Sodium_ asks for: a class implementing `ConfigEntryPoint`, named in your mod
-metadata.
+metadata. In `neoforge.mods.toml`:
 
 ```toml
-# neoforge.mods.toml
 [modproperties.yourmod]
     "sodium:config_api_user" = "com.example.ExampleConfig"
 ```
 
+And in `fabric.mod.json`:
+
 ```json
-// fabric.mod.json
 "entrypoints": {
   "sodium:config_api_user": [ "com.example.ExampleConfig" ]
 }
