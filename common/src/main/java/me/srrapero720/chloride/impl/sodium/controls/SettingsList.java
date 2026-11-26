@@ -36,6 +36,8 @@ import java.util.function.Function;
  */
 public final class SettingsList extends AbstractOptionList implements SettingsView {
     private static final Component CHEVRON = Component.literal(">");
+    // WHAT THE ROWS STAND FOR WHILE THEY ARE SEARCH HITS, A PAGE STANDS FOR ITSELF
+    private static final Object RESULTS = new Object();
     // BARELY THERE: IT ONLY TELLS A BODY BOX APART FROM THE SCREEN BEHIND IT
     static final int BODY_SHADE = 0x30000000;
 
@@ -50,7 +52,13 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
     private int[] accents = new int[0];
     private Component[] notes = new Component[0];
     private int rowWidth;
-    private int accent;
+    // THE CONTENT ON SHOW AND WHERE IT WAS SCROLLED TO, FOR THE NEXT TIME THE SAME CONTENT IS BUILT
+    private Object content;
+    private int scroll;
+    // THE TOOLTIP LAST HANDED OUT, REUSED WHILE THE CURSOR STAYS ON ITS ROW
+    private int tipRow = -1;
+    private Component tipSource;
+    private SaltySettingsScreen.Tip tip;
 
     public SettingsList(final SaltySettingsScreen screen, final Dim2i dim) {
         super(dim);
@@ -62,7 +70,7 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
     @Override
     public void showPage(final ModOptions mod, final Page page, @Nullable final Set<Option> matches) {
         final ColorTheme theme = mod.theme();
-        this.reset(theme.theme);
+        this.reset(page);
         for (final OptionGroup group: page.groups()) {
             final List<Option> groupOptions = matches == null ? group.options() : group.options().stream().filter(matches::contains).toList();
             if (groupOptions.isEmpty()) continue;
@@ -78,7 +86,7 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
 
     @Override
     public void showResults(final List<SaltySettingsScreen.Section> sections) {
-        this.reset(this.screen.accent());
+        this.reset(RESULTS);
         for (final SaltySettingsScreen.Section section: sections) {
             final ModOptions mod = section.mod();
             final ColorTheme theme = mod.theme();
@@ -105,17 +113,23 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
         final Option option = optionOf(this.rows.get(index));
         if (option == null) return null;
 
+        // BUILT ONCE PER HOVERED ROW: THE SCREEN ASKS EVERY FRAME AND WRAPS WHATEVER NEW TEXT IT GETS
+        final Component source = option.getTooltip();
+        if (index == this.tipRow && source == this.tipSource) return this.tip;
+        this.tipRow = index;
+        this.tipSource = source;
+
         // SAME EXTRA LINES SODIUM APPENDS TO ITS OWN TOOLTIPS, PLUS THE MOD THE OPTION REALLY COMES FROM
         final OptionImpact impact = option.getImpact();
         final Component note = this.notes[index];
-        if (impact == null && note == null) return new SaltySettingsScreen.Tip(option.getTooltip(), this.accents[index]);
+        if (impact == null && note == null) return this.tip = new SaltySettingsScreen.Tip(source, this.accents[index]);
 
-        final var text = option.getTooltip().copy();
+        final var text = source.copy();
         if (impact != null) {
             text.append("\n").append(Component.translatable("sodium.options.performance_impact_string", impact.getName()).withStyle(ChatFormatting.GRAY));
         }
         if (note != null) text.append("\n").append(note);
-        return new SaltySettingsScreen.Tip(text, this.accents[index]);
+        return this.tip = new SaltySettingsScreen.Tip(text, this.accents[index]);
     }
 
     /** Returns the screen this list belongs to. */
@@ -177,13 +191,15 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
         return row instanceof final ControlElement control ? control.getOption() : null;
     }
 
-    // A FRESH SCROLLBAR PER BUILD ALSO RESETS THE SCROLL, SO EVERY PAGE OPENS AT THE TOP
-    private void reset(final int accent) {
+    // A FRESH SCROLLBAR PER BUILD OPENS AT THE TOP. THE SAME CONTENT BUILT AGAIN (AN UNDO, A LIST UNFOLDED) GOES BACK TO WHERE IT WAS
+    private void reset(final Object content) {
+        this.scroll = content == this.content && this.scrollbar != null ? this.scrollbar.getScrollAmount() : 0;
+        this.content = content;
+        this.tipRow = -1;
         this.clearChildren();
         this.rows.clear();
         this.shown.clear();
         this.pending.clear();
-        this.accent = accent;
         this.scrollbar = this.addChild(new SaltyScrollbar(new Dim2i(this.getLimitX() - Layout.SCROLLBAR_WIDTH, this.getY(),
                 Layout.SCROLLBAR_WIDTH, this.getHeight())));
     }
@@ -210,6 +226,7 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
         }
         this.pending.clear();
         this.scrollbar.setScrollbarContext(offset);
+        this.scrollbar.scrollTo(this.scroll);
     }
 
     private void add(final int accent, @Nullable final Component note, final int height, final Function<Dim2i, AbstractWidget> factory) {
@@ -355,8 +372,9 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
     }
 
     // MOD AND GROUP TITLES, DRAWN LIKE SODIUM'S: A PLAIN LABEL OVER A FLAT FILL
-    private class Header extends AbstractWidget {
-        private final Component label;
+    private final class Header extends AbstractWidget {
+        private final String label;
+        private String fitted;
         private final int textColor;
         private final int background;
         private final ResourceLocation icon;
@@ -365,7 +383,7 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
         Header(final Dim2i dim, final Component label, final int textColor, final int background,
                @Nullable final ResourceLocation icon, final boolean monochrome) {
             super(dim);
-            this.label = label.copy().withStyle(ChatFormatting.BOLD);
+            this.label = label.getString();
             this.textColor = textColor;
             this.background = background;
             this.icon = icon;
@@ -382,8 +400,9 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
                         this.getX(), this.getY(), this.getHeight(), Layout.ICON_MARGIN);
                 baseline = Layout.ICON_TEXT_BASELINE_OFFSET;
             }
-            this.drawString(graphics, this.truncateTextToFit(this.label.getString(), this.getWidth() - offset - Layout.OPTION_TEXT_SIDE_PADDING),
-                    this.getX() + offset, this.getCenterY() + baseline, this.textColor);
+            // CUT ONCE: THE ICON ONLY SAYS HOW MUCH ROOM IT TOOK WHILE IT IS DRAWN
+            if (this.fitted == null) this.fitted = this.truncateTextToFit(this.label, this.getWidth() - offset - Layout.OPTION_TEXT_SIDE_PADDING);
+            this.drawString(graphics, this.fitted, this.getX() + offset, this.getCenterY() + baseline, this.textColor);
         }
 
         @Override

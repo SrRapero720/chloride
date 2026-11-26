@@ -24,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
@@ -91,6 +92,9 @@ public final class OptionRows {
     public abstract static class Row extends AbstractParentWidget {
         protected final SettingsList list;
         protected final ColorTheme theme;
+        // THE LABEL AS DRAWN IN EACH STATE (PLAIN, MODIFIED, DISABLED, BOTH), CUT ONCE INSTEAD OF EVERY FRAME
+        private final String[] labels = new String[4];
+        private Component labelSource;
 
         protected Row(final SettingsList list, final Dim2i dim, final ColorTheme theme) {
             super(dim);
@@ -129,12 +133,19 @@ public final class OptionRows {
 
         // SAME LABEL FORMATTING SODIUM GIVES ITS CONTROLS: STRUCK THROUGH WHILE DISABLED, ITALIC WHILE MODIFIED
         protected void drawLabel(final GuiGraphics graphics, final Component name, final boolean enabled, final boolean modified) {
-            String label = name.getString();
-            if (modified) label = label + " *";
-            final String fitted = this.truncateTextToFit(label, this.fieldX() - this.getX() - Layout.OPTION_TEXT_SIDE_PADDING * 2);
-            final String formatted = !enabled ? "" + ChatFormatting.GRAY + ChatFormatting.STRIKETHROUGH + fitted
-                    : modified ? ChatFormatting.ITALIC + fitted : fitted;
-            this.drawString(graphics, formatted, this.getX() + Layout.OPTION_TEXT_SIDE_PADDING, this.baseline(),
+            if (name != this.labelSource) {
+                this.labelSource = name;
+                Arrays.fill(this.labels, null);
+            }
+            final int state = (modified ? 1 : 0) | (enabled ? 0 : 2);
+            String label = this.labels[state];
+            if (label == null) {
+                final String fitted = this.truncateTextToFit(modified ? name.getString() + " *" : name.getString(),
+                        this.fieldX() - this.getX() - Layout.OPTION_TEXT_SIDE_PADDING * 2);
+                label = this.labels[state] = !enabled ? "" + ChatFormatting.GRAY + ChatFormatting.STRIKETHROUGH + fitted
+                        : modified ? ChatFormatting.ITALIC + fitted : fitted;
+            }
+            this.drawString(graphics, label, this.getX() + Layout.OPTION_TEXT_SIDE_PADDING, this.baseline(),
                     !enabled ? Colors.FOREGROUND_DISABLED : this.hovered ? this.theme.theme : Colors.FOREGROUND);
         }
 
@@ -296,6 +307,9 @@ public final class OptionRows {
     public static final class Slider extends ValueRow {
         private final IntegerOption option;
         private boolean held;
+        // THE VALUE AS TEXT, FORMATTED AGAIN ONLY WHEN THE VALUE MOVES
+        private int shown = Integer.MIN_VALUE;
+        private Component text;
 
         public Slider(final SettingsList list, final Dim2i dim, final IntegerOption option, final ColorTheme theme) {
             super(list, dim, option, OptionRows.state(option), theme);
@@ -309,7 +323,11 @@ public final class OptionRows {
 
             final boolean enabled = this.option.isEnabled();
             final int value = this.option.getValidatedValue();
-            this.drawValue(graphics, this.option.formatValue(value), enabled, 0);
+            if (value != this.shown || this.text == null) {
+                this.shown = value;
+                this.text = this.option.formatValue(value);
+            }
+            this.drawValue(graphics, this.text, enabled, 0);
 
             // THE TRACK IS AS THICK AS THE BARS AN ENUM DRAWS, SO BOTH CONTROLS READ THE SAME WEIGHT
             final int width = this.trackWidth();
@@ -545,6 +563,7 @@ public final class OptionRows {
     public static final class Flag extends ValueRow {
         private final SaltyOption.Choices value;
         private final String entry;
+        private final Component name;
 
         public Flag(final SettingsList list, final Dim2i dim, final Option option, final SaltyOption.Choices value, final String entry,
                     final ColorTheme theme) {
@@ -552,11 +571,12 @@ public final class OptionRows {
             super(list, dim, option, OptionRows.state(value), () -> entry.equals(value.value()), theme);
             this.value = value;
             this.entry = entry;
+            this.name = Component.literal(entry);
         }
 
         @Override
         public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
-            this.drawRow(graphics, mouseX, mouseY, Component.literal(this.entry));
+            this.drawRow(graphics, mouseX, mouseY, this.name);
             if (!this.showControl()) return;
 
             this.drawCheck(graphics, this.entry.equals(this.value.value()));
