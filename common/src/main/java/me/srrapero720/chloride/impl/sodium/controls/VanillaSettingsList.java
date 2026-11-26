@@ -189,6 +189,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
         private IdentifierInput(final SaltyOption.Identifiers identifiers) {
             super(Minecraft.getInstance().font, 0, 0, 150, 20, Component.translatable("chloride.settings.list.add"));
             this.identifiers = identifiers;
+            this.setMaxLength(OptionRows.IDENTIFIER_MAX_LENGTH);
             this.setHint(Component.translatable("chloride.settings.list.add").withStyle(ChatFormatting.GRAY));
         }
 

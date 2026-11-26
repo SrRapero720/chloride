@@ -39,6 +39,8 @@ public final class OptionRows {
     private static final int FIELD_SHADE = 0x60000000;
     private static final int IDLE_BAR_ALPHA = 0x40000000;
     private static final int INVALID_INPUT_COLOR = 0xFFFF5555;
+    // THE 32 CHARACTERS OF AN EDIT BOX CUT A LONG MODDED ID INTO ANOTHER VALID ONE
+    static final int IDENTIFIER_MAX_LENGTH = 256;
     private static final Component ARROW = Component.literal("▼");
     private static final Component ARROW_UP = Component.literal("▲");
     // DIAMONDS EVERY ROW THAT UNFOLDS UNDER AN OPTION IS MARKED WITH, HOLLOW UNTIL IT IS HOVERED OR ACTIVE
@@ -689,6 +691,7 @@ public final class OptionRows {
                     dim.width() - Layout.OPTION_LABEL_END_PADDING - Layout.OPTION_TEXT_SIDE_PADDING, dim.height(),
                     Component.translatable("chloride.settings.list.add"));
             this.box.setBordered(false);
+            this.box.setMaxLength(IDENTIFIER_MAX_LENGTH);
             this.box.setHint(Component.translatable("chloride.settings.list.add").withStyle(ChatFormatting.GRAY));
             // RED WHILE THE TEXT IS NOT A VALID IDENTIFIER, SO TYPOS SHOW UP BEFORE THE ENTRY IS ADDED
             this.box.setResponder(text -> this.box.setTextColor(text.isEmpty() || ResourceLocation.tryParse(text) != null
