@@ -11,6 +11,8 @@ import net.caffeinemc.mods.sodium.api.config.structure.PageBuilder;
 import net.caffeinemc.mods.sodium.client.config.structure.Option;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import org.apache.logging.log4j.Marker;
+import org.apache.logging.log4j.MarkerManager;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -20,9 +22,10 @@ import java.util.Set;
 
 /**
  * Everything Chloride keeps aside from Sodium's config: the values of its own option types, the enum options
- * drawn as dropdowns, the options hidden from other mods and the pages replaced on them.
+ * drawn as dropdowns, the options hidden from other mods, the pages replaced on them and the locks of the config.
  */
 public final class SaltyOptions {
+    private static final Marker IT = MarkerManager.getMarker(SaltyOptions.class.getSimpleName());
     private static final Map<ResourceLocation, SaltyEntry> ENTRIES = new HashMap<>();
     private static final Set<ResourceLocation> DROPDOWNS = new HashSet<>();
     private static final Set<ResourceLocation> HIDDEN = new HashSet<>();
@@ -80,7 +83,7 @@ public final class SaltyOptions {
         // A LOCKED OPTION STAYS IN THE STRUCTURE, SO THE OPTIONS DEPENDING ON IT REMAIN VALID
         if (id != null && locked(id)) {
             sodium.setEnabled(false);
-            Chloride.LOGGER.debug(Chloride.IT, "Locked option {}", id);
+            Chloride.LOGGER.debug(IT, "Locked option {}", id);
         }
         return sodium;
     }
