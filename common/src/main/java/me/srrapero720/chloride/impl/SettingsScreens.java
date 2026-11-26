@@ -46,8 +46,13 @@ public final class SettingsScreens {
 
         /** Creates this style's settings screen, {@code prev} is restored when it closes. */
         public Screen screen(final Screen prev) {
-            // A SODIUM CONFIG THAT FAILED TO LOAD IS READ-ONLY AND APPLYING INTO IT THROWS. SODIUM'S PROMPT RESETS THE FILE FIRST
-            if (this != SODIUM && SodiumClientMod.options().isReadOnly()) return new ConfigCorruptedScreen(prev, this::screen);
+            // A SODIUM CONFIG THAT FAILED TO LOAD IS READ-ONLY AND APPLYING INTO IT THROWS. SODIUM'S PROMPT RESETS THE FILE FIRST,
+            // AND THE OPTIONS ARE BUILT AGAIN: THE ONES OF SODIUM KEEP WRITING INTO THE OBJECT THEY WERE BUILT WITH
+            if (this != SODIUM && SodiumClientMod.options().isReadOnly()) return new ConfigCorruptedScreen(prev, next -> {
+                SaltyOptions.clear();
+                ConfigManager.registerConfigsLate();
+                return this.screen(next);
+            });
             return switch (this) {
                 case SODIUM -> VideoSettingsScreen.createScreen(prev);
                 case CHLORIDE -> new ChlorideSettingsScreen(prev);
