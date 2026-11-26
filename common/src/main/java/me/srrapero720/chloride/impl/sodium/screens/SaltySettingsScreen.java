@@ -377,10 +377,9 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
 
         // HOLD TO PEEK AT THE WORLD BEHIND. POINTLESS OUTSIDE A GAME, WHERE THERE IS NOTHING TO LOOK AT
         final boolean inGame = this.minecraft.level != null;
-        if (inGame) {
+        if (inGame)
             this.addRenderableWidget(new FlatButtonWidget(new Dim2i(this.getX(), y, Layout.BUTTON_LONG, Layout.BUTTON_SHORT),
                     Component.translatable("chloride.settings.hide_ui"), this::startPeek, true, false));
-        }
         // A SQUARE ICON FITS BESIDE THE HIDE BUTTON EVEN ON THE NARROWEST WINDOW, A LABELED BUTTON DOES NOT
         this.reset = this.addRenderableWidget(new OptionActionButton(
                 new Dim2i(this.getX() + (inGame ? step : 0), y, Layout.BUTTON_SHORT, Layout.BUTTON_SHORT),
@@ -432,7 +431,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     }
 
     /** Registers the option body of a style, after that body was added as a screen widget. */
-    protected final void setSettingsView(final SettingsView view) {
+    protected final void settingsView(final SettingsView view) {
         this.list = view;
     }
 

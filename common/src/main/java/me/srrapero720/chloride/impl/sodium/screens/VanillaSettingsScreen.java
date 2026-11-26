@@ -127,7 +127,7 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
         final int listY = area.y() + TOOLBAR_HEIGHT;
         final VanillaSettingsList list = this.addRenderableWidget(new VanillaSettingsList(this,
                 new Dim2i(area.x(), listY, area.width(), Math.max(0, area.getLimitY() - listY))));
-        this.setSettingsView(list);
+        this.settingsView(list);
     }
 
     @Override

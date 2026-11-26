@@ -48,10 +48,7 @@ public final class SaltyScrollbar extends ScrollbarWidget {
         final int thumb = Math.max(1, (int) Math.round((double) this.visible / this.total * length));
         final int end = Math.min(length, start + thumb);
         final int color = this.isMouseOver(mouseX, mouseY) ? THUMB_HOVERED_COLOR : THUMB_COLOR;
-        if (this.horizontal) {
-            this.drawRect(graphics, this.getX() + start, this.getY(), this.getX() + end, this.getLimitY(), color);
-        } else {
-            this.drawRect(graphics, this.getX(), this.getY() + start, this.getLimitX(), this.getY() + end, color);
-        }
+        if (this.horizontal) this.drawRect(graphics, this.getX() + start, this.getY(), this.getX() + end, this.getLimitY(), color);
+        else this.drawRect(graphics, this.getX(), this.getY() + start, this.getLimitX(), this.getY() + end, color);
     }
 }

@@ -77,9 +77,7 @@ public final class ChlorideTabButton extends TabButton {
                 fade(selected ? this.theme.theme : this.theme.themeDarker, VERSION_ALPHA));
 
         // THE SELECTED TAB ALWAYS SITS ON THE BOTTOM ROW, SO ITS BAR MERGES WITH THE RIBBON'S EDGE
-        if (selected) {
-            this.drawRect(graphics, this.getX(), this.getLimitY() - 1, this.getLimitX(), this.getLimitY(), this.theme.theme);
-        }
+        if (selected) this.drawRect(graphics, this.getX(), this.getLimitY() - 1, this.getLimitX(), this.getLimitY(), this.theme.theme);
         this.drawFocus(graphics);
     }
 

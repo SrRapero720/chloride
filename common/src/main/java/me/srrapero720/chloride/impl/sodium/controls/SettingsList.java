@@ -31,8 +31,8 @@ import java.util.function.Function;
 
 /**
  * Body of {@link SaltySettingsScreen}: a single scrollable column of rows, either the groups of the
- * selected page or the hits of a search. Rows outside the viewport are skipped while rendering, so pages
- * with hundreds of entries (the per-particle toggles) cost the same as short ones.
+ * selected page or the hits of a search. Drawing and hit-testing skip the rows outside the viewport, so a
+ * page with hundreds of entries (the per-particle toggles) draws as fast as a short one.
  */
 public final class SettingsList extends AbstractOptionList implements SettingsView {
     private static final Component CHEVRON = Component.literal(">");
@@ -51,6 +51,8 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
     private int[] tops = new int[1];
     private int[] accents = new int[0];
     private Component[] notes = new Component[0];
+    // THE OPTION EACH ROW STANDS FOR, null FOR HEADERS, SPACERS AND THE ROWS THAT UNFOLD UNDER AN OPTION
+    private Option[] options = new Option[0];
     private int rowWidth;
     // THE CONTENT ON SHOW AND WHERE IT WAS SCROLLED TO, FOR THE NEXT TIME THE SAME CONTENT IS BUILT
     private Object content;
@@ -76,9 +78,7 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
             if (groupOptions.isEmpty()) continue;
             if (!this.pending.isEmpty()) this.addSpacer(theme.theme);
             final Component name = group.name();
-            if (name != null) {
-                this.add(theme.theme, null, this.rowHeight, dim -> new Header(dim, name, Colors.FOREGROUND, Colors.BACKGROUND_MEDIUM, null, false));
-            }
+            if (name != null) this.add(theme.theme, null, this.rowHeight, dim -> new Header(dim, name, Colors.FOREGROUND, Colors.BACKGROUND_MEDIUM, null, false));
             for (final Option option: groupOptions) this.addOption(mod, option, theme);
         }
         this.finish();
@@ -110,7 +110,7 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
         final int index = this.rowIndexAt(mouseX, mouseY);
         if (index < 0) return null;
 
-        final Option option = optionOf(this.rows.get(index));
+        final Option option = this.options[index];
         if (option == null) return null;
 
         // BUILT ONCE PER HOVERED ROW: THE SCREEN ASKS EVERY FRAME AND WRAPS WHATEVER NEW TEXT IT GETS
@@ -125,9 +125,8 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
         if (impact == null && note == null) return this.tip = new SaltySettingsScreen.Tip(source, this.accents[index]);
 
         final var text = source.copy();
-        if (impact != null) {
+        if (impact != null)
             text.append("\n").append(Component.translatable("sodium.options.performance_impact_string", impact.getName()).withStyle(ChatFormatting.GRAY));
-        }
         if (note != null) text.append("\n").append(note);
         return this.tip = new SaltySettingsScreen.Tip(text, this.accents[index]);
     }
@@ -154,7 +153,7 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
         for (int i = this.rows.isEmpty() ? 0 : this.rowAt(scroll); i < this.rows.size() && this.tops[i] < limit; i++) {
             final AbstractWidget row = this.rows.get(i);
             // OPTION ROWS ARE INSET TO LEAVE ROOM FOR THE CHEVRON, WHICH ONLY SHOWS UP ON THE HOVERED ONE
-            final Option option = optionOf(row);
+            final Option option = this.options[i];
             if (option != null) {
                 this.drawRect(graphics, this.getX(), row.getY(), this.getX() + this.chevronWidth, row.getLimitY(),
                         i == hovered ? Colors.BACKGROUND_HOVER : Colors.BACKGROUND_LIGHT);
@@ -173,7 +172,7 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
 
     @Override
     public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-        // ROWS SCROLLED PAST THE VIEWPORT STILL COVER SCREEN SPACE, SO CLICKS ARE GATED BY THE BODY BOX
+        // ROWS SCROLLED PAST THE VIEWPORT STILL COVER SCREEN SPACE, SO ONLY THE CLICKS OVER THE BODY BOX COUNT
         return this.isMouseOver(mouseX, mouseY) && super.mouseClicked(mouseX, mouseY, button);
     }
 
@@ -183,12 +182,6 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
         // TWO ROWS PER NOTCH: SODIUM'S FLAT 10px STEP CRAWLS ON LISTS AS LONG AS THE PER-PARTICLE TOGGLES
         this.scrollbar.scroll((int) (-vertical * this.rowHeight * 2));
         return true;
-    }
-
-    @Nullable
-    private static Option optionOf(final AbstractWidget row) {
-        if (row instanceof final OptionRows.Row value) return value.option();
-        return row instanceof final ControlElement control ? control.getOption() : null;
     }
 
     // A FRESH SCROLLBAR PER BUILD OPENS AT THE TOP. THE SAME CONTENT BUILT AGAIN (AN UNDO, A LIST UNFOLDED) GOES BACK TO WHERE IT WAS
@@ -218,11 +211,14 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
         this.rowWidth = this.getWidth() - (offset > this.getHeight() ? Layout.SCROLLBAR_WIDTH : 0);
         this.accents = new int[count];
         this.notes = new Component[count];
+        this.options = new Option[count];
         for (int i = 0; i < count; i++) {
             final Slot slot = this.pending.get(i);
+            final AbstractWidget row = this.addChild(slot.factory().apply(new Dim2i(this.getX(), this.getY() + this.tops[i], this.rowWidth, slot.height())));
             this.accents[i] = slot.accent();
             this.notes[i] = slot.note();
-            this.rows.add(this.addChild(slot.factory().apply(new Dim2i(this.getX(), this.getY() + this.tops[i], this.rowWidth, slot.height()))));
+            this.options[i] = row instanceof final OptionRows.Row value ? value.option() : row instanceof final ControlElement control ? control.getOption() : null;
+            this.rows.add(row);
         }
         this.pending.clear();
         this.scrollbar.setScrollbarContext(offset);

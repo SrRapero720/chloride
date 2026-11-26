@@ -108,11 +108,6 @@ public final class OptionRows {
             return null;
         }
 
-        /** Returns the list this row belongs to. */
-        public SettingsList list() {
-            return this.list;
-        }
-
         /** Returns the left edge of the option field: half the row, 15% off, then another 25% off, snapped down to ten pixels. */
         public int fieldX() {
             final int width = this.contentLimitX() - this.getX();
@@ -179,21 +174,12 @@ public final class OptionRows {
             return this.getLimitY() - BAR_BOTTOM_MARGIN;
         }
 
-        // DIAMOND PLUS TEXT, THE SHARED LOOK OF EVERY ROW THAT UNFOLDS UNDER AN OPTION
-        protected void drawEntry(final GuiGraphics graphics, final Component marker, final String text, final int textColor, final int reserved) {
-            final int markerX = this.getX() + Layout.OPTION_TEXT_SIDE_PADDING;
-            final int textX = markerX + this.font.width(marker) + Layout.OPTION_GROUP_MARGIN;
-            this.drawString(graphics, marker, markerX, this.baseline(), this.theme.theme);
-            this.drawString(graphics, this.truncateTextToFit(text, this.getLimitX() - textX - reserved - Layout.OPTION_TEXT_SIDE_PADDING),
-                    textX, this.baseline(), textColor);
-        }
-
         @Override
         public int getY() {
             return super.getY() - this.list.getScrollAmount();
         }
 
-        // THE EDIT BOXES ARE TALLER THAN THE ROW, SO CLICKS ARE GATED BY THE ROW ITSELF
+        // THE EDIT BOXES ARE TALLER THAN THE ROW, SO ONLY THE CLICKS OVER THE ROW ITSELF COUNT
         @Override
         public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
             return this.isMouseOver(mouseX, mouseY) && super.mouseClicked(mouseX, mouseY, button);
@@ -330,19 +316,15 @@ public final class OptionRows {
             this.drawValue(graphics, this.text, enabled, 0);
 
             // THE TRACK IS AS THICK AS THE BARS AN ENUM DRAWS, SO BOTH CONTROLS READ THE SAME WEIGHT
+            final SteppedValidator range = this.option.getSteppedValidator();
             final int width = this.trackWidth();
-            final int filled = (int) (width * this.progress(value));
+            final int filled = (int) (width * Mth.clamp((double) (value - range.min()) / Math.max(1, range.max() - range.min()), 0.0, 1.0));
             final int y = this.trackY();
             final int color = enabled ? this.theme.theme : Colors.FOREGROUND_DISABLED;
-            this.drawRect(graphics, this.trackX(), y, this.trackX() + width, y + BAR_HEIGHT, fade(color));
+            this.drawRect(graphics, this.trackX(), y, this.trackX() + width, y + BAR_HEIGHT, color & 0xFFFFFF | IDLE_BAR_ALPHA);
             this.drawRect(graphics, this.trackX(), y, this.trackX() + filled, y + BAR_HEIGHT, color);
             this.drawRect(graphics, this.trackX() + filled - 1, y - 2, this.trackX() + filled + 1, y + BAR_HEIGHT + 2,
                     enabled ? Colors.FOREGROUND : Colors.FOREGROUND_DISABLED);
-        }
-
-        private double progress(final int value) {
-            final SteppedValidator range = this.option.getSteppedValidator();
-            return Mth.clamp((double) (value - range.min()) / Math.max(1, range.max() - range.min()), 0.0, 1.0);
         }
 
         private void applyMouse(final double mouseX) {
@@ -413,9 +395,10 @@ public final class OptionRows {
             if (count == 0) return;
             final int width = (this.trackWidth() - (count - 1) * BAR_GAP) / count;
             final int color = enabled ? this.theme.theme : Colors.FOREGROUND_DISABLED;
+            final int idle = color & 0xFFFFFF | IDLE_BAR_ALPHA;
             for (int i = 0; i < count; i++) {
                 final int x = this.trackX() + i * (width + BAR_GAP);
-                this.drawRect(graphics, x, this.trackY(), x + width, this.trackY() + BAR_HEIGHT, i == index ? color : fade(color));
+                this.drawRect(graphics, x, this.trackY(), x + width, this.trackY() + BAR_HEIGHT, i == index ? color : idle);
             }
         }
 
@@ -428,9 +411,8 @@ public final class OptionRows {
 
         @Override
         public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-            if (!super.mouseClicked(mouseX, mouseY, button) && this.option.isEnabled() && button == InputConstants.MOUSE_BUTTON_LEFT && this.isMouseOver(mouseX, mouseY)) {
+            if (!super.mouseClicked(mouseX, mouseY, button) && this.option.isEnabled() && button == InputConstants.MOUSE_BUTTON_LEFT && this.isMouseOver(mouseX, mouseY))
                 this.cycle(Screen.hasShiftDown());
-            }
             return this.isMouseOver(mouseX, mouseY);
         }
 
@@ -668,30 +650,35 @@ public final class OptionRows {
     public static final class Entry extends Row {
         private final SaltyOption.Identifiers value;
         private final ResourceLocation entry;
+        private final String text;
 
         public Entry(final SettingsList list, final Dim2i dim, final SaltyOption.Identifiers value, final ResourceLocation entry,
                      final ColorTheme theme) {
             super(list, dim, theme);
             this.value = value;
             this.entry = entry;
+            this.text = entry.toString();
         }
 
         @Override
         public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawBackground(graphics, mouseX, mouseY, false);
-            final int removeWidth = this.font.width(REMOVE) + Layout.OPTION_TEXT_SIDE_PADDING;
-            this.drawEntry(graphics, this.hovered ? ENTRY_HOVERED : ENTRY, this.entry.toString(),
-                    this.hovered ? this.theme.theme : Colors.FOREGROUND, removeWidth);
-            this.drawString(graphics, REMOVE, this.removeX(), this.baseline(), this.hovered ? this.theme.theme : Colors.FOREGROUND_DISABLED);
-        }
-
-        private int removeX() {
-            return this.getLimitX() - Layout.OPTION_TEXT_SIDE_PADDING - this.font.width(REMOVE);
+            // DIAMOND, THEN THE ID CUT TO WHAT THE CROSS LEAVES FREE
+            final Component marker = this.hovered ? ENTRY_HOVERED : ENTRY;
+            final int markerX = this.getX() + Layout.OPTION_TEXT_SIDE_PADDING;
+            final int textX = markerX + this.font.width(marker) + Layout.OPTION_GROUP_MARGIN;
+            final int removeX = this.getLimitX() - Layout.OPTION_TEXT_SIDE_PADDING - this.font.width(REMOVE);
+            this.drawString(graphics, marker, markerX, this.baseline(), this.theme.theme);
+            this.drawString(graphics, this.truncateTextToFit(this.text, removeX - Layout.OPTION_TEXT_SIDE_PADDING - textX),
+                    textX, this.baseline(), this.hovered ? this.theme.theme : Colors.FOREGROUND);
+            this.drawString(graphics, REMOVE, removeX, this.baseline(), this.hovered ? this.theme.theme : Colors.FOREGROUND_DISABLED);
         }
 
         @Override
         public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-            if (button != InputConstants.MOUSE_BUTTON_LEFT || mouseX < this.removeX() - Layout.OPTION_TEXT_SIDE_PADDING || !this.isMouseOver(mouseX, mouseY)) return false;
+            // THE CROSS AND THE PADDING ON ITS LEFT
+            if (button != InputConstants.MOUSE_BUTTON_LEFT || !this.isMouseOver(mouseX, mouseY)
+                    || mouseX < this.getLimitX() - Layout.OPTION_TEXT_SIDE_PADDING * 2 - this.font.width(REMOVE)) return false;
             this.playClickSound();
             this.value.value().remove(this.entry);
             this.list.screen().refresh();
@@ -723,17 +710,16 @@ public final class OptionRows {
         public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawBackground(graphics, mouseX, mouseY, false);
             this.box.setY(this.getCenterY() - this.font.lineHeight / 2);
-            this.drawString(graphics, ADD, this.addX(), this.baseline(), this.hovered ? this.theme.theme : Colors.FOREGROUND);
+            this.drawString(graphics, ADD, this.getLimitX() - Layout.OPTION_TEXT_SIDE_PADDING - this.font.width(ADD), this.baseline(),
+                    this.hovered ? this.theme.theme : Colors.FOREGROUND);
             super.render(graphics, mouseX, mouseY, delta);
-        }
-
-        private int addX() {
-            return this.getLimitX() - Layout.OPTION_TEXT_SIDE_PADDING - this.font.width(ADD);
         }
 
         @Override
         public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-            if (button == InputConstants.MOUSE_BUTTON_LEFT && mouseX >= this.addX() - Layout.OPTION_TEXT_SIDE_PADDING && this.isMouseOver(mouseX, mouseY)) {
+            // THE PLUS AND THE PADDING ON ITS LEFT
+            if (button == InputConstants.MOUSE_BUTTON_LEFT && this.isMouseOver(mouseX, mouseY)
+                    && mouseX >= this.getLimitX() - Layout.OPTION_TEXT_SIDE_PADDING * 2 - this.font.width(ADD)) {
                 this.commit();
                 return true;
             }
@@ -762,9 +748,5 @@ public final class OptionRows {
             super.setFocused(focused);
             this.setFocused(focused ? this.box : null);
         }
-    }
-
-    private static int fade(final int color) {
-        return color & 0xFFFFFF | IDLE_BAR_ALPHA;
     }
 }

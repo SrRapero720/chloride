@@ -113,18 +113,15 @@ public abstract class TabButton extends AbstractWidget {
                                  @Nullable final Component label, @Nullable final Component version, final boolean centered,
                                  final int color, final int versionColor) {
         int offset = Layout.OPTION_TEXT_SIDE_PADDING;
-        if (icon != null) {
-            offset = VideoSettingsScreen.renderIconWithSpacing(graphics, icon, color, monochrome, this.getX(), this.getY(),
-                    this.getHeight(), Layout.ICON_MARGIN);
-        }
+        if (icon != null)
+            offset = VideoSettingsScreen.renderIconWithSpacing(graphics, icon, color, monochrome, this.getX(), this.getY(), this.getHeight(), Layout.ICON_MARGIN);
         final int baseline = this.getCenterY() + (icon == null ? Layout.REGULAR_TEXT_BASELINE_OFFSET : Layout.ICON_TEXT_BASELINE_OFFSET);
         if (label != null) {
             if (centered) this.drawCenteredString(graphics, label, this.getCenterX(), baseline, color);
             else this.drawString(graphics, label, this.getX() + offset, baseline, color);
         }
-        if (version != null) {
+        if (version != null)
             this.drawString(graphics, version, this.getLimitX() - Layout.OPTION_TEXT_SIDE_PADDING - this.font.width(version), baseline, versionColor);
-        }
     }
 
     // PAGE ENTRY OF A VERTICAL RAIL: AN ACCENT THUMB ON THE LEFT EDGE WHILE SELECTED, THEN THE NAME
@@ -138,9 +135,7 @@ public abstract class TabButton extends AbstractWidget {
     }
 
     protected final void drawFocus(final GuiGraphics graphics) {
-        if (this.isFocused()) {
-            this.drawBorder(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), Colors.BUTTON_BORDER);
-        }
+        if (this.isFocused()) this.drawBorder(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), Colors.BUTTON_BORDER);
     }
 
     @Override

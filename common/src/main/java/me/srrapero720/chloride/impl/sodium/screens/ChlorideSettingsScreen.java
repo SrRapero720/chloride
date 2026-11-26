@@ -44,9 +44,7 @@ public final class ChlorideSettingsScreen extends SaltySettingsScreen {
 
     @Override
     protected void renderLayout(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
-        if (this.modRibbonBottom > 0) {
-            graphics.fill(this.getX(), this.modRibbonBottom - 1, this.getLimitX(), this.modRibbonBottom, this.accent());
-        }
+        if (this.modRibbonBottom > 0) graphics.fill(this.getX(), this.modRibbonBottom - 1, this.getLimitX(), this.modRibbonBottom, this.accent());
     }
 
     @Nullable
@@ -158,7 +156,7 @@ public final class ChlorideSettingsScreen extends SaltySettingsScreen {
 
     // A RIBBON ROW AND THE SLOT IT SLIDES TO, FROM THE TOP DOWN
     private static final class TabRow {
-        private static final float SLIDE_MILLIS = 250.0f;
+        private static final float SLIDE_MS = 250.0f;
 
         private int slot;
         private float from;
@@ -176,7 +174,7 @@ public final class ChlorideSettingsScreen extends SaltySettingsScreen {
         }
 
         private float position() {
-            final float time = Math.min(1.0f, (Util.getMillis() - this.start) / SLIDE_MILLIS);
+            final float time = Math.min(1.0f, (Util.getMillis() - this.start) / SLIDE_MS);
             final float eased = time < 0.5f ? 2.0f * time * time : 1.0f - 2.0f * (1.0f - time) * (1.0f - time);
             return this.from + (this.slot - this.from) * eased;
         }

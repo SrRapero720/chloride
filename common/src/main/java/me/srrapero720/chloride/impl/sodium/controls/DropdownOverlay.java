@@ -84,7 +84,7 @@ public final class DropdownOverlay extends AbstractWidget {
         graphics.pose().popPose();
     }
 
-    // PICKS THE CHOICE UNDER THE CURSOR. false MEANS THE CLICK LANDED OUTSIDE AND THE SCREEN DISMISSES THE LIST
+    // PICKS THE CHOICE UNDER THE CURSOR. false TELLS THE SCREEN TO CLOSE THE LIST: A CHOICE WAS PICKED OR THE CLICK LANDED OUTSIDE
     @Override
     public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
         if (button != InputConstants.MOUSE_BUTTON_LEFT || !this.isMouseOver(mouseX, mouseY)) return false;

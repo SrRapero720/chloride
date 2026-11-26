@@ -29,6 +29,7 @@ import java.util.function.BooleanSupplier;
 public final class VanillaSettingsList extends ContainerObjectSelectionList<VanillaSettingsList.Entry> implements SettingsView {
     private static final int ROW_WIDTH = 310;
     private static final int ROW_HEIGHT = 25;
+    private static final int COLUMNS = 2;
     private static final int CONTROL_GAP = 10;
     private static final int RESET_SIZE = 20;
     private static final int RESET_GAP = 2;
@@ -107,14 +108,10 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
             }
             case final SaltyOption.Choices choices -> {
                 final List<String> values = choices.entries();
-                if (values.isEmpty()) {
-                    control = placeholder(option, "chloride.settings.empty");
-                } else {
-                    control = CycleButton.builder(Component::literal)
-                            .withValues(values)
-                            .withInitialValue(choices.value())
-                            .create(0, 0, 150, 20, option.getName(), (button, value) -> choices.value(value));
-                }
+                control = values.isEmpty() ? placeholder(option, "chloride.settings.empty") : CycleButton.builder(Component::literal)
+                        .withValues(values)
+                        .withInitialValue(choices.value())
+                        .create(0, 0, 150, 20, option.getName(), (button, value) -> choices.value(value));
             }
             case final SaltyOption.Identifiers identifiers -> {
                 final Component value = Component.translatable("chloride.settings.list.entries", identifiers.value().size());
@@ -151,7 +148,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
     }
 
     private void addControl(final Option option, final AbstractWidget control, @Nullable final OptionRows.OptionState state) {
-        if (this.pending == null || this.pending.full()) {
+        if (this.pending == null || this.pending.cells.size() == COLUMNS) {
             this.pending = new Entry();
             this.addEntry(this.pending);
         }
@@ -264,7 +261,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
     static final class Entry extends ContainerObjectSelectionList.Entry<Entry> {
         @Nullable
         private final Component header;
-        private final List<Cell> cells = new ArrayList<>(2);
+        private final List<Cell> cells = new ArrayList<>(COLUMNS);
         private final List<AbstractWidget> widgets = new ArrayList<>(4);
 
         private Entry() {
@@ -286,10 +283,6 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
             control.setTooltip(Tooltip.create(option.getTooltip()));
         }
 
-        private boolean full() {
-            return this.cells.size() == 2;
-        }
-
         @Override
         public void render(final GuiGraphics graphics, final int index, final int top, final int left, final int width, final int height,
                            final int mouseX, final int mouseY, final boolean hovering, final float delta) {
@@ -299,7 +292,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
                 return;
             }
 
-            final int cellWidth = Math.max(1, (width - CONTROL_GAP) / 2);
+            final int cellWidth = Math.max(1, (width - CONTROL_GAP) / COLUMNS);
             for (int cellIndex = 0; cellIndex < this.cells.size(); cellIndex++) {
                 final Cell cell = this.cells.get(cellIndex);
                 final int x = left + cellIndex * (cellWidth + CONTROL_GAP);
