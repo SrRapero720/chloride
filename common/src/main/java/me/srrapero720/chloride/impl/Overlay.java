@@ -373,8 +373,6 @@ public class Overlay {
                 : ChatFormatting.RESET);
     }
 
-    // JAVA USES STUPID AND CONFUSING NAMES
-    // max memory is the assigned memory (ej: -Xmx8G)
     /** Returns the heap in use, in bytes: what the JVM allocated minus what is free inside it. */
     public static long ramUsed() {
         return Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
