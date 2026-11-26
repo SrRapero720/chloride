@@ -309,6 +309,7 @@ tasks.register('removeSemicolonSpace') {
 tasks.register('javadocsCheck') {
     group = 'verification'
     description = 'Lists private or package-private members with Javadoc and public methods without it'
+    def root = rootDir.toPath()
     doLast {
         def modifiers = /(?:(?:public|protected|private|static|final|abstract|default|sealed|non-sealed|synchronized|native|strictfp)\s+)*/
         def typePattern = ~/^($modifiers)(class|interface|enum|record|@interface)\s+(\w+)/
@@ -374,7 +375,7 @@ tasks.register('javadocsCheck') {
 
                 def owner = types ? types.last() : null
                 if (owner ? depth == owner.depth : depth == 0) {
-                    def where = "${rootDir.toPath().relativize(file.toPath()).toString().replace('\\', '/')}:${i + 1}"
+                    def where = "${root.relativize(file.toPath()).toString().replace('\\', '/')}:${i + 1}"
                     def inInterface = owner != null && owner.isInterface
                     def type = code =~ typePattern
                     def method = code =~ methodPattern
