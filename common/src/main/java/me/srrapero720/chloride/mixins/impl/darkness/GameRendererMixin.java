@@ -1,7 +1,6 @@
 package me.srrapero720.chloride.mixins.impl.darkness;
 
 import me.srrapero720.chloride.impl.Darkness;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightmapRenderStateExtractor;
@@ -22,7 +21,7 @@ public abstract class GameRendererMixin {
 
     // THE LIGHTMAP IS UPDATED BEFORE THE LEVEL RENDER NOW, SO THE LUMINANCE IS COMPUTED RIGHT BEFORE THAT UPDATE
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/Lightmap;render(Lnet/minecraft/client/renderer/state/LightmapRenderState;)V"))
-    private void inject$renderLevel(final DeltaTracker deltaTracker, final boolean advanceGameTime, final CallbackInfo ci) {
+    private void inject$renderLevel(final CallbackInfo ci) {
         if (this.gameRenderState.lightmapRenderState.needsUpdate) {
             Profiler.get().push("darkenLightTexture");
             // SAME PARTIAL TICK GameRenderer#extract HANDS TO THE LIGHTMAP STATE
