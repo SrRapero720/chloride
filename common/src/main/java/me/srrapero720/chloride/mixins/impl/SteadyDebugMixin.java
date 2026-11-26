@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.ArrayList;
 import java.util.List;
 
-// APPLIES AFTER SODIUM (1000), SO THE WRAPPED TEXT METHODS ALREADY CARRY THE LINES ITS MIXIN ADDS
+// APPLIES AFTER SODIUM (1000), WHICH ADDS ITS LINES TO THE SAME LISTS THIS MIXIN KEEPS BETWEEN REFRESHES
 @Mixin(value = DebugScreenOverlay.class, priority = 1100)
 public class SteadyDebugMixin {
     @Unique private static final long TICK_MS = 50L;

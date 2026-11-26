@@ -1,7 +1,6 @@
 package me.srrapero720.chloride.mixins.impl.darkness;
 
 import me.srrapero720.chloride.impl.Darkness;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
@@ -19,11 +18,11 @@ public abstract class GameRendererMixin {
     @Shadow @Final public Minecraft minecraft;
 
     @Inject(method = "renderLevel", at = @At(value = "HEAD"))
-    private void inject$renderLevel(final DeltaTracker deltaTracker, final CallbackInfo ci) {
+    private void inject$renderLevel(final CallbackInfo ci) {
         if (this.lightTexture.updateLightTexture) {
             Profiler.get().push("darkenLightTexture");
             // SAME PARTIAL TICK renderLevel HANDS TO THE LIGHT TEXTURE
-            Darkness.updateLuminance(deltaTracker.getGameTimeDeltaPartialTick(true), this.minecraft, (GameRenderer) (Object) this, this.lightTexture.blockLightRedFlicker);
+            Darkness.updateLuminance(1.0F, this.minecraft, (GameRenderer) (Object) this, this.lightTexture.blockLightRedFlicker);
             Profiler.get().pop();
         }
     }
