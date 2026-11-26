@@ -303,3 +303,112 @@ tasks.register('removeSemicolonSpace') {
         println 'Done.'
     }
 }
+
+// JAVADOC IS FOR THE PUBLIC SURFACE: PRIVATE AND PACKAGE-PRIVATE MEMBERS TAKE PLAIN COMMENTS, PUBLIC METHODS NEED ONE.
+// OVERRIDES, CONSTRUCTORS, MIXIN MEMBERS AND WHATEVER SITS INSIDE A TYPE THAT IS NOT PUBLIC STAY OUT OF THE SECOND RULE
+tasks.register('javadocsCheck') {
+    group = 'verification'
+    description = 'Lists private or package-private members with Javadoc and public methods without it'
+    doLast {
+        def modifiers = /(?:(?:public|protected|private|static|final|abstract|default|sealed|non-sealed|synchronized|native|strictfp)\s+)*/
+        def typePattern = ~/^($modifiers)(class|interface|enum|record|@interface)\s+(\w+)/
+        def methodPattern = ~/^($modifiers)(?:<[^>]+>\s+)?[\w.<>\[\]?,& ]+?\s+(\w+)\s*\(/
+        def fieldPattern = ~/^($modifiers)[\w.<>\[\]?, ]+?\s+\w+\s*(?:=|;)/
+        def access = { String found, boolean inInterface ->
+            found.contains('public') ? 'public' : found.contains('protected') ? 'protected' : found.contains('private') ? 'private'
+                    : inInterface ? 'public' : 'package-private'
+        }
+        def exempt = ['Override', 'Inject', 'Accessor', 'Invoker', 'Shadow', 'Overwrite', 'Redirect', 'ModifyVariable', 'ModifyArg',
+                      'ModifyReturnValue', 'ModifyExpressionValue', 'WrapOperation', 'WrapWithCondition', 'WrapMethod', 'SubscribeEvent']
+        def candidates = []
+        javaSources.each { file ->
+            // ONE ENTRY PER TYPE THE LINE IS INSIDE OF: THE BRACE DEPTH OF ITS BODY AND WHAT ITS MEMBERS INHERIT FROM IT
+            def types = []
+            def annotations = []
+            int depth = 0, parens = 0
+            boolean documented = false, comment = false, javadoc = false
+            file.readLines('UTF-8').eachWithIndex { String raw, int i ->
+                def line = raw.trim()
+                if (comment) {
+                    if (line.contains('*/')) {
+                        comment = false
+                        documented = javadoc
+                    }
+                    return
+                }
+                if (line.startsWith('/*')) {
+                    javadoc = line.startsWith('/**')
+                    if (line.contains('*/')) documented = javadoc
+                    else comment = true
+                    return
+                }
+                if (line.startsWith('//')) return
+                if (line.isEmpty()) {
+                    documented = false
+                    return
+                }
+
+                // STRING CONTENTS AND TRAILING COMMENTS WOULD COUNT AS BRACES AND DECLARATIONS
+                def code = line.replaceAll(/"(?:\\.|[^"\\])*"/, '""').replaceAll(/'(?:\\.|[^'\\])'/, "' '").replaceAll('//.*$', '').trim()
+                // ANNOTATIONS LEAD THE DECLARATION, ON ITS LINE OR ON THE ONES ABOVE, AND MAY SPAN SEVERAL LINES
+                while (parens > 0 || code.startsWith('@') && !code.startsWith('@interface')) {
+                    int at = 0
+                    if (parens == 0) {
+                        def name = (code =~ /^@([\w.]+)/)[0][1] as String
+                        annotations << name.tokenize('.').last()
+                        at = name.length() + 1
+                        if (at >= code.length() || code.charAt(at) != ('(' as char)) {
+                            code = code.substring(at).trim()
+                            continue
+                        }
+                    }
+                    for (; at < code.length(); at++) {
+                        def c = code.charAt(at)
+                        if (c == ('(' as char)) parens++
+                        else if (c == (')' as char) && --parens == 0) break
+                    }
+                    code = parens > 0 ? '' : code.substring(at + 1).trim()
+                    if (parens > 0) break
+                }
+                if (code.isEmpty()) return
+
+                def owner = types ? types.last() : null
+                if (owner ? depth == owner.depth : depth == 0) {
+                    def where = "${rootDir.toPath().relativize(file.toPath()).toString().replace('\\', '/')}:${i + 1}"
+                    def inInterface = owner != null && owner.isInterface
+                    def type = code =~ typePattern
+                    def method = code =~ methodPattern
+                    def field = code =~ fieldPattern
+                    if (type.find()) {
+                        def level = access(type.group(1), inInterface)
+                        if (documented && level in ['private', 'package-private']) candidates << "$where  Javadoc on a $level type: ${type.group(3)}"
+                        types << [depth: depth + 1, name: type.group(3), isInterface: type.group(2) in ['interface', '@interface'],
+                                  surface: level == 'public' && (owner == null || owner.surface), mixin: 'Mixin' in annotations || (owner != null && owner.mixin)]
+                    } else if (method.find() && !(method.group(2) in ['if', 'for', 'while', 'switch', 'catch', 'synchronized', 'return', 'new'])) {
+                        // A CONSTRUCTOR HAS NO RETURN TYPE, SO ITS MODIFIERS END UP WHERE THE PATTERN EXPECTS ONE
+                        def level = access(code.substring(0, method.start(2)), inInterface)
+                        def constructor = owner != null && method.group(2) == owner.name
+                        if (documented && level in ['private', 'package-private']) candidates << "$where  Javadoc on a $level method: ${method.group(2)}"
+                        else if (!documented && level == 'public' && !constructor && owner != null && owner.surface && !owner.mixin && !annotations.any { it in exempt })
+                            candidates << "$where  public method without Javadoc: ${method.group(2)}"
+                    } else if (field.find()) {
+                        def level = access(field.group(1), inInterface)
+                        if (documented && level in ['private', 'package-private']) candidates << "$where  Javadoc on a $level field"
+                    }
+                }
+                documented = false
+                annotations.clear()
+                code.each { String c ->
+                    if (c == '{') depth++
+                    else if (c == '}') {
+                        depth--
+                        if (types && depth < types.last().depth) types.removeLast()
+                    }
+                }
+            }
+        }
+        candidates.each { println it }
+        println "${candidates.size()} candidate(s)"
+        if (candidates) throw new GradleException("javadocsCheck found ${candidates.size()} candidate(s)")
+    }
+}
