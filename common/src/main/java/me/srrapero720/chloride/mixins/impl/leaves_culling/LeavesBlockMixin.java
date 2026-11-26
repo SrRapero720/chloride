@@ -16,11 +16,10 @@ public class LeavesBlockMixin extends Block {
         super(pProperties);
     }
 
-    // SODIUM OVERRIDES LeavesBlock#skipRendering IN ITS OWN MIXIN (DEFAULT PRIORITY 1000). A SECOND
-    // OVERRIDE HERE WOULD COLLIDE, SO WE RAISE OUR PRIORITY TO APPLY AFTER SODIUM AND AUGMENT ITS RESULT.
-    // ONLY LEAVES OF THE SAME BLOCK HIDE EACH OTHER, LeavesDepthMixins THEN KEEPS THE SHALLOW FACES
+    // THE GAME DECLARES LeavesBlock#skipRendering ITSELF ON THIS VERSION AND SODIUM NO LONGER OVERRIDES IT, SO ITS
+    // RESULT IS AUGMENTED. ONLY LEAVES OF THE SAME BLOCK HIDE EACH OTHER, LeavesDepthMixins THEN KEEPS THE SHALLOW FACES
     @ModifyReturnValue(method = "skipRendering", at = @At("RETURN"))
-    private boolean chloride$cullLeaves(final boolean sodiumReturned, final BlockState state, final BlockState neighborState, final Direction direction) {
-        return sodiumReturned || (ChlorideConfig.world.leavesCulling != LeavesCulling.Mode.OFF && neighborState.getBlock() == this);
+    private boolean chloride$cullLeaves(final boolean skipped, final BlockState state, final BlockState neighborState, final Direction direction) {
+        return skipped || (ChlorideConfig.world.leavesCulling != LeavesCulling.Mode.OFF && neighborState.getBlock() == this);
     }
 }

@@ -22,10 +22,11 @@ public abstract class GameRendererMixin {
 
     // THE LIGHTMAP IS UPDATED BEFORE THE LEVEL RENDER NOW, SO THE LUMINANCE IS COMPUTED RIGHT BEFORE THAT UPDATE
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/Lightmap;render(Lnet/minecraft/client/renderer/state/LightmapRenderState;)V"))
-    private void inject$renderLevel(final DeltaTracker p_348589_, final boolean advanceGameTime, final CallbackInfo ci) {
+    private void inject$renderLevel(final DeltaTracker deltaTracker, final boolean advanceGameTime, final CallbackInfo ci) {
         if (this.gameRenderState.lightmapRenderState.needsUpdate) {
             Profiler.get().push("darkenLightTexture");
-            Darkness.updateLuminance(p_348589_.getGameTimeDeltaTicks(), this.minecraft, (GameRenderer) (Object) this, this.lightmapRenderStateExtractor.blockLightFlicker);
+            // SAME PARTIAL TICK GameRenderer#extract HANDS TO THE LIGHTMAP STATE
+            Darkness.updateLuminance(1.0F, this.minecraft, (GameRenderer) (Object) this, this.lightmapRenderStateExtractor.blockLightFlicker);
             Profiler.get().pop();
         }
     }
