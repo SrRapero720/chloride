@@ -16,6 +16,7 @@ public class Borderless {
         final Window window = client.getWindow();
         final boolean wasFullscreen = opts.fullscreen().get();
         final boolean wasExclusive = opts.exclusiveFullscreen().get();
+        final Mode previous = ChlorideConfig.fullscreen.mode;
 
         ChlorideConfig.fullscreen.mode = value;
         opts.fullscreen().set(value != Mode.WINDOWED);
@@ -37,6 +38,10 @@ public class Borderless {
             window.dirty = true;
             window.changeFullscreenVideoMode();
         }
+
+        // BOTH FILES DECIDE THE WINDOW OF THE NEXT BOOT, AND F11 HAS NO OTHER SAVE BEHIND IT
+        if (previous != value) ChlorideConfig.write();
+        if (wasFullscreen != opts.fullscreen().get()) opts.save();
     }
 
     public enum AttachMode {
@@ -69,10 +74,6 @@ public class Borderless {
                 case FULLSCREEN, EXCLUSIVE_FULLSCREEN, BORDERLESS -> WINDOWED;
                 case WINDOWED -> FULLSCREEN;
             };
-        }
-
-        public static Mode getVanillaConfig() {
-            return Minecraft.getInstance().options.fullscreen().get() ? BORDERLESS : WINDOWED;
         }
 
         public boolean isBorderless() {

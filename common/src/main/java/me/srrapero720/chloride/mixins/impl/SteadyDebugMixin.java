@@ -23,7 +23,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mixin(DebugScreenOverlay.class)
+// APPLIES AFTER SODIUM (1000), SO THE WRAPPED TEXT METHODS ALREADY CARRY THE LINES ITS MIXIN ADDS
+@Mixin(value = DebugScreenOverlay.class, priority = 1100)
 public class SteadyDebugMixin {
     @Unique private static final long TICK_MS = 50L;
     @Unique private static final String RENDER_LINES = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;extractLines(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Ljava/util/List;ZI)V";

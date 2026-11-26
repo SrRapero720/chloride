@@ -465,7 +465,7 @@ public final class OptionRows {
         }
     }
 
-    /** Selector drawn as a dropdown: the value plus an arrow, unfolding its choices as rows underneath. */
+    /** Selector drawn as a dropdown: the value plus an arrow, its choices open in the floating {@link DropdownOverlay}. */
     public static final class Dropdown extends ValueRow {
         private final Identifier id;
         private final Choices choices;

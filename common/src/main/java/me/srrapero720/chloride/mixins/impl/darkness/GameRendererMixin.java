@@ -24,8 +24,8 @@ public abstract class GameRendererMixin {
     private void inject$renderLevel(final CallbackInfo ci) {
         if (this.gameRenderState.lightmapRenderState.needsUpdate) {
             Profiler.get().push("darkenLightTexture");
-            // THE GAME'S DELTA TRACKER IS THE ONE THE EXTRACT STEP BEFORE THIS RENDER USED
-            Darkness.updateLuminance(this.minecraft.getDeltaTracker().getGameTimeDeltaTicks(), this.minecraft, (GameRenderer) (Object) this, this.lightmapRenderStateExtractor.blockLightFlicker);
+            // SAME PARTIAL TICK GameRenderer#extract HANDS TO THE LIGHTMAP STATE
+            Darkness.updateLuminance(1.0F, this.minecraft, (GameRenderer) (Object) this, this.lightmapRenderStateExtractor.blockLightFlicker);
             Profiler.get().pop();
         }
     }

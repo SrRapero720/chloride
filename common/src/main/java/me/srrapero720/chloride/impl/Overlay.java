@@ -101,7 +101,8 @@ public class Overlay {
     }
 
     private static void renderOverlays(final Minecraft mc, final GuiGraphicsExtractor graphics, final Font font, final double guiScale) {
-        if (mc.debugEntries.isOverlayVisible() || mc.getDebugOverlay().showProfilerChart()) return; // No render when F3 is open
+        // NO RENDER UNDER F3 NOR UNDER THE PROFILER CHART, THE ONE OF THE GAME OR THE ONE PROFILER PIE KEEPS ON
+        if (mc.debugEntries.isOverlayVisible() || mc.getDebugOverlay().showProfilerChart() || ChlorideConfig.ui.profilerPie) return;
 
         final var player = mc.player;
         final long now = Util.getMillis();
@@ -374,10 +375,6 @@ public class Overlay {
     // used memory needs to be calculated using total memory - free memory, same with percent
     public static long ramUsed() {
         return Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
-    }
-
-    public static long bytesToMB(final long input) {
-        return input / 1024 / 1024;
     }
 
     /* CONFIG VALUES */

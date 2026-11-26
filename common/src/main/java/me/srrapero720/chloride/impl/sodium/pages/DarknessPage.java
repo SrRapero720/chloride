@@ -116,6 +116,7 @@ public class DarknessPage {
                         .setValueFormatter(PERCENT)
                         .setRange(0, 100, 1)
                         .setStorageHandler(STORAGE)
+                        .setEnabledProvider(state -> !state.readBooleanOption(BLOCK_LIGHT_ONLY), BLOCK_LIGHT_ONLY)
                         .setDefaultValue(0)
                         .setBinding(v -> ChlorideConfig.darkness.newMoonBright = v / 100d,
                                 () -> Math.toIntExact(Math.round(ChlorideConfig.darkness.newMoonBright * 100d))))
@@ -125,6 +126,7 @@ public class DarknessPage {
                         .setValueFormatter(PERCENT)
                         .setRange(0, 100, 1)
                         .setStorageHandler(STORAGE)
+                        .setEnabledProvider(state -> !state.readBooleanOption(BLOCK_LIGHT_ONLY), BLOCK_LIGHT_ONLY)
                         .setDefaultValue(25)
                         .setBinding(v -> ChlorideConfig.darkness.fullMoonBright = v / 100d,
                                 () -> Math.toIntExact(Math.round(ChlorideConfig.darkness.fullMoonBright * 100))))

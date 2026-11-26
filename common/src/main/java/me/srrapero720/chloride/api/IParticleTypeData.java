@@ -4,4 +4,5 @@ import net.minecraft.resources.Identifier;
 
 public interface IParticleTypeData {
     Identifier getId();
+    boolean chloride$disabled();
 }

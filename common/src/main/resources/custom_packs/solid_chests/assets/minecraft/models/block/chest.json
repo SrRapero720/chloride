@@ -2,6 +2,6 @@
   "parent": "block/template_chest",
   "textures": {
     "particle": "minecraft:block/oak_planks",
-    "chest": "minecraft:entity/chest/normal"
+    "chest": "minecraft:chloride/chest/normal"
   }
 }

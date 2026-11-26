@@ -8,6 +8,7 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
 
+import java.util.Locale;
 import java.util.ServiceLoader;
 
 public class Chloride {
@@ -47,7 +48,7 @@ public class Chloride {
 
     /** Builds a stable, unique option id from a config field name (camelCase -&gt; chloride:snake_case). */
     public static Identifier id(final String field) {
-        final String path = field.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase();
+        final String path = field.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT);
         return Identifier.fromNamespaceAndPath(ID, path);
     }
 
