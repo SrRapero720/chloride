@@ -20,6 +20,7 @@ public final class WindowTest {
 
     private WindowTest() {}
 
+    /** Registers the tests of this suite. */
     public static void register() {
         // EXCLUSIVE FULLSCREEN IS LEFT OUT ON PURPOSE: IT SWITCHES THE VIDEO MODE OF THE MONITOR
         Harness.test("window.modes", Protocol.TAG_WINDOW, "borderless and windowed reach the window, options.txt and the config file", () -> {

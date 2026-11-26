@@ -47,6 +47,7 @@ public final class FuzzTest {
 
     private FuzzTest() {}
 
+    /** Registers the tests of this suite. */
     public static void register() {
         for (final String place: new String[] {"", Protocol.TAG_WORLD}) {
             final String suffix = place.isEmpty() ? "" : "." + place;

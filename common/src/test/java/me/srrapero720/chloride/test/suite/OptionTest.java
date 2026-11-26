@@ -33,6 +33,7 @@ import java.util.Set;
 public final class OptionTest {
     private OptionTest() {}
 
+    /** Registers the tests of this suite. */
     public static void register() {
         Harness.test("option.ids", "", "no two options of any mod share an id", () -> Harness.render(() -> {
             final Set<ResourceLocation> seen = new HashSet<>();

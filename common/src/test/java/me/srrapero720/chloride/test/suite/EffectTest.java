@@ -40,6 +40,7 @@ public final class EffectTest {
 
     private EffectTest() {}
 
+    /** Registers the tests of this suite. */
     public static void register() {
         Harness.test("fog.custom", Protocol.TAG_WORLD, "the custom fog start and end are the ones the terrain shader receives", () -> {
             Harness.render(() -> {

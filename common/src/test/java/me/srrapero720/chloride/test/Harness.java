@@ -484,6 +484,7 @@ public final class Harness {
 
     /** The body of a test, or a part of it that runs on the render thread. */
     public interface Step {
+        /** Runs the step. */
         void run() throws Exception;
     }
 

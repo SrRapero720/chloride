@@ -30,6 +30,7 @@ public final class MixinTest {
 
     private MixinTest() {}
 
+    /** Registers the tests of this suite. */
     public static void register() {
         Harness.test("mixin.canary", "", "a hook that matches nothing keeps its target from loading, so the audit is watching", () -> {
             Harness.check(Audit.broken() == null, "the audit is not watching: " + Audit.broken());

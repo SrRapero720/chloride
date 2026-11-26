@@ -81,6 +81,7 @@ public final class ChunkFade {
             Arrays.fill(this.born, NEVER);
         }
 
+        /** Starts the fade of a section, counted from now. */
         public void mark(final int section) {
             this.last = this.born[section] = Util.getMillis();
         }

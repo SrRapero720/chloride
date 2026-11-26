@@ -69,6 +69,7 @@ public final class Farm {
 
     private Farm() {}
 
+    /** Runs the farm with the options of the command line and exits with its result code. */
     public static void main(final String[] args) throws Exception {
         final Map<String, String> options = new LinkedHashMap<>();
         String refused = null;
@@ -289,7 +290,7 @@ public final class Farm {
         }
     }
 
-    /** How the client starts, as the {@code exportTestLaunch} task of the loader wrote it. */
+    // HOW THE CLIENT STARTS, AS THE exportTestLaunch TASK OF THE LOADER WROTE IT
     record Launch(String java, Path dir, String main, List<String> jvm, List<String> classpath, List<String> args, Map<String, String> environment) {
         static Launch read(final Path file) throws IOException {
             final Map<String, String> single = new LinkedHashMap<>();
@@ -315,7 +316,7 @@ public final class Farm {
         }
     }
 
-    /** What every launch of a session shares: how the game starts, the stop file, the options and the limits in seconds. */
+    // WHAT EVERY LAUNCH OF A SESSION SHARES: HOW THE GAME STARTS, THE STOP FILE, THE OPTIONS AND THE LIMITS IN SECONDS
     record Plan(Launch launch, Path stop, long since, Map<String, String> options, int boot, int stall, int timeout) {
         // A STOP FILE OLDER THAN THIS FARM WAS MEANT FOR AN EARLIER ONE. NOBODY DELETES IT, SO EVERY FARM ALIVE SEES THE SAME REQUEST
         boolean stopped() {
@@ -327,7 +328,7 @@ public final class Farm {
         }
     }
 
-    /** One launch of the game: seeds the run directory, starts the process, watches it and stops it. */
+    // ONE LAUNCH OF THE GAME: SEEDS THE RUN DIRECTORY, STARTS THE PROCESS, WATCHES IT AND STOPS IT
     private static final class Run {
         private final Plan plan;
         private final Path report;

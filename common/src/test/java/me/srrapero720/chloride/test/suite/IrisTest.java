@@ -21,6 +21,7 @@ public final class IrisTest {
 
     private IrisTest() {}
 
+    /** Registers the tests of this suite. */
     public static void register() {
         Harness.test("screen.iris", "", "the shader pack page shows and its list takes a dropped file", () -> {
             final SaltySettingsScreen screen = (SaltySettingsScreen) Harness.read(() -> Ui.open(SettingsScreens.Style.CHLORIDE));

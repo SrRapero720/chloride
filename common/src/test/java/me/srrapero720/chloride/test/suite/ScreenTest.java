@@ -33,6 +33,7 @@ public final class ScreenTest {
 
     private ScreenTest() {}
 
+    /** Registers the tests of this suite. */
     public static void register() {
         // A HARMLESS TOGGLE THAT EVERY STYLE SHOWS, USED WHEREVER A TEST NEEDS A CHANGE TO STAGE
         final ResourceLocation harmless = Chloride.id("fontShadows");

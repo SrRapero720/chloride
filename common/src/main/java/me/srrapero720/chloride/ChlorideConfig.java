@@ -470,6 +470,7 @@ public class ChlorideConfig {
         @Spec.Field @NumberConditions(minDouble = 1, maxDouble = 100) public double max = 50;
     }
 
+    /** Creates a list of ids from their text, where {@code modid:*} reads as {@code modid:all}. */
     public static List<ResourceLocation> toId(final String... ids) {
         final List<ResourceLocation> result = new ArrayList<>();
         for (String id: ids) {
@@ -490,6 +491,7 @@ public class ChlorideConfig {
         }
     }
 
+    /** Validates the values again and queues the config file to be saved. */
     public static void write() {
         final ConfigSpec spec = SPEC;
         if (spec == null) return;

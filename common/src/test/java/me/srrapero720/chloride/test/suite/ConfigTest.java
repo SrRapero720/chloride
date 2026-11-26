@@ -27,6 +27,7 @@ public final class ConfigTest {
 
     private ConfigTest() {}
 
+    /** Registers the tests of this suite. */
     public static void register() {
         Harness.test("config.save", "", "a changed value reaches the config file", () -> {
             final Path file = Chloride.PLATFORM.gameDir().resolve("config").resolve("chloride-client.toml");

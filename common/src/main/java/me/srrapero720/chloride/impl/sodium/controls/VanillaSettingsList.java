@@ -182,7 +182,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
         return button;
     }
 
-    /** Identifier input committed with Enter, matching vanilla text-field keyboard behavior. */
+    // IDENTIFIER INPUT COMMITTED WITH ENTER, LIKE EVERY VANILLA TEXT FIELD
     private final class IdentifierInput extends EditBox {
         private final SaltyOption.Identifiers identifiers;
 
@@ -204,7 +204,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
         }
     }
 
-    /** A regular vanilla slider which resolves Sodium's dynamic range whenever it is used. */
+    // A REGULAR VANILLA SLIDER, WHICH READS SODIUM'S DYNAMIC RANGE EVERY TIME IT IS USED
     private static final class IntegerSlider extends AbstractSliderButton {
         private final IntegerOption option;
 
@@ -239,7 +239,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
         }
     }
 
-    /** Square vanilla button with the reset icon, which stages the default of the option beside it. */
+    // SQUARE VANILLA BUTTON WITH THE RESET ICON, WHICH STAGES THE DEFAULT OF THE OPTION BESIDE IT
     private static final class ResetButton extends Button {
         private final BooleanSupplier resettable;
 
@@ -258,7 +258,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
         }
     }
 
-    /** One option of a row: its control, whether the control was built enabled and its reset button, if it has a value. */
+    // ONE OPTION OF A ROW: ITS CONTROL, WHETHER THE CONTROL WAS BUILT ENABLED AND ITS RESET BUTTON, IF IT HAS A VALUE
     private record Cell(Option option, AbstractWidget control, boolean active, @Nullable ResetButton reset) {}
 
     static final class Entry extends ContainerObjectSelectionList.Entry<Entry> {

@@ -17,6 +17,7 @@ public final class SelfTest {
 
     private SelfTest() {}
 
+    /** Registers the tests of this suite. */
     public static void register() {
         Harness.test("self.watcher", "", "an error the mod logs reaches the test that is running, so a pass means a quiet log", () -> {
             Chloride.LOGGER.error(Chloride.IT, "The watcher test asked for this error");

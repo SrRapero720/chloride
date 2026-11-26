@@ -73,6 +73,7 @@ public class EntityCulling {
         return nearest;
     }
 
+    /** True when the id is in the list, by itself or through a {@code modid:all} entry. */
     public static boolean isWhitelisted(final ResourceLocation entityOrTile, final List<ResourceLocation> configValue) {
         for (final ResourceLocation item: configValue) {
             if (entityOrTile.equals(item)) return true;
@@ -84,10 +85,12 @@ public class EntityCulling {
         return false;
     }
 
+    /** True while the block entity is within the culling limits around the camera. */
     public static boolean isEntityInRange(final BlockEntity tile, final Vec3 cam, final int maxHeight, final int maxDistanceSqr) {
         return isEntityInRange(tile.getLevel(), tile.getBlockPos().getCenter(), cam, maxHeight, maxDistanceSqr);
     }
 
+    /** True while the entity is within the culling limits around the camera. */
     public static boolean isEntityInRange(final Entity entity, final double camX, final double camY, final double camZ, final int maxHeight, final int maxDistanceSqr) {
         return isEntityInRange(entity.level(), entity.position(), new Vec3(camX, camY, camZ), maxHeight, maxDistanceSqr);
     }

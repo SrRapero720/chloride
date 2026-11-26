@@ -4,5 +4,6 @@ package me.srrapero720.chloride.test;
 public final class Decoy {
     private Decoy() {}
 
+    /** Does nothing. Calling it is what loads the class. */
     public static void touch() {}
 }
