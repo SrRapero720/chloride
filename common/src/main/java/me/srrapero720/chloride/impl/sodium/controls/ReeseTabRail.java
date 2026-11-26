@@ -69,17 +69,17 @@ public final class ReeseTabRail extends AbstractParentWidget {
     }
 
     @Nullable
-    public Tooltip tooltipAt(final int mouseX, final int mouseY) {
+    public SaltySettingsScreen.Tip tooltipAt(final int mouseX, final int mouseY) {
         if (!this.isMouseOver(mouseX, mouseY)) return null;
         for (final ReeseTabButton button: this.buttons) {
-            if (button.isMouseOver(mouseX, mouseY)) return new Tooltip(button.tooltip(), button.accent());
+            if (button.isMouseOver(mouseX, mouseY)) return new SaltySettingsScreen.Tip(button.tooltip(), button.accent());
         }
         return null;
     }
 
     @Override
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
-        this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), 0x30000000);
+        this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), SettingsList.BODY_SHADE);
         graphics.enableScissor(this.getX(), this.getY(), this.getLimitX(), this.getLimitY());
         for (final ReeseTabButton button: this.buttons) button.render(graphics, mouseX, mouseY, delta);
         graphics.disableScissor();
@@ -127,7 +127,6 @@ public final class ReeseTabRail extends AbstractParentWidget {
         return Math.max(0, height - GROUP_PADDING);
     }
 
+    /** A mod with the pages the rail lists under its header. */
     public record Group(ModOptions mod, List<Page> pages) {}
-
-    public record Tooltip(Component text, int accent) {}
 }

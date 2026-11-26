@@ -57,9 +57,7 @@ public class ReeseSettingsScreen extends SaltySettingsScreen {
     @Nullable
     @Override
     protected Tip layoutTooltipAt(final int mouseX, final int mouseY) {
-        if (this.rail == null) return null;
-        final ReeseTabRail.Tooltip tooltip = this.rail.tooltipAt(mouseX, mouseY);
-        return tooltip == null ? null : new Tip(tooltip.text(), tooltip.accent());
+        return this.rail == null ? null : this.rail.tooltipAt(mouseX, mouseY);
     }
 
     private List<ReeseTabRail.Group> visibleGroups() {

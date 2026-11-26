@@ -36,8 +36,8 @@ import java.util.function.Function;
  */
 public class SettingsList extends AbstractOptionList implements SettingsView {
     private static final Component CHEVRON = Component.literal(">");
-    /** Barely there: the body box is only meant to tell the list apart from the screen behind it. */
-    private static final int BODY_SHADE = 0x30000000;
+    // BARELY THERE: IT ONLY TELLS A BODY BOX APART FROM THE SCREEN BEHIND IT
+    static final int BODY_SHADE = 0x30000000;
 
     private final SaltySettingsScreen screen;
     private final Map<String, Component> modNames = new HashMap<>();
