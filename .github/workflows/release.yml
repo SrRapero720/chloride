@@ -40,6 +40,15 @@ jobs:
           HAS_CURSEFORGE_AUTHORS_USER: ${{ secrets.CURSEFORGE_AUTHORS_USER != '' }}
         run: |
           value() { git show "$1:gradle.properties" | tr -d '\r' | sed -n "s/^$2[[:space:]]*[=:][[:space:]]*//p"; }
+          # THE TAGS JITPACK BUILDS, ONE PER LOADER OF A COMMIT. A TAKEN ONE WOULD SERVE A JAR THIS RELEASE NEVER BUILT
+          taken() {
+            local loader tag found=1
+            for loader in $(value "$1" modloaders | tr ',' ' '); do
+              tag="$version-$loader-$(value "$1" mcversion)"
+              if git rev-parse --verify --quiet "refs/tags/$tag" > /dev/null; then echo "::error::Tag $tag of branch $2 already exists"; found=0; fi
+            done
+            return $found
+          }
           commit=$(git rev-parse 'HEAD^{commit}')
           version=$(value "$commit" modversion)
           type=$(value "$commit" versiontype)
@@ -55,6 +64,7 @@ jobs:
             has="HAS_$secret"
             if [ "${!has}" != true ]; then echo "::error::Secret $secret is missing"; failed=1; fi
           done
+          if taken "$commit" "$MASTER"; then failed=1; fi
           list=$(jq -cn --arg branch "$MASTER" --arg commit "$commit" '[{branch: $branch, commit: $commit}]')
           tags="$tag"
           for branch in $(value "$commit" releasebranches | tr ',' ' '); do
@@ -76,6 +86,7 @@ jobs:
             if git rev-parse --verify --quiet "refs/tags/$leg" > /dev/null; then
               echo "::error::Tag $leg of branch $branch already exists"; failed=1; continue
             fi
+            if taken "$head" "$branch"; then failed=1; continue; fi
             tags+=$'\n'"$leg"
             list=$(jq -c --arg branch "$branch" --arg commit "$head" '. + [{branch: $branch, commit: $commit}]' <<< "$list")
           done

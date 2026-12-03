@@ -103,6 +103,7 @@ subprojects {
 // EVERY LOADER COMPILES THE COMMON SOURCES INTO ITS OWN JAR, SO MIXINS FOLLOW THE MAPPINGS OF THAT LOADER
 configure(loaders) {
     apply plugin: 'me.modmuss50.mod-publish-plugin'
+    apply plugin: 'maven-publish'
 
     def loader = name
     def title = loader.toUpperCase()
@@ -210,6 +211,14 @@ configure(loaders) {
             requires('sodium')
             incompatible('smooth-skies', 'cubes-without-borders')
         }
+    }
+
+    // JITPACK SERVES THIS PUBLICATION, ONE LOADER PER TAG (jitpack.yml). IT CARRIES NO DEPENDENCIES: A MOD THAT COMPILES
+    // AGAINST THE JAR ALREADY HAS MINECRAFT AND SODIUM
+    publishing.publications.register(modid, MavenPublication) {
+        artifactId = "$modid-$loader"
+        version = "$mcversion-$modversion"
+        artifact publishMods.file
     }
 }
 

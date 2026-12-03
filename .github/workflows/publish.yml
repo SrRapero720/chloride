@@ -61,6 +61,40 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # JITPACK BUILDS ONE LOADER PER TAG (jitpack.yml), SO EVERY LOADER OF THE COMMIT GETS ITS <modversion>-<loader>-<mcversion>.
+  # IN A JOB OF ITS OWN, SO A RETRY NEVER PUBLISHES THE RELEASE AGAIN
+  jitpack:
+    needs: github
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+
+      - name: Tag every loader
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          value() { tr -d '\r' < gradle.properties | sed -n "s/^$1[[:space:]]*[=:][[:space:]]*//p"; }
+          commit=$(git rev-parse HEAD)
+          for loader in $(value modloaders | tr ',' ' '); do
+            tag="$(value modversion)-$loader-$(value mcversion)"
+            # A RETRY FINDS THE TAGS OF ITS FIRST RUN. ONE LEFT ON ANOTHER COMMIT WOULD SERVE A JAR THIS RELEASE NEVER BUILT
+            refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref')
+            if grep -qxF -- "refs/tags/$tag" <<< "$refs"; then
+              found=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$tag" --jq .sha)
+              if [ "$found" != "$commit" ]; then echo "::error::Tag $tag already exists on commit $found"; exit 1; fi
+            else
+              gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$tag" -f "sha=$commit" --silent
+            fi
+          done
+
   curseforge:
     needs: github
     runs-on: ubuntu-22.04
