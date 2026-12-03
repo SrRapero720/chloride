@@ -2,6 +2,8 @@ package me.srrapero720.chloride.test.suite;
 
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
+import me.srrapero720.chloride.impl.Particles;
+import me.srrapero720.chloride.impl.SettingsScreens;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import me.srrapero720.chloride.test.Harness;
 import me.srrapero720.chloride.test.Protocol;
@@ -21,6 +23,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -29,7 +33,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-/** Verifies the options the mod gives to Sodium: ids, texts, defaults, locks and the trip of every value to the config and back. */
+/** Verifies the options the mod gives to Sodium: ids, texts, defaults, locks, their list in SETTINGS.md and the trip of every value to the config and back. */
 public final class OptionTest {
     private OptionTest() {}
 
@@ -113,6 +117,34 @@ public final class OptionTest {
             Harness.check(accepted.isEnabled() && accepted.hasChanged(), "an option outside the list was locked too");
             ConfigManager.CONFIG.resetAllOptionsFromBindings();
         }));
+
+        Harness.test("option.documented", "", "every option of the mod is listed in SETTINGS.md with its id", () -> {
+            // THE GAME OF THE FARM RUNS IN runs/<loader>-test, TWO FOLDERS BELOW THE FILE
+            final String settings = Files.readString(Chloride.PLATFORM.gameDir().toAbsolutePath().resolve("../../SETTINGS.md").normalize(), StandardCharsets.UTF_8);
+            final Set<ResourceLocation> seen = new HashSet<>();
+            final List<String> missing = new ArrayList<>();
+            Harness.render(() -> {
+                // CHLORIDE'S OWN STYLE ALSO REGISTERS WHAT SODIUM'S SCREEN CANNOT DRAW: THE LISTS OF IDS AND THE SHADER PACKS PAGE
+                ChlorideConfig.ui.settingsScreen = SettingsScreens.Style.CHLORIDE;
+                SaltyOptions.clear();
+                ConfigManager.registerConfigsLate();
+                for (final ModOptions mod: ConfigManager.CONFIG.getModOptions()) {
+                    for (final Page page: mod.pages()) {
+                        for (final OptionGroup group: page.groups()) {
+                            for (final Option option: group.options()) {
+                                final ResourceLocation id = Ui.id(option);
+                                // THE PARTICLE TOGGLES ARE DOCUMENTED AS A PATTERN, THERE IS ONE FOR EVERY PARTICLE OF EVERY MOD
+                                if (!id.getNamespace().equals(Chloride.ID) || id.getPath().startsWith(Particles.OPTION + "/")) continue;
+                                if (seen.add(id) && !settings.contains("`" + id + "`")) missing.add(id + " on " + page.name().getString());
+                            }
+                        }
+                    }
+                }
+            });
+            Harness.note(seen.size() + " options");
+            Harness.check(!seen.isEmpty(), "the mod registered no option");
+            Harness.check(missing.isEmpty(), missing.size() + " option(s) missing in SETTINGS.md: " + String.join(" | ", missing));
+        });
 
         for (final String tags: new String[] {"", Protocol.TAG_WORLD}) {
             final String where = tags.isEmpty() ? "on the title screen" : "inside a world";
