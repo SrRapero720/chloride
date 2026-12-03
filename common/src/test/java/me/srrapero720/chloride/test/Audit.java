@@ -47,6 +47,13 @@ public final class Audit implements IMixinConfigPlugin {
         return requires;
     }
 
+    /** Returns the watched configs that would still skip a failed mixin instead of refusing its class. */
+    public static List<String> lenient() {
+        final List<String> lenient = new ArrayList<>();
+        for (final IMixinConfig config: CONFIGS) if (!config.isRequired()) lenient.add(config.getName());
+        return lenient;
+    }
+
     @Override
     public void onLoad(final String mixinPackage) {
         if (System.getProperty(Protocol.DIR) == null) {
@@ -66,6 +73,8 @@ public final class Audit implements IMixinConfigPlugin {
                 final Object config = unsafe.getObject(entry.getValue(), unsafe.objectFieldOffset(held));
                 final Object injectors = unsafe.getObject(config, unsafe.objectFieldOffset(config.getClass().getDeclaredField("injectorOptions")));
                 unsafe.putInt(injectors, unsafe.objectFieldOffset(injectors.getClass().getDeclaredField("defaultRequireValue")), 1);
+                // THE CONFIG OF THE OPTIONAL MODS SKIPS A FAILED MIXIN IN A NORMAL GAME, HERE IT REFUSES THE CLASS LIKE THE REST
+                unsafe.putBoolean(config, unsafe.objectFieldOffset(config.getClass().getDeclaredField("required")), true);
                 CONFIGS.add((IMixinConfig) config);
             }
             broken = CONFIGS.isEmpty() ? "Mixin lists no config of the mod" : null;

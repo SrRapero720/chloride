@@ -105,7 +105,8 @@ public final class IrisShaders {
     private static void openPackSettings(final Screen parent) {
         final ShaderPackScreen screen = new ShaderPackScreen(parent);
         screen.refreshForChangedPack();
-        ((ShaderPackScreenAccessor) screen).chloride$optionMenuOpen(true);
+        // THE ACCESSOR IS AN OPTIONAL MIXIN: WHEN IRIS RENAMES THE FLAG THE SCREEN OPENS ON ITS PACK LIST
+        if (screen instanceof final ShaderPackScreenAccessor accessor) accessor.chloride$optionMenuOpen(true);
         Minecraft.getInstance().setScreen(screen);
     }
 

@@ -45,8 +45,9 @@ public final class MixinTest {
             // THE CANARY LIVES IN THE CONFIG OF THE TESTS: THE CONFIGS OF THE MOD ARE READ BACK ONE BY ONE
             final Map<String, Integer> requires = Audit.requires();
             Harness.note("defaultRequire " + requires);
-            Harness.check(requires.containsKey(Chloride.ID + ".mixin.json") && requires.size() >= 3, "the audit watches " + requires.keySet() + ", the configs of the mod are missing");
+            Harness.check(requires.containsKey(Chloride.ID + ".mixin.json") && requires.containsKey(Chloride.ID + ".optional.mixin.json") && requires.size() >= 4, "the audit watches " + requires.keySet() + ", the configs of the mod are missing");
             for (final Map.Entry<String, Integer> require: requires.entrySet()) Harness.equal(1, require.getValue(), "defaultRequire of " + require.getKey());
+            Harness.check(Audit.lenient().isEmpty(), "a failed mixin would be skipped unseen in " + Audit.lenient());
         });
 
         Harness.test("mixin.targets", "", "every mixin of the mod finds its target class, its injection points, and the class in time", () -> {
@@ -57,7 +58,7 @@ public final class MixinTest {
             int mixins = 0;
             final Set<String> loaded = new HashSet<>();
             int skipped = 0;
-            for (final String suffix: new String[] {".mixin.json", ".neoforge.mixin.json", ".fabric.mixin.json"}) {
+            for (final String suffix: new String[] {".mixin.json", ".optional.mixin.json", ".neoforge.mixin.json", ".fabric.mixin.json"}) {
                 final InputStream config = loader.getResourceAsStream(Chloride.ID + suffix);
                 if (config == null) continue;
                 final JsonObject json;

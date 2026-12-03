@@ -18,8 +18,9 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// JEI GUI INTERNALS CHANGE BETWEEN RELEASES (ISSUES #172, #187, #191), SO EVERY HOOK IS OPTIONAL AND ONLY
-// searchField IS SHADOWED: THE ONE MEMBER EVERY 1.21.1 BUILD KEEPS WITH THE SAME TYPE
+// JEI GUI INTERNALS CHANGE BETWEEN RELEASES (ISSUES #172, #187, #191), SO EVERY HOOK IS OPTIONAL. THE SHADOW IS NOT:
+// WITHOUT searchField THE WHOLE MIXIN FAILS, WHICH @Pseudo DOES NOT COVER. chloride.optional.mixin.json IS NOT
+// REQUIRED, SO MIXIN SKIPS IT THEN INSTEAD OF STOPPING THE GAME
 @Mixin(value = IngredientListOverlay.class, remap = false)
 @Pseudo
 public class JeiOverlayMixin {
