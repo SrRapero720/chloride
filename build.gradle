@@ -297,6 +297,8 @@ def announceVersion = modversion
 def announceProject = modrinthid
 def announceRoles = discordroles.tokenize(',')*.trim()
 def announceReleases = releasebranches.tokenize(',').size() + 1
+// THE CHANGELOG HEADER OF THE VERSION TITLES THE ANNOUNCEMENT, NULL WHEN THE CHANGELOG IS EMPTY
+def announceTitle = changelogText.readLines()[0]
 def announceChangelog = changelogText.readLines().drop(1).join('\n')
 // JITPACK SERVES github.com/OWNER/NAME AS com.github.OWNER:NAME, AND THE TAG OF EACH LOADER IS ITS VERSION
 def announceMaven = loaders.collect { "- ${it.name.toUpperCase()}: ``com.github.${githubRepository.replace('/', ':')}:$modversion-$it.name-$mcversion``".toString() }
@@ -307,6 +309,7 @@ tasks.register('announceDiscord') {
     description = 'Posts the release on Discord with the store links of every Minecraft version and the changelog'
     doLast {
         if (!discordWebhook.getOrElse('')) throw new GradleException('Missing DISCORD_WEBHOOK')
+        if (!announceTitle) throw new GradleException('CHANGELOG.md has no header for this version')
         def client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build()
         def json = { String uri ->
             def request = HttpRequest.newBuilder(URI.create(uri)).header('User-Agent', userAgent).timeout(Duration.ofMinutes(1))
@@ -333,7 +336,7 @@ tasks.register('announceDiscord') {
             // THE VERSION NUMBER OF A MODRINTH UPLOAD IS THE VERSION OF ITS LOADER PROJECT
             modrinth << "- $minecraft: " + files.keySet().collect { "[${it.toUpperCase()}](https://modrinth.com/mod/$announceProject/version/${it.toUpperCase()}-mc$minecraft-v$announceVersion)" }.join(' | ')
         }
-        def title = "# 📦 RELEASE $announceVersion" + (announceRoles ? " || ${announceRoles.collect { "<@&$it>" }.join(' and ')}" : '')
+        def title = announceTitle + (announceRoles ? " || ${announceRoles.collect { "<@&$it>" }.join(' and ')}" : '')
         def lines = [title, '', '## <:curseforge:1184554976534601758> CURSEFORGE', *curseforge, '## <:modrinth:1184404987300827207> MODRINTH', *modrinth,
                      '## 🚀 JITPACK MAVEN', *announceMaven, '', '# 🗒️  CHANGELOG', announceChangelog]
 
