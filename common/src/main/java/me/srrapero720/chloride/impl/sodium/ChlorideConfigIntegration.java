@@ -95,7 +95,7 @@ public final class ChlorideConfigIntegration implements ConfigEntryPoint {
         mod.addPage(OverlayPage.build(builder));
         mod.addPage(InterfacePage.build(builder));
         mod.addPage(WorldPage.build(builder));
-        if (!ChlorideConfig.modpackMode) mod.addPage(DarknessPage.build(builder));
+        mod.addPage(DarknessPage.build(builder));
         mod.addPage(ParticlesPage.build(builder));
         // SODIUM'S SCREEN DRAWS EVERY ROW, SO IT GETS THE PER-PARTICLE TOGGLES AS AN EXTERNAL SCREEN (ISSUE #174).
         // CHLORIDE'S SCREENS LIST THEM INSIDE THE PARTICLES PAGE
@@ -106,9 +106,8 @@ public final class ChlorideConfigIntegration implements ConfigEntryPoint {
         }
         mod.addPage(EntitiesPage.build(builder));
         mod.addPage(PlayerPage.build(builder));
-        if (!ChlorideConfig.modpackMode) mod.addPage(ZoomPage.build(builder));
+        mod.addPage(ZoomPage.build(builder));
 
-        if (ChlorideConfig.modpackMode) Chloride.LOGGER.info(IT, "Modpack mode is on, the True Darkness and Zoom pages are not registered");
         if (!ChlorideConfig.lockedOptions.isEmpty()) Chloride.LOGGER.info(IT, "Options locked by the config: {}", ChlorideConfig.lockedOptions);
     }
 

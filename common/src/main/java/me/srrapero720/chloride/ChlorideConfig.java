@@ -25,11 +25,7 @@ public class ChlorideConfig {
 
     // GENERAL (ROOT)
     @Spec.Field
-    @Comment("Hides non-performance pages and options from the Sodium settings screen (for modpack makers)")
-    public static boolean modpackMode = false;
-
-    @Spec.Field
-    @Comment("Option ids locked on the settings screen (for modpack makers), like 'chloride:fast_chests'; 'modid:all' locks a whole mod")
+    @Comment("Option ids locked on the settings screen (for modpack makers), like 'chloride:fast_chests'; 'modid:all' locks a whole mod. SETTINGS.md of the repository lists every id")
     public static List<ResourceLocation> lockedOptions = toId();
 
     // SECTIONS

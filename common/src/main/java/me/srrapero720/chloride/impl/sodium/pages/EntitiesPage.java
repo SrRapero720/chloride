@@ -36,28 +36,26 @@ public final class EntitiesPage {
                 : Component.literal(String.valueOf(n));
         final SaltyConfigBuilder salty = SaltyConfigBuilder.of(b);
 
-        if (!ChlorideConfig.modpackMode) {
-            page.addOptionGroup(b.createOptionGroup()
-                    .addOption(b.createBooleanOption(Chloride.id("entityNametagRendering"))
-                            .setName(Component.translatable("chloride.entities.nametag.entities.title"))
-                            .setTooltip(Component.translatable("chloride.entities.nametag.entities.desc"))
-                            .setStorageHandler(STORAGE)
-                            .setDefaultValue(true)
-                            .setBinding(v -> ChlorideConfig.entities.nametags.entities = v, () -> ChlorideConfig.entities.nametags.entities))
-                    .addOption(b.createBooleanOption(Chloride.id("playerNametagRendering"))
-                            .setName(Component.translatable("chloride.entities.nametag.players.title"))
-                            .setTooltip(Component.translatable("chloride.entities.nametag.players.desc"))
-                            .setStorageHandler(STORAGE)
-                            .setDefaultValue(true)
-                            .setBinding(v -> ChlorideConfig.entities.nametags.players = v, () -> ChlorideConfig.entities.nametags.players))
-                    .addOption(b.createBooleanOption(Chloride.id("itemNametagRendering"))
-                            .setName(Component.translatable("chloride.entities.nametag.items.title"))
-                            .setTooltip(Component.translatable("chloride.entities.nametag.items.desc"))
-                            .setStorageHandler(STORAGE)
-                            .setDefaultValue(true)
-                            .setBinding(v -> ChlorideConfig.entities.nametags.items = v, () -> ChlorideConfig.entities.nametags.items))
-            );
-        }
+        page.addOptionGroup(b.createOptionGroup()
+                .addOption(b.createBooleanOption(Chloride.id("entityNametagRendering"))
+                        .setName(Component.translatable("chloride.entities.nametag.entities.title"))
+                        .setTooltip(Component.translatable("chloride.entities.nametag.entities.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setDefaultValue(true)
+                        .setBinding(v -> ChlorideConfig.entities.nametags.entities = v, () -> ChlorideConfig.entities.nametags.entities))
+                .addOption(b.createBooleanOption(Chloride.id("playerNametagRendering"))
+                        .setName(Component.translatable("chloride.entities.nametag.players.title"))
+                        .setTooltip(Component.translatable("chloride.entities.nametag.players.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setDefaultValue(true)
+                        .setBinding(v -> ChlorideConfig.entities.nametags.players = v, () -> ChlorideConfig.entities.nametags.players))
+                .addOption(b.createBooleanOption(Chloride.id("itemNametagRendering"))
+                        .setName(Component.translatable("chloride.entities.nametag.items.title"))
+                        .setTooltip(Component.translatable("chloride.entities.nametag.items.desc"))
+                        .setStorageHandler(STORAGE)
+                        .setDefaultValue(true)
+                        .setBinding(v -> ChlorideConfig.entities.nametags.items = v, () -> ChlorideConfig.entities.nametags.items))
+        );
 
         page.addOptionGroup(b.createOptionGroup()
                 .addOption(b.createBooleanOption(Chloride.id("armorStandRendering"))
