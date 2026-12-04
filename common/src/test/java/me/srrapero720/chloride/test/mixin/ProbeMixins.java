@@ -4,7 +4,6 @@ import me.srrapero720.chloride.test.Probes;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.debugchart.ProfilerPieChart;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.util.profiling.ProfileResults;
 import org.joml.Vector4f;
@@ -30,16 +29,6 @@ public class ProbeMixins {
             Probes.fogStart = Math.min(environmentalStart, renderDistanceStart);
             Probes.fogEnd = Math.min(environmentalEnd, renderDistanceEnd);
             Probes.fogs++;
-        }
-    }
-
-    @Mixin(LevelRenderer.class)
-    public static class EntitiesMixin {
-
-        // THE GAME FORGETS THE ENTITIES OF A FRAME WHEN IT ENDS, SO THEIR COUNT IS TAKEN RIGHT BEFORE
-        @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/state/level/LevelRenderState;reset()V"))
-        private void inject$entities(final CallbackInfo ci) {
-            Probes.entities = ((LevelRenderer) (Object) this).getEntityStatistics();
         }
     }
 

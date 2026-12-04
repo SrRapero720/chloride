@@ -65,8 +65,8 @@ public final class Ui {
             SaltyOptions.clear();
             ConfigManager.registerConfigsLate();
         }
-        final Screen screen = style.screen(mc.level == null ? mc.screen : null);
-        mc.setScreen(screen);
+        final Screen screen = style.screen(mc.level == null ? mc.gui.screen() : null);
+        mc.gui.setScreen(screen);
         return screen;
     }
 

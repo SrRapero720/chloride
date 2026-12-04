@@ -59,7 +59,7 @@ public final class ScreenTest {
                 }
                 Harness.render(() -> screen.resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
                 Harness.frames(2);
-                Harness.check(Harness.read(() -> mc.screen == screen), "the screen closed while it was resized");
+                Harness.check(Harness.read(() -> mc.gui.screen() == screen), "the screen closed while it was resized");
             });
             if (!salty) continue;
 
@@ -79,7 +79,7 @@ public final class ScreenTest {
                 // THE FIRST ESCAPE CLEARS THE SEARCH, ONLY THE NEXT ONE MAY CLOSE THE SCREEN
                 Harness.check(Harness.read(() -> screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, 0, 0))), "escape was not taken by the search");
                 Harness.frames(3);
-                Harness.check(Harness.read(() -> mc.screen == screen && screen.query().isEmpty() && screen.searchHits().isEmpty()), "escape did not clear the search");
+                Harness.check(Harness.read(() -> mc.gui.screen() == screen && screen.query().isEmpty() && screen.searchHits().isEmpty()), "escape did not clear the search");
             });
 
             Harness.test("screen." + name + ".apply", "", "the " + name + " settings screen stages, applies and undoes a change", () -> {
@@ -178,8 +178,8 @@ public final class ScreenTest {
                 Harness.frames(3);
                 Harness.render(() -> {
                     Harness.equal(expected, ChlorideConfig.ui.settingsScreen, "the saved style");
-                    Harness.check(mc.screen != null && (mc.screen instanceof final SaltySettingsScreen screen ? screen.style() == expected : expected == SettingsScreens.Style.SODIUM),
-                            "the screen of " + expected + " is " + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName()));
+                    Harness.check(mc.gui.screen() != null && (mc.gui.screen() instanceof final SaltySettingsScreen screen ? screen.style() == expected : expected == SettingsScreens.Style.SODIUM),
+                            "the screen of " + expected + " is " + (mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName()));
                 });
             }
         });
@@ -212,15 +212,15 @@ public final class ScreenTest {
             Harness.check(Harness.read(() -> screen.dropdown() != null), "the dropdown did not open");
             Harness.render(() -> Ui.click(screen, 2, 2));
             Harness.frames(2);
-            Harness.check(Harness.read(() -> screen.dropdown() == null && mc.screen == screen), "a click outside did not dismiss the dropdown");
+            Harness.check(Harness.read(() -> screen.dropdown() == null && mc.gui.screen() == screen), "a click outside did not dismiss the dropdown");
         });
 
         Harness.test("screen.particles", "", "the particle list opens, scrolls, resizes and returns to the screen behind it", () -> {
             final Minecraft mc = Minecraft.getInstance();
-            final Screen parent = Harness.read(() -> mc.screen);
+            final Screen parent = Harness.read(() -> mc.gui.screen());
             final ParticleListScreen screen = Harness.read(() -> {
                 final ParticleListScreen list = new ParticleListScreen(parent);
-                mc.setScreen(list);
+                mc.gui.setScreen(list);
                 return list;
             });
             Harness.frames(3);
@@ -236,7 +236,7 @@ public final class ScreenTest {
             Harness.frames(2);
             Harness.render(screen::onClose);
             Harness.frames(2);
-            Harness.check(Harness.read(() -> mc.screen == parent), "closing the particle list did not return to the screen behind it");
+            Harness.check(Harness.read(() -> mc.gui.screen() == parent), "closing the particle list did not return to the screen behind it");
         });
 
         Harness.test("screen.peek", Protocol.TAG_WORLD, "holding Hide UI stops drawing the settings screen over the world", () -> {
@@ -277,7 +277,7 @@ public final class ScreenTest {
                         Harness.render(() -> salty.mouseScrolled(salty.width / 2.0, salty.height / 2.0, 0.0, -2.0));
                         Harness.frames(1);
                     }
-                    Harness.check(Harness.read(() -> mc.screen == salty && salty.page() == page), "page " + page.name().getString() + " of " + mod.configId() + " did not stay on show");
+                    Harness.check(Harness.read(() -> mc.gui.screen() == salty && salty.page() == page), "page " + page.name().getString() + " of " + mod.configId() + " did not stay on show");
                     pages++;
                 }
             }
@@ -286,6 +286,6 @@ public final class ScreenTest {
         }
         Harness.render(screen::onClose);
         Harness.frames(2);
-        Harness.check(Harness.read(() -> mc.screen != screen), "the screen did not close");
+        Harness.check(Harness.read(() -> mc.gui.screen() != screen), "the screen did not close");
     }
 }

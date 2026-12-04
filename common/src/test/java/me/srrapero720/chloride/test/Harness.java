@@ -16,6 +16,7 @@ import net.caffeinemc.mods.sodium.client.config.ConfigManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
@@ -231,7 +232,7 @@ public final class Harness {
     /** Waits until no resource reload is running and its result reached the screen. */
     public static void settle() throws Exception {
         final Minecraft mc = Minecraft.getInstance();
-        await("the resource reload", WORLD_S, () -> mc.getOverlay() == null);
+        await("the resource reload", WORLD_S, () -> mc.gui.overlay() == null);
         frames(3);
     }
 
@@ -295,15 +296,16 @@ public final class Harness {
         if (!read(() -> mc.level != null && mc.player != null)) {
             render(WORLD_S, () -> {
                 if (mc.getLevelSource().levelExists(WORLD)) {
-                    mc.createWorldOpenFlows().openWorld(WORLD, () -> mc.setScreen(new TitleScreen()));
+                    mc.createWorldOpenFlows().openWorld(WORLD, () -> mc.gui.setScreen(new TitleScreen()));
                     return;
                 }
                 final LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
-                mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(WORLD_SEED, false, false), WorldPresets::createFlatWorldDimensions, new TitleScreen());
+                mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(WORLD_SEED, false, false),
+                        registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
             });
-            await("the test world", WORLD_S, () -> mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null);
+            await("the test world", WORLD_S, () -> mc.level != null && mc.player != null && mc.gui.screen() == null && mc.gui.overlay() == null);
         }
-        render(() -> mc.setScreen(null));
+        render(() -> mc.gui.setScreen(null));
         // AN EMPTY WORLD HAS NOTHING TO KILL, EVERY OTHER COMMAND OF THE RESET HAS TO WORK
         for (final String command: WORLD_RESET) {
             if (!command(command) && !command.startsWith("kill ")) throw new IllegalStateException("The world reset command '" + command + "' failed");
@@ -318,9 +320,9 @@ public final class Harness {
         final Minecraft mc = Minecraft.getInstance();
         render(WORLD_S, () -> {
             if (mc.level != null) mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
-            if (!(mc.screen instanceof TitleScreen)) mc.setScreen(new TitleScreen());
+            if (!(mc.gui.screen() instanceof TitleScreen)) mc.gui.setScreen(new TitleScreen());
         });
-        await("the title screen", WORLD_S, () -> mc.level == null && mc.screen instanceof TitleScreen && mc.getOverlay() == null);
+        await("the title screen", WORLD_S, () -> mc.level == null && mc.gui.screen() instanceof TitleScreen && mc.gui.overlay() == null);
     }
 
     // ==== RUNNER ====
@@ -334,7 +336,7 @@ public final class Harness {
             }
             final Minecraft mc = Minecraft.getInstance();
             // A FRESH GAME DIRECTORY OPENS ON THE ACCESSIBILITY SCREEN, SO ANY SCREEN ENDS THE WAIT AND THE TITLE IS FORCED
-            await("the first screen", BOOT_S, () -> mc.screen != null && mc.getOverlay() == null);
+            await("the first screen", BOOT_S, () -> mc.gui.screen() != null && mc.gui.overlay() == null);
             render(() -> {
                 // A WORLD LEFT BY AN EARLIER LAUNCH CARRIES WHATEVER ITS TESTS DID TO IT
                 if (mc.getLevelSource().levelExists(WORLD))
@@ -404,8 +406,8 @@ public final class Harness {
                             }
                             ConfigManager.CONFIG.resetAllOptionsFromBindings();
                             SaltyOptions.undoAll();
-                            if (mc.level != null) mc.setScreen(null);
-                            else if (!(mc.screen instanceof TitleScreen)) mc.setScreen(new TitleScreen());
+                            if (mc.level != null) mc.gui.setScreen(null);
+                            else if (!(mc.gui.screen() instanceof TitleScreen)) mc.gui.setScreen(new TitleScreen());
                         });
                         frames(2);
                     } catch (final Throwable error) {

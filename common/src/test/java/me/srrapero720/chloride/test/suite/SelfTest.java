@@ -34,7 +34,7 @@ public final class SelfTest {
         Harness.test("self.crash", Protocol.TAG_SELF, "a crash of the game is blamed on this test and the farm starts the game again for the rest", () -> {
             final Minecraft mc = Minecraft.getInstance();
             // A SCREEN THAT THROWS WHILE IT DRAWS TAKES THE GAME DOWN THE WAY A BROKEN WIDGET DOES
-            Harness.render(() -> mc.setScreen(new Screen(Component.literal("crash")) {
+            Harness.render(() -> mc.gui.setScreen(new Screen(Component.literal("crash")) {
                 @Override
                 public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
                     throw new IllegalStateException("the farm asked for this crash");

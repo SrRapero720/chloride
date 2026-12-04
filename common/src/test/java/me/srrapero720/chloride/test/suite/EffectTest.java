@@ -15,9 +15,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.phys.Vec3;
 
 import java.lang.reflect.Method;
@@ -83,7 +83,7 @@ public final class EffectTest {
             pigs();
             Harness.render(() -> {
                 final Minecraft mc = Minecraft.getInstance();
-                final Camera camera = mc.gameRenderer.getMainCamera();
+                final Camera camera = mc.gameRenderer.mainCamera();
                 final Vec3 position = camera.position();
                 final List<Entity> others = new ArrayList<>();
                 for (final Entity entity: mc.level.entitiesForRendering()) if (entity != camera.entity()) others.add(entity);
@@ -101,12 +101,13 @@ public final class EffectTest {
 
         Harness.test("entity.limit", Protocol.TAG_WORLD, "an entity limit of 5 draws 5 entities and no limit draws more", () -> {
             pigs();
+            final Minecraft mc = Minecraft.getInstance();
             Harness.render(() -> ChlorideConfig.entities.culling.entityLimit = 5);
             Harness.frames(SETTLE_FRAMES);
-            final String limited = Probes.entities;
+            final String limited = Harness.read(mc.levelExtractor::entityStatistics);
             Harness.render(() -> ChlorideConfig.entities.culling.entityLimit = 512);
             Harness.frames(SETTLE_FRAMES);
-            final String unlimited = Probes.entities;
+            final String unlimited = Harness.read(mc.levelExtractor::entityStatistics);
             final Matcher few = DRAWN.matcher(limited);
             final Matcher all = DRAWN.matcher(unlimited);
             Harness.note(limited + " | " + unlimited);
@@ -116,7 +117,7 @@ public final class EffectTest {
         });
 
         Harness.test("whitelist.live", Protocol.TAG_WORLD, "the culling whitelists follow the config without a restart", () -> Harness.render(() -> {
-            final IRenderableEntity pig = (IRenderableEntity) EntityType.PIG;
+            final IRenderableEntity pig = (IRenderableEntity) EntityTypes.PIG;
             final List<Identifier> entities = ChlorideConfig.entities.culling.entityWhitelist;
             final boolean first = pig.chloride$whitelisted();
             ChlorideConfig.entities.culling.entityWhitelist = ChlorideConfig.toId("minecraft:pig");
@@ -124,7 +125,7 @@ public final class EffectTest {
             ChlorideConfig.entities.culling.entityWhitelist = entities;
             Harness.check(!first && second && !pig.chloride$whitelisted(), "the entity whitelist answered " + first + ", " + second + " listed, " + pig.chloride$whitelisted() + " after");
 
-            final IRenderableEntity chest = (IRenderableEntity) BlockEntityType.CHEST;
+            final IRenderableEntity chest = (IRenderableEntity) BlockEntityTypes.CHEST;
             final List<Identifier> tiles = ChlorideConfig.entities.culling.tileEntityWhitelist;
             final boolean tileFirst = chest.chloride$whitelisted();
             ChlorideConfig.entities.culling.tileEntityWhitelist = ChlorideConfig.toId("minecraft:*");
@@ -238,7 +239,7 @@ public final class EffectTest {
         for (int i = 0; i < PIGS; i++) Harness.check(Harness.command("execute at @p run summon minecraft:pig ~" + (4 + i) + " ~ ~" + (i % 5 - 2) + " {NoAI:1b}"), "pig " + i + " could not be summoned");
         Harness.await(PIGS + " pigs on the client", PIGS_S, () -> {
             int seen = 0;
-            for (final Entity entity: mc.level.entitiesForRendering()) if (entity.getType() == EntityType.PIG) seen++;
+            for (final Entity entity: mc.level.entitiesForRendering()) if (entity.getType() == EntityTypes.PIG) seen++;
             return seen >= PIGS;
         });
         Harness.frames(SETTLE_FRAMES);

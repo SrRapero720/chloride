@@ -95,13 +95,13 @@ public final class FuzzTest {
                     for (int move = 0; move < SCREEN_MOVES; move++) {
                         final int number = move;
                         Harness.render(() -> {
-                            final Screen screen = mc.screen;
+                            final Screen screen = mc.gui.screen();
                             // ONLY THE SCREENS UNDER TEST GET INPUT: A MOVE THAT LEFT THEM BRINGS A NEW ONE INSTEAD OF WALKING THE MENUS OF THE GAME
                             if (!(screen instanceof SaltySettingsScreen || screen instanceof VideoSettingsScreen || screen instanceof ParticleListScreen)) {
                                 final SettingsScreens.Style style = styles[random.nextInt(styles.length)];
                                 Harness.action("screens #" + number + " open " + style);
-                                if (mc.level != null) mc.setScreen(null);
-                                else if (!(screen instanceof TitleScreen)) mc.setScreen(new TitleScreen());
+                                if (mc.level != null) mc.gui.setScreen(null);
+                                else if (!(screen instanceof TitleScreen)) mc.gui.setScreen(new TitleScreen());
                                 Ui.open(style);
                                 return;
                             }
