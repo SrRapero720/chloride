@@ -37,6 +37,8 @@ class BorderlessMixin {
         public void redirect$handleFullScreenToggle(final CallbackInfo ci) {
             ci.cancel();
             // A LOCKED WINDOW MODE STAYS AS THE CONFIG HAS IT, F11 INCLUDED
+            // TODO A FULLSCREEN CHANGE THE SYSTEM MAKES (Minecraft#fullscreenStateChanged) SKIPS THIS LOCK AND LEAVES THE
+            //  CONFIG MODE STALE UNTIL THE NEXT START. NO WAY TO TRIGGER IT ON WINDOWS WAS FOUND
             if (SaltyOptions.locked(Chloride.id("fullScreen"))) return;
             switch (ChlorideConfig.fullscreen.attachModeF11.ordinal()) {
                 case 0 -> Borderless.setFullScreenMode(Borderless.Mode.nextOf(ChlorideConfig.fullscreen.mode));
