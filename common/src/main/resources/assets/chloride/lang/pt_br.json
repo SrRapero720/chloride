@@ -6,6 +6,7 @@
 
   "chloride.general.screen.desc": "JANELA - O jogo é exibido em uma janela.\nSEM BORDAS - O jogo é exibido no modo \"Janela\" sem bordas e expandido para o tamanho máximo da tela sem reajustar a resolução. \nTELA CHEIA - o jogo será exibido no modo tela cheia nativo, reajustando a resolução da tela para as configurações do jogo",
   "chloride.general.screen.fullscreen": "Tela Cheia",
+  "chloride.general.screen.exclusive_fullscreen": "Tela Cheia Exclusiva",
   "chloride.general.screen.borderless": "Sem Bordas",
   "chloride.general.screen.windowed": "Janela",
 

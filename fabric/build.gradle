@@ -10,11 +10,21 @@ loom {
     runs {
         client { runDirectory = rootProject.file('runs/fabric') }
         server { runDirectory = rootProject.file('runs/fabric-server') }
+        // LAUNCHED BY testFarm, WHICH SEEDS THIS DIRECTORY BEFORE EVERY START
+        testClient {
+            client()
+            sourceSet = sourceSets.test.name
+            runDirectory = rootProject.file('runs/fabric-test')
+        }
     }
 
     mods {
         register(modid) {
             sourceSet sourceSets.main
+        }
+        // THE IN-GAME TESTS, A MOD OF ITS OWN THAT ONLY THE testClient RUN LOADS
+        register(modid + '_test') {
+            sourceSet sourceSets.test
         }
     }
 }

@@ -2,7 +2,6 @@ package me.srrapero720.chloride.impl.sodium.screens;
 
 import me.srrapero720.chloride.impl.SettingsScreens;
 import me.srrapero720.chloride.impl.sodium.controls.ChlorideTabButton;
-import me.srrapero720.chloride.impl.sodium.controls.TabButton;
 import net.caffeinemc.mods.sodium.client.config.structure.ModOptions;
 import net.caffeinemc.mods.sodium.client.config.structure.Page;
 import net.caffeinemc.mods.sodium.client.gui.Layout;
@@ -17,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Chloride's default Sodium-like video settings screen. */
-public class ChlorideSettingsScreen extends SaltySettingsScreen {
+public final class ChlorideSettingsScreen extends SaltySettingsScreen {
     private final List<ChlorideTabButton> tabs = new ArrayList<>();
     private final List<TabRow> modRows = new ArrayList<>();
     private final List<TabRow> pageRows = new ArrayList<>();
@@ -25,10 +24,6 @@ public class ChlorideSettingsScreen extends SaltySettingsScreen {
 
     public ChlorideSettingsScreen(final Screen prev) {
         super(Component.translatable("chloride.settings.chloride"), SettingsScreens.Style.CHLORIDE, prev);
-    }
-
-    public List<ChlorideTabButton> tabs() {
-        return List.copyOf(this.tabs);
     }
 
     @Override
@@ -49,9 +44,7 @@ public class ChlorideSettingsScreen extends SaltySettingsScreen {
 
     @Override
     protected void renderLayout(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
-        if (this.modRibbonBottom > 0) {
-            graphics.fill(this.getX(), this.modRibbonBottom - 1, this.getLimitX(), this.modRibbonBottom, this.accent());
-        }
+        if (this.modRibbonBottom > 0) graphics.fill(this.getX(), this.modRibbonBottom - 1, this.getLimitX(), this.modRibbonBottom, this.accent());
     }
 
     @Nullable
@@ -61,7 +54,7 @@ public class ChlorideSettingsScreen extends SaltySettingsScreen {
     }
 
     private int addModTabs(final int x, final int y, final int width) {
-        final ModRibbon layout = this.modRibbon(width);
+        final ModRows layout = this.fitMods(width, this.mods().size());
         final int rows = layout.rows().size();
         int activeRow = 0;
         for (int row = 0; row < rows; row++) {
@@ -73,7 +66,7 @@ public class ChlorideSettingsScreen extends SaltySettingsScreen {
             }
         }
 
-        // ROWS SURVIVE A RELAYOUT SO THE SWAP ANIMATES; A DIFFERENT ROW COUNT STARTS THEM ALREADY IN PLACE
+        // ROWS SURVIVE A RELAYOUT SO THE SWAP ANIMATES. A DIFFERENT ROW COUNT STARTS THEM ALREADY IN PLACE
         final boolean reused = this.modRows.size() == rows;
         if (!reused) {
             this.modRows.clear();
@@ -88,17 +81,13 @@ public class ChlorideSettingsScreen extends SaltySettingsScreen {
             final List<ModOptions> entries = layout.rows().get(row);
             final TabRow tabRow = this.modRows.get(row);
 
-            int desired = 0;
-            for (final ModOptions mod: entries) desired += TabButton.modWidth(this.font, mod, layout.detail());
-            final int extra = Math.max(0, width - desired);
+            final int[] widths = this.modWidths(entries, layout.detail(), width);
             int tabX = x;
-            for (int column = 0; column < entries.size(); column++) {
+            for (int column = 0; column < widths.length; column++) {
                 final ModOptions mod = entries.get(column);
-                final int tabWidth = TabButton.modWidth(this.font, mod, layout.detail()) + extra / entries.size()
-                        + (column < extra % entries.size() ? 1 : 0);
-                this.tabs.add(this.addRenderableWidget(ChlorideTabButton.mod(new Dim2i(tabX, y, tabWidth, Layout.BUTTON_SHORT), mod, layout.detail(),
+                this.tabs.add(this.addRenderableWidget(ChlorideTabButton.mod(new Dim2i(tabX, y, widths[column], Layout.BUTTON_SHORT), mod, layout.detail(),
                         () -> y + Math.round(tabRow.position() * Layout.BUTTON_SHORT), () -> this.mod() == mod, () -> this.selectMod(mod))));
-                tabX += tabWidth;
+                tabX += widths[column];
             }
         }
         return rows * Layout.BUTTON_SHORT;
@@ -140,7 +129,7 @@ public class ChlorideSettingsScreen extends SaltySettingsScreen {
     }
 
     private void selectMod(final ModOptions mod) {
-        if (!this.selectPage(mod, this.firstPage(mod))) return;
+        if (!this.selectPage(mod, firstPage(mod))) return;
         this.clearSearch();
         this.requestRelayout();
     }
@@ -152,17 +141,7 @@ public class ChlorideSettingsScreen extends SaltySettingsScreen {
         else this.refresh();
     }
 
-    private ModRibbon modRibbon(final int width) {
-        for (int rows = 1; rows <= this.mods().size(); rows++) {
-            for (final TabButton.Detail detail: TabButton.Detail.values()) {
-                final List<List<ModOptions>> layout = this.packMods(width, rows,
-                        mod -> TabButton.modWidth(this.font, mod, detail));
-                if (layout != null) return new ModRibbon(detail, layout);
-            }
-        }
-        return new ModRibbon(TabButton.Detail.ICON, this.splitMods(this.mods().size()));
-    }
-
+    // THE ROW OF A SELECTED TAB TRADES PLACES WITH THE BOTTOM ONE, SO IT ENDS UP AGAINST THE OPTION LIST
     private static void pullDown(final List<TabRow> rows, final TabRow row) {
         final int last = rows.size() - 1;
         if (row.slot == last) return;
@@ -175,10 +154,9 @@ public class ChlorideSettingsScreen extends SaltySettingsScreen {
         row.slideTo(last);
     }
 
-    private record ModRibbon(TabButton.Detail detail, List<List<ModOptions>> rows) {}
-
+    // A RIBBON ROW AND THE SLOT IT SLIDES TO, FROM THE TOP DOWN
     private static final class TabRow {
-        private static final float SLIDE_MILLIS = 250.0f;
+        private static final float SLIDE_MS = 250.0f;
 
         private int slot;
         private float from;
@@ -196,7 +174,7 @@ public class ChlorideSettingsScreen extends SaltySettingsScreen {
         }
 
         private float position() {
-            final float time = Math.min(1.0f, (Util.getMillis() - this.start) / SLIDE_MILLIS);
+            final float time = Math.min(1.0f, (Util.getMillis() - this.start) / SLIDE_MS);
             final float eased = time < 0.5f ? 2.0f * time * time : 1.0f - 2.0f * (1.0f - time) * (1.0f - time);
             return this.from + (this.slot - this.from) * eased;
         }

@@ -26,3 +26,7 @@ MEMORY.md
 
 # Files from Forge MDK
 forge*changelog.txt
+
+# tokens
+/token
+/token.*

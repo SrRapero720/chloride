@@ -17,7 +17,7 @@ import java.util.Set;
 
 /**
  * Makes the options locked from the config refuse every change. Sodium only checks the enabled state in its
- * widgets, so a disabled option can still be reset to its default; every control and reset of every screen
+ * widgets, so a disabled option can still be reset to its default. Every control and reset of every screen
  * ends in {@code modifyValue}, which is where a locked option is stopped.
  */
 @Mixin(StatefulOption.class)

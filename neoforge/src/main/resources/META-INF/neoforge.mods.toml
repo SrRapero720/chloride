@@ -6,6 +6,10 @@ issueTrackerURL="https://github.com/$github/issues"
 [[mixins]]
     config="$modid.$mixin_file_suffix"
 
+# HOOKS INTO OPTIONAL MODS, NOT REQUIRED: A FAILED MIXIN IS SKIPPED INSTEAD OF STOPPING THE GAME
+[[mixins]]
+    config="${modid}.optional.$mixin_file_suffix"
+
 [[mixins]]
     config="${modid}.neoforge.$mixin_file_suffix"
 

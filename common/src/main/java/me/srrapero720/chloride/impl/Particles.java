@@ -8,6 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class Particles {
+    /** Prefix of the option id of a particle toggle: {@code chloride:particle/<namespace>/<path>}. */
+    public static final String OPTION = "particle";
+
     private Particles() {}
 
     /** Returns whether the config turns this particle off, by its id or through a {@code modid:all} entry. */

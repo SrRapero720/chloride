@@ -2,8 +2,10 @@ package me.srrapero720.chloride.mixins.impl;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.blaze3d.platform.Window;
+import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.Borderless;
+import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,7 +21,7 @@ class BorderlessMixin {
         @Redirect(method = "setMode", at = @At(value = "INVOKE", remap = false, target = "Lorg/lwjgl/glfw/GLFW;glfwSetWindowMonitor(JJIIIII)V"))
         private void redirect$glfwSetWindowMonitor(final long window, final long monitor, final int xpos, final int ypos, final int width, final int height, final int refreshRate) {
             final boolean wasBorderless = Borderless.previousMode.isBorderless();
-            // GATE THE BORDERLESS BRANCH ON VANILLA ACTUALLY WANTING FULLSCREEN (MONITOR != 0L). IF
+            // THE BORDERLESS BRANCH ONLY RUNS WHEN VANILLA ACTUALLY WANTS FULLSCREEN (MONITOR != 0L). IF
             // VANILLA PASSES MONITOR=0L IT WANTS WINDOWED (E.G. STARTUP WITH OPTIONS.FULLSCREEN=FALSE
             // BUT CHLORIDECONFIG.FULLSCREEN=BORDERLESS DESYNCED) AND WE MUST KEEP DECORATION.
             final boolean targetBorderless = ChlorideConfig.fullscreen.mode.isBorderless() && monitor != 0L;
@@ -28,9 +30,8 @@ class BorderlessMixin {
                 // BORDERLESS -> FULLSCREEN: GLFW CAN TREAT SETWINDOWMONITOR AS A NO-OP BECAUSE THE
                 // WINDOW ALREADY COVERS THE MONITOR RECT. FORCE AN INTERMEDIATE DETACH WITH DIFFERENT
                 // DIMENSIONS SO GLFW RECOGNIZES THE MODE CHANGE.
-                if (wasBorderless && monitor != 0L) {
+                if (wasBorderless && monitor != 0L)
                     GLFW.glfwSetWindowMonitor(window, 0L, xpos, ypos, Math.max(1, width - 1), Math.max(1, height - 1), GLFW.GLFW_DONT_CARE);
-                }
 
                 // DECORATED IS IGNORED IN EXCLUSIVE FULLSCREEN, SO SET IT AFTER SETWINDOWMONITOR TO
                 // AVOID THE INTERMEDIATE WINDOWS RE-LAYOUT THAT PRODUCES FLICKER / "WANTS TO SHRINK".
@@ -59,10 +60,8 @@ class BorderlessMixin {
 
         @Redirect(method = "setMode", at = @At(value = "INVOKE", remap = false, target = "Lorg/lwjgl/glfw/GLFW;glfwGetWindowMonitor(J)J"))
         private long redirect$glfwGetWindowMonitor(final long window) {
-            // VANILLA'S `FLAG = MONITOR != 0L` MEANS "WAS THE PREVIOUS STATE REAL FULLSCREEN?".
-            // BORDERLESS MUST ALSO COUNT AS FULLSCREEN SO SETMODE DOESN'T OVERWRITE WINDOWEDX/Y/W/H
-            // WITH THE CURRENT (BORDERLESS) COORDS. DECISION IS BASED ON THE PREVIOUS MODE, NOT THE
-            // NEW ONE: THE NEW MODE IS ALREADY SET BEFORE SETMODE RUNS.
+            // VANILLA ASKS "WAS THE PREVIOUS STATE REAL FULLSCREEN?". BORDERLESS MUST COUNT TOO, OR SETMODE SAVES ITS
+            // COORDS AS THE WINDOWED ONES. IT READS THE PREVIOUS MODE: THE NEW ONE IS ALREADY SET WHEN SETMODE RUNS
             return Borderless.previousMode.isBorderless() ? 1L : GLFW.glfwGetWindowMonitor(window);
         }
 
@@ -79,12 +78,14 @@ class BorderlessMixin {
     public static class FullscreenToggleMixin {
         @Inject(method = "toggleFullscreen", at = @At("HEAD"), cancellable = true)
         public void redirect$handleFullScreenToggle(final CallbackInfo ci) {
+            ci.cancel();
+            // A LOCKED WINDOW MODE STAYS AS THE CONFIG HAS IT, F11 INCLUDED
+            if (SaltyOptions.locked(Chloride.id("fullScreen"))) return;
             switch (ChlorideConfig.fullscreen.attachModeF11.ordinal()) {
                 case 0 -> Borderless.setFullScreenMode(Borderless.Mode.nextOf(ChlorideConfig.fullscreen.mode));
                 case 1 -> Borderless.setFullScreenMode(Borderless.Mode.nextBorderless(ChlorideConfig.fullscreen.mode));
                 case 2 -> Borderless.setFullScreenMode(Borderless.Mode.nextFullscreen(ChlorideConfig.fullscreen.mode));
             }
-            ci.cancel();
         }
     }
 }

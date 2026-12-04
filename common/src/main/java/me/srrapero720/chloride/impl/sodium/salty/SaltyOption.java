@@ -18,8 +18,8 @@ import java.util.function.Supplier;
 public abstract class SaltyOption<V> extends SaltyEntry {
     private final StorageEventHandler storage;
     private final Consumer<V> save;
-    private final V fallback;
     private final Supplier<V> load;
+    private final V fallback;
     private final boolean locked;
     private V applied;
     private V pending;
@@ -35,24 +35,15 @@ public abstract class SaltyOption<V> extends SaltyEntry {
         this.undo();
     }
 
-    /** The value being edited, which the row widgets read and write directly. */
+    /** Returns the value being edited, which the row widgets read and write directly. */
     public V value() {
         return this.pending;
     }
 
+    /** Stages a value, which a locked option refuses. */
     public void value(final V value) {
         if (this.locked) return;
         this.pending = value;
-    }
-
-    /** The value loaded from the binding or last applied by this screen. */
-    public V applied() {
-        return this.copy(this.applied);
-    }
-
-    /** The value configured as this option's default. */
-    public V defaultValue() {
-        return this.copy(this.fallback);
     }
 
     /** True when the loaded value matches the configured default. */
@@ -71,7 +62,13 @@ public abstract class SaltyOption<V> extends SaltyEntry {
         return !this.locked && !Objects.equals(this.pending, this.applied);
     }
 
-    /** Writes the pending value through the binding; the storage handler is flushed by {@link SaltyOptions}. */
+    @Override
+    public void reset() {
+        if (this.locked) return;
+        this.pending = this.copy(this.fallback);
+    }
+
+    // WRITES THE PENDING VALUE THROUGH THE BINDING. THE STORAGE HANDLER IS FLUSHED BY SaltyOptions
     @Nullable
     @Override
     StorageEventHandler apply() {
@@ -83,17 +80,11 @@ public abstract class SaltyOption<V> extends SaltyEntry {
         return this.storage;
     }
 
-    /** Drops the pending value and reads the config again. */
+    // DROPS THE PENDING VALUE AND READS THE CONFIG AGAIN
     @Override
     void undo() {
         this.applied = this.copy(this.load.get());
         this.pending = this.copy(this.applied);
-    }
-
-    @Override
-    public void reset() {
-        if (this.locked) return;
-        this.pending = this.copy(this.fallback);
     }
 
     // THE CONFIG INSTANCE IS NEVER SHARED WITH THE PENDING STATE, OR EDITING WOULD WRITE THROUGH IT
@@ -127,7 +118,7 @@ public abstract class SaltyOption<V> extends SaltyEntry {
             this.radio = radio;
         }
 
-        /** The values this option can take; they are resolved every time the row is built. */
+        /** Returns the values this option can take, resolved every time its row is built. */
         public List<String> entries() {
             return this.entries.get();
         }

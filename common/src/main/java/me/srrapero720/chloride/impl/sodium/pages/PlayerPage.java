@@ -10,9 +10,11 @@ import net.minecraft.network.chat.Component;
 
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.*;
 
-public class PlayerPage {
+/** Options of the Player page. */
+public final class PlayerPage {
     private PlayerPage() {}
 
+    /** Builds the page with its option groups. */
     public static OptionPageBuilder build(final ConfigBuilder b) {
         final var options = Minecraft.getInstance().options;
         final OptionPageBuilder page = b.createOptionPage().setName(Component.translatable("chloride.player"));

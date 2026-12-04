@@ -16,7 +16,8 @@ import net.minecraft.resources.Identifier;
 import java.util.function.BooleanSupplier;
 
 /** Square icon button for an undo or reset action, standing alone or in a trailing slot of an option row. */
-public class OptionActionButton extends AbstractWidget {
+public final class OptionActionButton extends AbstractWidget {
+    /** What the button does. The order is the one of their slots on a row, left to right. */
     public enum Type {
         UNDO(Chloride.id("textures/gui/undo.png")), RESET(Chloride.id("textures/gui/reset.png"));
 
@@ -31,6 +32,7 @@ public class OptionActionButton extends AbstractWidget {
     private final BooleanSupplier shown;
     private final Runnable action;
 
+    /** Creates a standalone action button, which has to be square. */
     public OptionActionButton(final Dim2i dim, final Type type, final BooleanSupplier shown, final Runnable action) {
         super(square(dim));
         this.parent = null;
@@ -53,6 +55,7 @@ public class OptionActionButton extends AbstractWidget {
         return dim;
     }
 
+    // ON A ROW THE BUTTONS TAKE THE TWO RIGHTMOST SLOTS: UNDO FIRST, RESET AGAINST THE EDGE
     @Override
     public int getX() {
         return this.parent == null ? super.getX() : this.parent.getLimitX() - (2 - this.type.ordinal()) * this.getWidth();
@@ -63,12 +66,9 @@ public class OptionActionButton extends AbstractWidget {
         return this.parent == null ? super.getY() : this.parent.getY();
     }
 
+    /** True while the button has something to act on, which is when it draws and takes clicks. */
     public boolean shown() {
         return this.shown.getAsBoolean();
-    }
-
-    public Type type() {
-        return this.type;
     }
 
     @Override
@@ -77,9 +77,7 @@ public class OptionActionButton extends AbstractWidget {
         this.hovered = this.isMouseOver(mouseX, mouseY);
         this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), this.hovered ? Colors.BACKGROUND_HOVER : Colors.BACKGROUND_MEDIUM);
         VideoSettingsScreen.renderIconWithSpacing(graphics, this.type.icon, 0xffffffff, false, this.getX(), this.getY(), this.getHeight(), 2);
-        if (this.isFocused()) {
-            this.drawBorder(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), Colors.BUTTON_BORDER);
-        }
+        if (this.isFocused()) this.drawBorder(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), Colors.BUTTON_BORDER);
     }
 
     @Override

@@ -13,7 +13,7 @@ import java.util.function.Function;
 
 /**
  * Shared settings of Chloride's option types. Instances are added to a Sodium option group like any other
- * option builder; the group stores a placeholder option carrying the name, tooltip and enabled state, while
+ * option builder. The group stores a placeholder option carrying the name, tooltip and enabled state, while
  * the value itself lives on Chloride's side.
  *
  * @param <B> The concrete builder type, so every setter keeps the chain going.

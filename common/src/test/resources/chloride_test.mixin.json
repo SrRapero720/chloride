@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "me.srrapero720.chloride.test.mixin",
+  "plugin": "me.srrapero720.chloride.test.Audit",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "CanaryMixin",
+    "FrameMixin",
+    "GuardMixins$KeyboardMixin",
+    "GuardMixins$MouseMixin",
+    "GuardMixins$DesktopMixin",
+    "ProbeMixins$FogMixin",
+    "ProbeMixins$BackgroundMixin",
+    "ProbeMixins$EntitiesMixin",
+    "ProbeMixins$PieMixin"
+  ]
+}
