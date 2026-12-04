@@ -10,6 +10,8 @@
   "chloride.general.screen.borderless": "Sem Bordas",
   "chloride.general.screen.windowed": "Janela",
 
+  "chloride.general.hotswap": "Hotswap de API gráfica",
+  "chloride.general.hotswap.desc": "Aplica as mudanças de API gráfica e de Tela Cheia Exclusiva ao vivo, reconstruindo a janela e o contexto da GPU no momento (~1-2s de pausa) em vez de exigir reiniciar o jogo.\n\nCom o Iris instalado, mudanças ao vivo a partir de um contexto OpenGL ativo não são possíveis e ainda exigem reiniciar.",
   "chloride.general.screen.borderless.optimization": "Desabilitar otimização Sem Borda",
   "chloride.general.screen.borderless.optimization.desc": "Força a desabilitar as otimizações do modo Sem Borda do driver\n\nIsso conserta o jogo piscar preto ao sair (perceptível tendo múltiplos monitores) mas  você pode sentir uma queda brusca no fps desabilitando elas",
 

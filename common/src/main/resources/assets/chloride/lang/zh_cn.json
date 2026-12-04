@@ -10,6 +10,8 @@
   "chloride.general.screen.borderless": "无边框",
   "chloride.general.screen.windowed": "窗口化",
 
+  "chloride.general.hotswap": "图形 API 热切换",
+  "chloride.general.hotswap.desc": "实时应用图形 API 和独占全屏的更改，就地重建窗口和 GPU 上下文（约 1-2 秒卡顿），无需重启游戏。\n\n安装 Iris 后，无法从活动的 OpenGL 上下文实时切换，仍需重启。",
   "chloride.general.screen.borderless.optimization": "禁用无边框优化",
   "chloride.general.screen.borderless.optimization.desc": "强制禁用驱动程序的无边框优化\n\n修复退出游戏时的黑屏闪烁（在多显示器环境下明显），但禁用后帧率可能会一点程度的有下降。",
 
