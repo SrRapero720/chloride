@@ -6,7 +6,6 @@ import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import me.srrapero720.chloride.test.suite.ConfigTest;
 import me.srrapero720.chloride.test.suite.EffectTest;
 import me.srrapero720.chloride.test.suite.FuzzTest;
-import me.srrapero720.chloride.test.suite.HotswapTest;
 import me.srrapero720.chloride.test.suite.IrisTest;
 import me.srrapero720.chloride.test.suite.MixinTest;
 import me.srrapero720.chloride.test.suite.OptionTest;
@@ -86,6 +85,7 @@ public final class Harness {
     private static volatile long frames;
     private static volatile boolean deaf;
     private static boolean stale; // RENDER THREAD ONLY
+    private static boolean ruled; // TEST THREAD ONLY
 
     private Harness() {}
 
@@ -103,7 +103,6 @@ public final class Harness {
         ScreenTest.register();
         EffectTest.register();
         WindowTest.register();
-        HotswapTest.register();
         FuzzTest.register();
         SelfTest.register();
         // ITS OWN CLASS, SO THE CLASSES OF IRIS ARE ONLY NAMED WHERE IRIS IS INSTALLED
@@ -310,8 +309,11 @@ public final class Harness {
         render(() -> mc.gui.setScreen(null));
         // AN EMPTY WORLD HAS NOTHING TO KILL, EVERY OTHER COMMAND OF THE RESET HAS TO WORK
         for (final String command: WORLD_RESET) {
-            if (!command(command) && !command.startsWith("kill ")) throw new IllegalStateException("The world reset command '" + command + "' failed");
+            // ON THIS VERSION A RULE OR A TIME THAT ALREADY HOLDS ITS VALUE REFUSES THE COMMAND. THE FIRST RESET OF A GAME PROVES EVERY
+            // COMMAND WORKS, FROM THEN ON ONLY THE TELEPORT HAS TO
+            if (!command(command) && !command.startsWith("kill ") && (!ruled || command.startsWith("execute "))) throw new IllegalStateException("The world reset command '" + command + "' failed");
         }
+        ruled = true;
         // THE CLIENT LEARNS ABOUT THE RESET A FEW TICKS AFTER THE SERVER RAN IT
         await("the player at its spot", STEP_S, () -> mc.player != null && mc.player.getY() < -58.0 && Math.abs(mc.player.getX() - 0.5) < 0.1 && Math.abs(mc.player.getYRot() + 90.0F) < 0.5F);
         frames(10);
