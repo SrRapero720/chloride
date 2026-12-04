@@ -58,11 +58,13 @@ public final class ParticleListScreen extends Screen {
         this.search = new EditBox(this.font, (this.width - BUTTON_WIDTH) / 2, SEARCH_Y, BUTTON_WIDTH, BUTTON_HEIGHT, Component.translatable("chloride.particles.list.search"));
         if (previous != null) this.search.setValue(previous.getValue());
         this.search.setResponder(text -> this.list.refresh(text));
-        this.addRenderableWidget(this.search);
+        // THE LIST OF THIS VERSION PAINTS ITS HEADER BAR OVER WHAT WAS DRAWN BEFORE IT: THE BOX KEEPS THE FIRST FOCUS AND IS DRAWN AFTER
+        this.addWidget(this.search);
 
         // THIS VERSION'S SELECTION LIST TAKES (mc, width, height, top, bottom, itemHeight), THE HEIGHT BEING THE SCREEN'S
         this.list = new ParticleList(this.minecraft, this.width, this.height, LIST_Y, this.height - FOOTER_HEIGHT);
         this.addRenderableWidget(this.list);
+        this.addRenderableOnly(this.search);
         this.list.refresh(this.search.getValue());
 
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
