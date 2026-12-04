@@ -4,7 +4,7 @@ import com.google.gson.JsonParser;
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.test.Harness;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
@@ -60,7 +60,7 @@ public final class ConfigTest {
         Harness.test("config.ids", "", "option ids and id lists are written the way the config and the lang files expect", () -> {
             Harness.equal("chloride:fog_on_overworld", Chloride.id("fogOnOverworld").toString(), "the id of fogOnOverworld");
             Harness.equal("chloride:hide_jremi", Chloride.id("hideJREMI").toString(), "the id of hideJREMI");
-            Harness.equal(List.of(ResourceLocation.parse("minecraft:all"), ResourceLocation.parse("minecraft:pig")), ChlorideConfig.toId("minecraft:*", "minecraft:pig"), "an id list with a wildcard");
+            Harness.equal(List.of(Identifier.parse("minecraft:all"), Identifier.parse("minecraft:pig")), ChlorideConfig.toId("minecraft:*", "minecraft:pig"), "an id list with a wildcard");
         });
 
         Harness.test("lang.keys", "", "every language holds the keys of en_us in the same order with the same placeholders", () -> {

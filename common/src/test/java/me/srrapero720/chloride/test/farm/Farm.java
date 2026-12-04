@@ -61,7 +61,7 @@ public final class Farm {
     // THE GAME DIRECTORY THE FARM WIPES ENDS LIKE THIS, SO A RUN POINTED AT THE DIRECTORY OF A PLAYER IS REFUSED
     private static final String DIRECTORY_SUFFIX = "-test";
     // DATA VERSION OF MINECRAFT 1.21.1: THE GAME RUNS EVERY OPTIONS FIX ON A FILE THAT NAMES NONE
-    private static final String OPTIONS_VERSION = "3955";
+    private static final String OPTIONS_VERSION = "4671";
 
     // WHAT A DEV CLIENT OF ANY PROJECT CARRIES IN ITS COMMAND LINE, STARTED BY GRADLE OR BY A FARM. THE GRADLE DAEMONS CARRY NONE OF THEM
     private static final String[] GAME_MARKS = {"-Dfabric.dli.config=", "net.fabricmc.devlaunchinjector", "-Dfml.modFolders=", "net.neoforged.devlaunch",
@@ -357,6 +357,8 @@ public final class Farm {
             Files.createDirectories(config);
             for (final String stale: new String[] {"chloride-client.toml", "sodium-options.json"}) Files.deleteIfExists(config.resolve(stale));
             Files.writeString(config.resolve("iris.properties"), "enableShaders=false\n", StandardCharsets.UTF_8);
+            // NEOFORGE VALIDATES EVERY BLAZE3D CALL IN DEV BY WRAPPING THE DEVICE, WHICH SODIUM AND IRIS CAST AND CRASH ON
+            Files.writeString(config.resolve("neoforge-client.toml"), "enableB3DValidationLayer = false\n", StandardCharsets.UTF_8);
             Files.write(launch.dir.resolve("options.txt"), List.of("version:" + OPTIONS_VERSION, "onboardAccessibility:false", "fullscreen:false", "pauseOnLostFocus:false",
                     "soundCategory_master:0.0", "skipMultiplayerWarning:true", "tutorialStep:none", "narrator:0", "autoJump:false"), StandardCharsets.UTF_8);
 

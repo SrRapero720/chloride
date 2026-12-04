@@ -9,6 +9,7 @@ public final class Probes {
 
     public static volatile int backgrounds; // MENU BACKGROUNDS DRAWN
     public static volatile int pies; // PROFILER CHARTS DRAWN
+    public static volatile String entities; // "E: drawn/total" OF THE LAST FRAME, THE LINE OF THE DEBUG SCREEN
     public static volatile String opened; // LAST FILE OR LINK THE GAME TRIED TO HAND TO THE DESKTOP
 
     private Probes() {}

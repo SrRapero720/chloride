@@ -1,17 +1,20 @@
 package me.srrapero720.chloride.test.mixin;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import me.srrapero720.chloride.test.Probes;
-import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.debugchart.ProfilerPieChart;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.util.profiling.ProfileResults;
+import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.nio.ByteBuffer;
 
 // MEASURING POINTS OF THE TESTS, EACH ONE AWAY FROM THE HOOK IT MEASURES SO A BROKEN HOOK CANNOT HIDE ITSELF
 public class ProbeMixins {
@@ -19,13 +22,24 @@ public class ProbeMixins {
     @Mixin(FogRenderer.class)
     public static class FogMixin {
 
-        // WHAT THE TERRAIN SHADER RECEIVES ONCE THE GAME AND EVERY MOD HAD THEIR SAY
-        @Inject(method = "setupFog", at = @At("TAIL"))
-        private static void inject$fog(final Camera camera, final FogRenderer.FogMode mode, final float distance, final boolean thick, final float partialTick, final CallbackInfo ci) {
-            if (mode != FogRenderer.FogMode.FOG_TERRAIN) return;
-            Probes.fogStart = RenderSystem.getShaderFogStart();
-            Probes.fogEnd = RenderSystem.getShaderFogEnd();
+        // WHAT THE TERRAIN SHADER RECEIVES ONCE THE GAME AND EVERY MOD HAD THEIR SAY. IT FADES OVER TWO RANGES, A SPHERE
+        // AND A CYLINDER, AND THE NEARER ONE IS THE FOG THE PLAYER SEES
+        @Inject(method = "updateBuffer", at = @At("HEAD"))
+        private void inject$fog(final ByteBuffer buffer, final int position, final Vector4f color, final float environmentalStart, final float environmentalEnd,
+                                final float renderDistanceStart, final float renderDistanceEnd, final float skyEnd, final float cloudEnd, final CallbackInfo ci) {
+            Probes.fogStart = Math.min(environmentalStart, renderDistanceStart);
+            Probes.fogEnd = Math.min(environmentalEnd, renderDistanceEnd);
             Probes.fogs++;
+        }
+    }
+
+    @Mixin(LevelRenderer.class)
+    public static class EntitiesMixin {
+
+        // THE GAME FORGETS THE ENTITIES OF A FRAME WHEN IT ENDS, SO THEIR COUNT IS TAKEN RIGHT BEFORE
+        @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/state/LevelRenderState;reset()V"))
+        private void inject$entities(final CallbackInfo ci) {
+            Probes.entities = ((LevelRenderer) (Object) this).getEntityStatistics();
         }
     }
 
@@ -38,12 +52,14 @@ public class ProbeMixins {
         }
     }
 
-    @Mixin(Minecraft.class)
+    @Mixin(ProfilerPieChart.class)
     public static class PieMixin {
+        @Shadow private ProfileResults profilerPieChartResults;
 
-        @Inject(method = "renderFpsMeter", at = @At("HEAD"))
-        private void inject$pie(final GuiGraphics graphics, final ProfileResults results, final CallbackInfo ci) {
-            Probes.pies++;
+        // THE CHART IS ASKED TO DRAW ON EVERY DEBUG SCREEN AND ONLY DOES IT WHILE IT HOLDS RESULTS
+        @Inject(method = "render", at = @At("HEAD"))
+        private void inject$pie(final GuiGraphics graphics, final CallbackInfo ci) {
+            if (this.profilerPieChartResults != null) Probes.pies++;
         }
     }
 }

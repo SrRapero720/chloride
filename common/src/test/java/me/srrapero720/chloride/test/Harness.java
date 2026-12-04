@@ -14,16 +14,14 @@ import me.srrapero720.chloride.test.suite.SelfTest;
 import me.srrapero720.chloride.test.suite.WindowTest;
 import net.caffeinemc.mods.sodium.client.config.ConfigManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -71,7 +69,7 @@ public final class Harness {
     // FLAT WORLD OF THE TESTS: THE GRASS IS AT Y -61 AND THE PLAYER STANDS ON IT LOOKING EAST
     private static final String WORLD = "chloride-test";
     private static final long WORLD_SEED = 20_261_125L;
-    private static final String[] WORLD_RESET = {"gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false", "gamerule doMobLoot false",
+    private static final String[] WORLD_RESET = {"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamerule mob_drops false",
             "time set noon", "weather clear", "kill @e[type=!minecraft:player]", "execute in minecraft:overworld run tp @p 0.5 -60 0.5 -90 0"};
 
     /** True when the farm launched this game. Without a farm the test mod loads and stays idle. */
@@ -301,9 +299,8 @@ public final class Harness {
                     mc.createWorldOpenFlows().openWorld(WORLD, () -> mc.setScreen(new TitleScreen()));
                     return;
                 }
-                final LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
-                mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(WORLD_SEED, false, false),
-                        registry -> registry.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
+                final LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
+                mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(WORLD_SEED, false, false), WorldPresets::createFlatWorldDimensions, new TitleScreen());
             });
             await("the test world", WORLD_S, () -> mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null);
         }
@@ -321,10 +318,7 @@ public final class Harness {
     public static void title() throws Exception {
         final Minecraft mc = Minecraft.getInstance();
         render(WORLD_S, () -> {
-            if (mc.level != null) {
-                mc.level.disconnect();
-                mc.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel")));
-            }
+            if (mc.level != null) mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
             if (!(mc.screen instanceof TitleScreen)) mc.setScreen(new TitleScreen());
         });
         await("the title screen", WORLD_S, () -> mc.level == null && mc.screen instanceof TitleScreen && mc.getOverlay() == null);

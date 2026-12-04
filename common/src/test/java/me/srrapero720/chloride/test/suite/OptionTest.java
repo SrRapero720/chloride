@@ -21,7 +21,7 @@ import net.caffeinemc.mods.sodium.client.config.structure.StatefulOption;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -40,7 +40,7 @@ public final class OptionTest {
     /** Registers the tests of this suite. */
     public static void register() {
         Harness.test("option.ids", "", "no two options of any mod share an id", () -> Harness.render(() -> {
-            final Set<ResourceLocation> seen = new HashSet<>();
+            final Set<Identifier> seen = new HashSet<>();
             final List<String> twice = new ArrayList<>();
             for (final ModOptions mod: ConfigManager.CONFIG.getModOptions()) {
                 for (final Page page: mod.pages()) {
@@ -100,8 +100,8 @@ public final class OptionTest {
         }));
 
         Harness.test("option.locked", "", "an option listed in lockedOptions shows disabled and refuses every change", () -> Harness.render(() -> {
-            final ResourceLocation locked = Chloride.id("fontShadows");
-            final ResourceLocation free = Chloride.id("fastLanguageReload");
+            final Identifier locked = Chloride.id("fontShadows");
+            final Identifier free = Chloride.id("fastLanguageReload");
             ChlorideConfig.lockedOptions = ChlorideConfig.toId(locked.toString());
             SaltyOptions.clear();
             ConfigManager.registerConfigsLate();
@@ -121,7 +121,7 @@ public final class OptionTest {
         Harness.test("option.documented", "", "every option of the mod is listed in SETTINGS.md with its id", () -> {
             // THE GAME OF THE FARM RUNS IN runs/<loader>-test, TWO FOLDERS BELOW THE FILE
             final String settings = Files.readString(Chloride.PLATFORM.gameDir().toAbsolutePath().resolve("../../SETTINGS.md").normalize(), StandardCharsets.UTF_8);
-            final Set<ResourceLocation> seen = new HashSet<>();
+            final Set<Identifier> seen = new HashSet<>();
             final List<String> missing = new ArrayList<>();
             Harness.render(() -> {
                 // CHLORIDE'S OWN STYLE ALSO REGISTERS WHAT SODIUM'S SCREEN CANNOT DRAW: THE LISTS OF IDS AND THE SHADER PACKS PAGE
@@ -132,7 +132,7 @@ public final class OptionTest {
                     for (final Page page: mod.pages()) {
                         for (final OptionGroup group: page.groups()) {
                             for (final Option option: group.options()) {
-                                final ResourceLocation id = Ui.id(option);
+                                final Identifier id = Ui.id(option);
                                 // THE PARTICLE TOGGLES ARE DOCUMENTED AS A PATTERN, THERE IS ONE FOR EVERY PARTICLE OF EVERY MOD
                                 if (!id.getNamespace().equals(Chloride.ID) || id.getPath().startsWith(Particles.OPTION + "/")) continue;
                                 if (seen.add(id) && !settings.contains("`" + id + "`")) missing.add(id + " on " + page.name().getString());
@@ -149,8 +149,8 @@ public final class OptionTest {
         for (final String tags: new String[] {"", Protocol.TAG_WORLD}) {
             final String where = tags.isEmpty() ? "on the title screen" : "inside a world";
             Harness.test(tags.isEmpty() ? "option.roundtrip" : "option.roundtrip.world", tags, "every option of the mod stores another value and its own one back, " + where, () -> {
-                final Map<ResourceLocation, Object> before = new LinkedHashMap<>();
-                final Map<ResourceLocation, Object> staged = new LinkedHashMap<>();
+                final Map<Identifier, Object> before = new LinkedHashMap<>();
+                final Map<Identifier, Object> staged = new LinkedHashMap<>();
                 Harness.render(() -> {
                     ConfigManager.CONFIG.resetAllOptionsFromBindings();
                     for (final StatefulOption<?> option: Ui.options(Chloride.ID)) {
@@ -168,7 +168,7 @@ public final class OptionTest {
                 final List<String> wrong = new ArrayList<>();
                 Harness.render(() -> {
                     for (final StatefulOption<?> option: Ui.options(Chloride.ID)) {
-                        final ResourceLocation id = Ui.id(option);
+                        final Identifier id = Ui.id(option);
                         if (!staged.containsKey(id)) continue;
                         final Object stored = option.getBinding().load();
                         if (!Objects.equals(stored, staged.get(id))) wrong.add(id + " was given " + staged.get(id) + " and holds " + stored);
@@ -181,7 +181,7 @@ public final class OptionTest {
                 Harness.frames(20);
                 Harness.render(() -> {
                     for (final StatefulOption<?> option: Ui.options(Chloride.ID)) {
-                        final ResourceLocation id = Ui.id(option);
+                        final Identifier id = Ui.id(option);
                         if (before.containsKey(id) && !Objects.equals(option.getBinding().load(), before.get(id))) wrong.add(id + " did not go back to " + before.get(id) + ", it holds " + option.getBinding().load());
                     }
                 });

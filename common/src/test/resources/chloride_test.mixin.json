@@ -15,6 +15,7 @@
     "GuardMixins$DesktopMixin",
     "ProbeMixins$FogMixin",
     "ProbeMixins$BackgroundMixin",
+    "ProbeMixins$EntitiesMixin",
     "ProbeMixins$PieMixin"
   ]
 }

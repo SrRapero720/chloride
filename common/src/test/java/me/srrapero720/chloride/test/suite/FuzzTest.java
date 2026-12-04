@@ -21,7 +21,11 @@ import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 import java.nio.file.FileSystemException;
@@ -56,7 +60,7 @@ public final class FuzzTest {
 
             Harness.test("fuzz.options" + suffix, tags, "random option values of every mod are applied in bursts " + where, () -> {
                 final Random random = new Random(Harness.SEED);
-                final Map<ResourceLocation, Object> before = Harness.read(FuzzTest::lock);
+                final Map<Identifier, Object> before = Harness.read(FuzzTest::lock);
                 try {
                     for (int round = 0; round < OPTION_ROUNDS; round++) {
                         final int number = round;
@@ -86,7 +90,7 @@ public final class FuzzTest {
                 final Minecraft mc = Minecraft.getInstance();
                 final Random random = new Random(Harness.SEED);
                 final SettingsScreens.Style[] styles = SettingsScreens.Style.values();
-                final Map<ResourceLocation, Object> before = Harness.read(FuzzTest::lock);
+                final Map<Identifier, Object> before = Harness.read(FuzzTest::lock);
                 try {
                     for (int move = 0; move < SCREEN_MOVES; move++) {
                         final int number = move;
@@ -110,8 +114,9 @@ public final class FuzzTest {
                             if (kind < 5) {
                                 final int button = kind == 4 ? InputConstants.MOUSE_BUTTON_RIGHT : InputConstants.MOUSE_BUTTON_LEFT;
                                 Harness.action("screens #" + number + " click " + button + " at " + x + "," + y);
-                                screen.mouseClicked(x, y, button);
-                                screen.mouseReleased(x, y, button);
+                                final MouseButtonEvent press = new MouseButtonEvent(x, y, new MouseButtonInfo(button, 0));
+                                screen.mouseClicked(press, false);
+                                screen.mouseReleased(press);
                             } else if (kind < 7) {
                                 final double amount = random.nextInt(9) - 4;
                                 Harness.action("screens #" + number + " scroll " + amount + " at " + x + "," + y);
@@ -120,24 +125,26 @@ public final class FuzzTest {
                                 final int key = KEYS[random.nextInt(KEYS.length)];
                                 final int modifiers = MODIFIERS[random.nextInt(MODIFIERS.length)];
                                 Harness.action("screens #" + number + " key " + key + " with " + modifiers);
-                                screen.keyPressed(key, 0, modifiers);
-                                screen.keyReleased(key, 0, modifiers);
+                                final KeyEvent event = new KeyEvent(key, 0, modifiers);
+                                screen.keyPressed(event);
+                                screen.keyReleased(event);
                             } else if (kind == 9) {
                                 final char letter = (char) ('a' + random.nextInt(26));
                                 Harness.action("screens #" + number + " type " + letter);
-                                screen.charTyped(letter, 0);
+                                screen.charTyped(new CharacterEvent(letter, 0));
                             } else if (kind == 10) {
                                 final int width = 1 + random.nextInt(900);
                                 final int height = 1 + random.nextInt(600);
                                 Harness.action("screens #" + number + " resize " + width + "x" + height);
-                                screen.resize(mc, width, height);
+                                screen.resize(width, height);
                             } else if (kind == 11) {
                                 final double toX = random.nextInt(screen.width + 20) - 10;
                                 final double toY = random.nextInt(screen.height + 20) - 10;
                                 Harness.action("screens #" + number + " drag " + x + "," + y + " to " + toX + "," + toY);
-                                screen.mouseClicked(x, y, InputConstants.MOUSE_BUTTON_LEFT);
-                                screen.mouseDragged(toX, toY, InputConstants.MOUSE_BUTTON_LEFT, toX - x, toY - y);
-                                screen.mouseReleased(toX, toY, InputConstants.MOUSE_BUTTON_LEFT);
+                                final MouseButtonInfo left = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0);
+                                screen.mouseClicked(new MouseButtonEvent(x, y, left), false);
+                                screen.mouseDragged(new MouseButtonEvent(toX, toY, left), toX - x, toY - y);
+                                screen.mouseReleased(new MouseButtonEvent(toX, toY, left));
                             } else if (!(screen instanceof final SaltySettingsScreen salty)) {
                                 Harness.action("screens #" + number + " close");
                                 screen.onClose();
@@ -179,11 +186,11 @@ public final class FuzzTest {
     }
 
     // LOCKS THE OPTIONS THAT MOVE THE REAL WINDOW AND REMEMBERS THE VALUE OF EVERY OPTION OF EVERY MOD
-    private static Map<ResourceLocation, Object> lock() {
+    private static Map<Identifier, Object> lock() {
         ChlorideConfig.lockedOptions = List.copyOf(Ui.WINDOW);
         SaltyOptions.clear();
         ConfigManager.registerConfigsLate();
-        final Map<ResourceLocation, Object> before = new LinkedHashMap<>();
+        final Map<Identifier, Object> before = new LinkedHashMap<>();
         for (final StatefulOption<?> option: Ui.options(null)) before.put(Ui.id(option), option.getAppliedValue());
         return before;
     }
@@ -201,7 +208,7 @@ public final class FuzzTest {
     }
 
     // PUTS EVERY OPTION BACK. THE HARNESS ONLY RESTORES THE CONFIG OF THE MOD, AND A FUZZER ALSO CHANGES SODIUM AND THE GAME
-    private static void restore(final Map<ResourceLocation, Object> before) throws Exception {
+    private static void restore(final Map<Identifier, Object> before) throws Exception {
         Harness.settle();
         Harness.render(() -> {
             ConfigManager.CONFIG.resetAllOptionsFromBindings();

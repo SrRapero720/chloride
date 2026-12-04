@@ -20,7 +20,9 @@ import net.caffeinemc.mods.sodium.client.config.structure.Page;
 import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.resources.Identifier;
 
 import java.util.Locale;
 
@@ -36,7 +38,7 @@ public final class ScreenTest {
     /** Registers the tests of this suite. */
     public static void register() {
         // A HARMLESS TOGGLE THAT EVERY STYLE SHOWS, USED WHEREVER A TEST NEEDS A CHANGE TO STAGE
-        final ResourceLocation harmless = Chloride.id("fontShadows");
+        final Identifier harmless = Chloride.id("fontShadows");
 
         for (final SettingsScreens.Style style: SettingsScreens.Style.values()) {
             final String name = style.name().toLowerCase(Locale.ROOT);
@@ -52,10 +54,10 @@ public final class ScreenTest {
                 final Screen screen = Harness.read(() -> Ui.open(style));
                 Harness.frames(2);
                 for (final int[] size: SIZES) {
-                    Harness.render(() -> screen.resize(mc, size[0], size[1]));
+                    Harness.render(() -> screen.resize(size[0], size[1]));
                     Harness.frames(2);
                 }
-                Harness.render(() -> screen.resize(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
+                Harness.render(() -> screen.resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
                 Harness.frames(2);
                 Harness.check(Harness.read(() -> mc.screen == screen), "the screen closed while it was resized");
             });
@@ -67,7 +69,7 @@ public final class ScreenTest {
                 Harness.frames(2);
                 Harness.render(() -> {
                     Ui.search(screen);
-                    for (final char letter: "fog".toCharArray()) screen.charTyped(letter, 0);
+                    for (final char letter: "fog".toCharArray()) screen.charTyped(new CharacterEvent(letter, 0));
                 });
                 Harness.frames(3);
                 final int hits = Harness.read(() -> screen.searchHits().size());
@@ -75,7 +77,7 @@ public final class ScreenTest {
                 Harness.equal("fog", Harness.read(screen::query), "the query after typing");
                 Harness.check(hits > 0, "searching fog found nothing");
                 // THE FIRST ESCAPE CLEARS THE SEARCH, ONLY THE NEXT ONE MAY CLOSE THE SCREEN
-                Harness.check(Harness.read(() -> screen.keyPressed(InputConstants.KEY_ESCAPE, 0, 0)), "escape was not taken by the search");
+                Harness.check(Harness.read(() -> screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, 0, 0))), "escape was not taken by the search");
                 Harness.frames(3);
                 Harness.check(Harness.read(() -> mc.screen == screen && screen.query().isEmpty() && screen.searchHits().isEmpty()), "escape did not clear the search");
             });
@@ -227,10 +229,10 @@ public final class ScreenTest {
                 Harness.frames(1);
             }
             for (final int[] size: SIZES) {
-                Harness.render(() -> screen.resize(mc, size[0], size[1]));
+                Harness.render(() -> screen.resize(size[0], size[1]));
                 Harness.frames(1);
             }
-            Harness.render(() -> screen.resize(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
+            Harness.render(() -> screen.resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
             Harness.frames(2);
             Harness.render(screen::onClose);
             Harness.frames(2);

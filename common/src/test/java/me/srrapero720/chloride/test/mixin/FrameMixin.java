@@ -13,6 +13,8 @@ public class FrameMixin {
 
     @Inject(method = "runTick", at = @At("TAIL"))
     private void inject$frame(final boolean renderLevel, final CallbackInfo ci) {
+        // NOBODY TOUCHES THE GAME DURING THE TESTS, AND A GAME WITHOUT INPUT DRAWS 30 FRAMES A SECOND AFTER A MINUTE
+        if (Harness.deaf()) ((Minecraft) (Object) this).getFramerateLimitTracker().onInputReceived();
         Harness.frame();
     }
 }

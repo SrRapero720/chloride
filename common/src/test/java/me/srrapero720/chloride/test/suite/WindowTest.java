@@ -48,8 +48,8 @@ public final class WindowTest {
             String flag = "fullscreen:?";
             for (final String line: Files.readAllLines(options, StandardCharsets.UTF_8)) if (line.startsWith("fullscreen:")) flag = line;
             // BORDERLESS IS A WINDOW WITHOUT A FRAME THAT OWNS NO MONITOR. A WINDOW THAT OWNS ONE SWITCHED THE VIDEO MODE
-            final boolean[] window = Harness.read(() -> new boolean[] {mc.getWindow().isFullscreen(), GLFW.glfwGetWindowMonitor(mc.getWindow().getWindow()) != 0L,
-                    GLFW.glfwGetWindowAttrib(mc.getWindow().getWindow(), GLFW.GLFW_DECORATED) == GLFW.GLFW_TRUE});
+            final boolean[] window = Harness.read(() -> new boolean[] {mc.getWindow().isFullscreen(), GLFW.glfwGetWindowMonitor(mc.getWindow().handle()) != 0L,
+                    GLFW.glfwGetWindowAttrib(mc.getWindow().handle(), GLFW.GLFW_DECORATED) == GLFW.GLFW_TRUE});
             state = "window fullscreen " + window[0] + ", owns a monitor " + window[1] + ", framed " + window[2] + ", " + flag + ", config " + (stored.find() ? stored.group(1) : "?");
             if (state.equals("window fullscreen " + fullscreen + ", owns a monitor false, framed " + !fullscreen + ", fullscreen:" + fullscreen + ", config " + mode)) return;
         }

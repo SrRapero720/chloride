@@ -15,9 +15,12 @@ import net.caffeinemc.mods.sodium.client.config.structure.Option;
 import net.caffeinemc.mods.sodium.client.config.structure.OptionGroup;
 import net.caffeinemc.mods.sodium.client.config.structure.Page;
 import net.caffeinemc.mods.sodium.client.config.structure.StatefulOption;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.resources.Identifier;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -29,7 +32,7 @@ import java.util.Set;
 /** Moves several tests share over the settings screens and the options behind them. Every method runs on the render thread. */
 public final class Ui {
     // OPTIONS THAT MOVE OR RESIZE THE REAL WINDOW: ONLY THE WINDOW TEST TOUCHES THEM, AND THE FUZZERS LOCK THEM
-    public static final Set<ResourceLocation> WINDOW = Set.of(ResourceLocation.parse("chloride:full_screen"), ResourceLocation.parse("sodium:general.fullscreen_resolution"));
+    public static final Set<Identifier> WINDOW = Set.of(Identifier.parse("chloride:full_screen"), Identifier.parse("sodium:general.fullscreen_resolution"));
 
     // THE SCREEN KEEPS ITS NAVIGATION FOR ITS STYLES, THE TESTS REACH IT THE WAY A TAB BUTTON DOES
     private static final Method SELECT;
@@ -84,12 +87,13 @@ public final class Ui {
 
     /** Presses and releases the left button at a point of the screen. */
     public static void click(final Screen screen, final double x, final double y) {
-        screen.mouseClicked(x, y, 0);
-        screen.mouseReleased(x, y, 0);
+        final MouseButtonEvent press = new MouseButtonEvent(x, y, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
+        screen.mouseClicked(press, false);
+        screen.mouseReleased(press);
     }
 
     /** Returns the id of an option. */
-    public static ResourceLocation id(final Option option) {
+    public static Identifier id(final Option option) {
         return ((OptionAccessor) option).chloride$id();
     }
 

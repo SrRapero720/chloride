@@ -13,7 +13,7 @@ import me.srrapero720.chloride.test.Protocol;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -84,30 +84,29 @@ public final class EffectTest {
             Harness.render(() -> {
                 final Minecraft mc = Minecraft.getInstance();
                 final Camera camera = mc.gameRenderer.getMainCamera();
-                final Vec3 position = camera.getPosition();
+                final Vec3 position = camera.position();
                 final List<Entity> others = new ArrayList<>();
-                for (final Entity entity: mc.level.entitiesForRendering()) if (entity != camera.getEntity()) others.add(entity);
+                for (final Entity entity: mc.level.entitiesForRendering()) if (entity != camera.entity()) others.add(entity);
                 others.sort(Comparator.comparingDouble(entity -> entity.distanceToSqr(position)));
                 for (final int limit: new int[] {0, 1, 2, 5, 12, PIGS - 1, PIGS, 100}) {
                     final List<Entity> nearest = EntityCulling.nearest(mc.level.entitiesForRendering(), camera, limit);
                     final int expected = Math.min(limit, others.size());
                     final double cut = expected == 0 ? -1.0 : others.get(expected - 1).distanceToSqr(position);
                     Harness.equal(expected + 1, nearest.size(), "entities kept with limit " + limit + " of " + others.size());
-                    Harness.check(nearest.contains(camera.getEntity()), "limit " + limit + " dropped the camera entity");
-                    for (final Entity entity: nearest) Harness.check(entity == camera.getEntity() || entity.distanceToSqr(position) <= cut, "limit " + limit + " kept an entity farther than the nearest " + expected);
+                    Harness.check(nearest.contains(camera.entity()), "limit " + limit + " dropped the camera entity");
+                    for (final Entity entity: nearest) Harness.check(entity == camera.entity() || entity.distanceToSqr(position) <= cut, "limit " + limit + " kept an entity farther than the nearest " + expected);
                 }
             });
         });
 
         Harness.test("entity.limit", Protocol.TAG_WORLD, "an entity limit of 5 draws 5 entities and no limit draws more", () -> {
             pigs();
-            final Minecraft mc = Minecraft.getInstance();
             Harness.render(() -> ChlorideConfig.entities.culling.entityLimit = 5);
             Harness.frames(SETTLE_FRAMES);
-            final String limited = Harness.read(mc.levelRenderer::getEntityStatistics);
+            final String limited = Probes.entities;
             Harness.render(() -> ChlorideConfig.entities.culling.entityLimit = 512);
             Harness.frames(SETTLE_FRAMES);
-            final String unlimited = Harness.read(mc.levelRenderer::getEntityStatistics);
+            final String unlimited = Probes.entities;
             final Matcher few = DRAWN.matcher(limited);
             final Matcher all = DRAWN.matcher(unlimited);
             Harness.note(limited + " | " + unlimited);
@@ -118,7 +117,7 @@ public final class EffectTest {
 
         Harness.test("whitelist.live", Protocol.TAG_WORLD, "the culling whitelists follow the config without a restart", () -> Harness.render(() -> {
             final IRenderableEntity pig = (IRenderableEntity) EntityType.PIG;
-            final List<ResourceLocation> entities = ChlorideConfig.entities.culling.entityWhitelist;
+            final List<Identifier> entities = ChlorideConfig.entities.culling.entityWhitelist;
             final boolean first = pig.chloride$whitelisted();
             ChlorideConfig.entities.culling.entityWhitelist = ChlorideConfig.toId("minecraft:pig");
             final boolean second = pig.chloride$whitelisted();
@@ -126,7 +125,7 @@ public final class EffectTest {
             Harness.check(!first && second && !pig.chloride$whitelisted(), "the entity whitelist answered " + first + ", " + second + " listed, " + pig.chloride$whitelisted() + " after");
 
             final IRenderableEntity chest = (IRenderableEntity) BlockEntityType.CHEST;
-            final List<ResourceLocation> tiles = ChlorideConfig.entities.culling.tileEntityWhitelist;
+            final List<Identifier> tiles = ChlorideConfig.entities.culling.tileEntityWhitelist;
             final boolean tileFirst = chest.chloride$whitelisted();
             ChlorideConfig.entities.culling.tileEntityWhitelist = ChlorideConfig.toId("minecraft:*");
             final boolean tileSecond = chest.chloride$whitelisted();
@@ -135,9 +134,9 @@ public final class EffectTest {
         }));
 
         Harness.test("particle.list", Protocol.TAG_WORLD, "the particle list honours modid:all and is replaced, never edited, on every toggle", () -> Harness.render(() -> {
-            final ResourceLocation flame = ResourceLocation.parse("minecraft:flame");
-            final ResourceLocation smoke = ResourceLocation.parse("minecraft:smoke");
-            final ResourceLocation all = ResourceLocation.parse("minecraft:all");
+            final Identifier flame = Identifier.parse("minecraft:flame");
+            final Identifier smoke = Identifier.parse("minecraft:smoke");
+            final Identifier all = Identifier.parse("minecraft:all");
             final IParticleTypeData flameType = (IParticleTypeData) ParticleTypes.FLAME;
             final IParticleTypeData smokeType = (IParticleTypeData) ParticleTypes.SMOKE;
 
@@ -147,15 +146,15 @@ public final class EffectTest {
             Harness.check(Particles.disabled(flame) && Particles.disabled(smoke) && flameType.chloride$disabled() && smokeType.chloride$disabled(), "minecraft:all leaves a vanilla particle on");
 
             // TURNING ONE PARTICLE ON SPLITS THE WILDCARD INTO THE REST OF ITS NAMESPACE, IN A NEW LIST
-            final List<ResourceLocation> wildcard = ChlorideConfig.particles.disabled;
+            final List<Identifier> wildcard = ChlorideConfig.particles.disabled;
             Particles.toggle(flame, true);
-            final List<ResourceLocation> split = ChlorideConfig.particles.disabled;
+            final List<Identifier> split = ChlorideConfig.particles.disabled;
             Harness.check(split != wildcard && wildcard.size() == 1, "the toggle edited the list the config thread may be saving");
             Harness.check(!flameType.chloride$disabled() && smokeType.chloride$disabled() && !split.contains(all), "enabling flame under minecraft:all did not split the wildcard");
             Particles.toggle(flame, true);
             Harness.check(ChlorideConfig.particles.disabled == split, "enabling an enabled particle replaced the list");
             Particles.toggle(flame, false);
-            final List<ResourceLocation> again = ChlorideConfig.particles.disabled;
+            final List<Identifier> again = ChlorideConfig.particles.disabled;
             Harness.check(flameType.chloride$disabled() && again.size() == split.size() + 1, "disabling flame did not add it to the list");
             Particles.toggle(flame, false);
             Harness.check(ChlorideConfig.particles.disabled == again, "disabling a disabled particle replaced the list");

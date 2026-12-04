@@ -2,9 +2,12 @@ package me.srrapero720.chloride.test.mixin;
 
 import me.srrapero720.chloride.test.Harness;
 import me.srrapero720.chloride.test.Probes;
-import net.minecraft.Util;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.MouseHandler;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.util.Util;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,12 +25,12 @@ public class GuardMixins {
     public static class KeyboardMixin {
 
         @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
-        private void inject$dropKey(final long window, final int key, final int scanCode, final int action, final int modifiers, final CallbackInfo ci) {
+        private void inject$dropKey(final long window, final int action, final KeyEvent event, final CallbackInfo ci) {
             if (Harness.deaf()) ci.cancel();
         }
 
         @Inject(method = "charTyped", at = @At("HEAD"), cancellable = true)
-        private void inject$dropChar(final long window, final int codePoint, final int modifiers, final CallbackInfo ci) {
+        private void inject$dropChar(final long window, final CharacterEvent event, final CallbackInfo ci) {
             if (Harness.deaf()) ci.cancel();
         }
     }
@@ -35,8 +38,8 @@ public class GuardMixins {
     @Mixin(MouseHandler.class)
     public static class MouseMixin {
 
-        @Inject(method = "onPress", at = @At("HEAD"), cancellable = true)
-        private void inject$dropPress(final long window, final int button, final int action, final int modifiers, final CallbackInfo ci) {
+        @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
+        private void inject$dropPress(final long window, final MouseButtonInfo button, final int action, final CallbackInfo ci) {
             if (Harness.deaf()) ci.cancel();
         }
 
