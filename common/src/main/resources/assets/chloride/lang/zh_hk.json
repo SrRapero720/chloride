@@ -6,6 +6,7 @@
 
   "chloride.general.screen.desc": "視窗化 - 遊戲將在一個小視窗中顯示。\n無邊框 - 遊戲將全螢幕顯示、將幀率鎖定到你顯示器的重新整理率，但允許你隨便切換到其他視窗。\n全螢幕 - 遊戲將以原生全螢幕模式顯示。",
   "chloride.general.screen.fullscreen": "全螢幕",
+  "chloride.general.screen.exclusive_fullscreen": "獨佔全螢幕",
   "chloride.general.screen.borderless": "無邊框",
   "chloride.general.screen.windowed": "視窗化",
 
