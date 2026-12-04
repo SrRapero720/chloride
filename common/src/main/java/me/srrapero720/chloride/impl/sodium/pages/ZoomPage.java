@@ -12,9 +12,11 @@ import net.minecraft.network.chat.MutableComponent;
 
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.*;
 
-public class ZoomPage {
+/** Options of the Zoom page. */
+public final class ZoomPage {
     private ZoomPage() {}
 
+    /** Builds the page with its option groups. */
     public static OptionPageBuilder build(final ConfigBuilder b) {
         final OptionPageBuilder page = b.createOptionPage().setName(Component.translatable("chloride.zoom"));
 

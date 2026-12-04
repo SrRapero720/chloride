@@ -14,6 +14,7 @@ import java.nio.file.Path;
 public class FastBlocks {
     private static final boolean CHESTS_USABLE = !Chloride.installed("enhancedblockentities");
 
+    /** True unless Enhanced Block Entities is installed, which already replaces the chest renderer. */
     public static boolean canUseOnChests() {
         return CHESTS_USABLE;
     }

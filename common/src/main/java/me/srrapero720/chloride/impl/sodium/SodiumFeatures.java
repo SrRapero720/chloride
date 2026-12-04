@@ -11,21 +11,29 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.Locale;
 import java.util.function.Function;
 
-public class SodiumFeatures {
+/** Pieces the option pages share: the mod logo, the storage handlers and the value formatters. */
+public final class SodiumFeatures {
     public static final ResourceLocation LOGO = ResourceLocation.fromNamespaceAndPath(Chloride.ID, "textures/gui/logo.png");
+
+    // STORAGE
     public static final StorageEventHandler STORAGE = ChlorideConfig::write;
     public static final StorageEventHandler VANILLA_STORAGE = () -> Minecraft.getInstance().options.save();
 
-    public static <E extends Enum<E>> Function<E, Component> enumNames(final String translation) {
-        return e -> Component.translatable(translation + "." + e.name().toLowerCase(Locale.ROOT));
-    }
-
+    // FORMATTERS
     public static final ControlValueFormatter VOID_HORIZON = v -> v == 63.0f ? Component.translatable("chloride.world.void_horizon.vanilla") : Component.literal(String.valueOf(v));
     public static final ControlValueFormatter NUMBER = v -> Component.literal(String.valueOf(v));
     public static final ControlValueFormatter PERCENT = v -> Component.literal(v + "%");
     public static final ControlValueFormatter BLOCKS = v -> Component.literal(v + " blocks");
 
+    private SodiumFeatures() {}
+
+    /** Creates a formatter that writes {@code suffix} right after the value. */
     public static ControlValueFormatter suffix(final String suffix) {
         return v -> Component.literal(v + suffix);
+    }
+
+    /** Creates the name provider of an enum option, whose constants are translated as {@code translation.<lower case name>}. */
+    public static <E extends Enum<E>> Function<E, Component> enumNames(final String translation) {
+        return e -> Component.translatable(translation + "." + e.name().toLowerCase(Locale.ROOT));
     }
 }

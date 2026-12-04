@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="$fmlrange"
+license="$modlicense"
+
+[[mixins]]
+    config="${modid}_test.$mixin_file_suffix"
+
+# THE IN-GAME TESTS OF THE MOD. ONLY THE testClient RUN LOADS THIS, NO JAR EVER CARRIES IT
+[[mods]]
+    modId="${modid}_test"
+    version="$modversion"
+    displayName="$modname Tests"
+    authors="$modauthor"
+    description='''In-game tests of $modname'''
+
+[[dependencies.${modid}_test]]
+    modId="$modid"
+    type="required"
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="CLIENT"

@@ -32,3 +32,6 @@ dependencies {
     compileOnly("dev.ryanhcode.sable:sable-neoforge-$mcversion:$sableversion") { transitive = false }
     compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-$mcversion:$sablecompanionversion") { transitive = false }
 }
+
+// THE SHARED IN-GAME TESTS SEE WHAT THE SHARED SOURCES SEE. NO TASK OF build COMPILES THEM, testFarm DOES
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath

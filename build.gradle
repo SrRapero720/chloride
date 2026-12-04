@@ -1,4 +1,5 @@
 import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
 
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -40,6 +41,13 @@ subprojects {
 
     java.toolchain.languageVersion = JavaLanguageVersion.of(javaversion as int)
     tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+    // THE TESTS RUN INSIDE A GAME THROUGH testFarm, SO build NEITHER COMPILES NOR RUNS THEM
+    tasks.named('test', Test) {
+        enabled = false
+        testClassesDirs = files()
+        classpath = files()
+    }
 
     // EVERY REPOSITORY NAMES THE GROUPS IT SERVES, SO NO DEPENDENCY OF ANOTHER ONE GETS ASKED TO IT
     repositories {
@@ -120,6 +128,7 @@ subprojects {
 // EVERY LOADER COMPILES THE COMMON SOURCES INTO ITS OWN JAR, SO MIXINS FOLLOW THE MAPPINGS OF THAT LOADER
 configure(loaders) {
     apply plugin: 'me.modmuss50.mod-publish-plugin'
+    apply plugin: 'maven-publish'
 
     def loader = name
     def title = loader.toUpperCase()
@@ -130,7 +139,7 @@ configure(loaders) {
     sourceSets.main.java.srcDir rootProject.file('common/src/main/java')
     sourceSets.main.resources.srcDir rootProject.file('common/src/main/resources')
 
-    processResources {
+    tasks.withType(ProcessResources).configureEach {
         inputs.properties(resourceProperties)
         filesMatching(['META-INF/mods.toml', 'pack.mcmeta', 'custom_packs/**/pack.mcmeta']) {
             // A BACKSLASH OF THE FILE STAYS A BACKSLASH INSTEAD OF STARTING AN ESCAPE OF THE TEMPLATE ENGINE
@@ -138,7 +147,71 @@ configure(loaders) {
         }
     }
 
+    // ==== IN-GAME TESTS ====
+    // THE TEST SOURCE SET IS A SECOND MOD ONLY THE runTestClient RUN LOADS: THE SHARED TESTS OF common PLUS THE GLUE OF THIS LOADER
+    sourceSets.test {
+        java.srcDir rootProject.file('common/src/test/java')
+        resources.srcDir rootProject.file('common/src/test/resources')
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+
+    // THE WORKFLOWS HAVE NO DISPLAY, A CLIENT CANNOT OPEN ITS WINDOW THERE
+    def display = !providers.environmentVariable('CI').present
+    def launchFile = layout.buildDirectory.file('testfarm/launch.txt')
+    def farmClass = testfarmclass
+    def repository = rootDir
+    // FORGEGRADLE REGISTERS runTestClient, THE client RUN OVER THE TEST SOURCE SET, ONCE THE PROJECT IS EVALUATED. THE TASKS BELOW
+    // ONLY NAME IT, NOBODY ASKS FOR IT BEFORE IT EXISTS
+    afterEvaluate {
+        def exportPath = "$path:exportTestLaunch".toString()
+        boolean[] exporting = [false], busy = [false]
+        gradle.taskGraph.whenReady { exporting[0] = it.hasTask(exportPath) }
+        // FORGEGRADLE ONLY WORKS OUT HOW THE GAME STARTS INSIDE ITS RUN TASK. WHILE THE LAUNCH IS EXPORTED, THE TASK WRITES IT DOWN
+        // WHEN JAVA ASKS FOR ITS LAST ARGUMENTS AND ANSWERS --version, SO THAT JVM ENDS WITHOUT STARTING THE GAME
+        tasks.matching { it.name == 'runTestClient' }.configureEach { JavaExec task ->
+            task.jvmArgumentProviders.add({
+                // allJvmArgs ASKS THIS PROVIDER AGAIN
+                if (!exporting[0] || busy[0]) return []
+                busy[0] = true
+                try {
+                    def lines = ["java=${task.javaLauncher.get().executablePath.asFile}", "dir=$task.workingDir", "main=${task.mainClass.get()}"]
+                    task.allJvmArgs.each { lines << "jvm=$it" }
+                    task.classpath.files.each { lines << "cp=$it" }
+                    task.args.each { lines << "arg=$it" }
+                    // THE TASK HOLDS THE WHOLE ENVIRONMENT OF THE DAEMON, ONLY WHAT THE RUN ADDS OR CHANGES IS ITS OWN
+                    task.environment.findAll { key, value -> System.getenv(key as String) != value?.toString() }.each { key, value -> lines << "env=$key=$value" }
+                    launchFile.get().asFile.parentFile.mkdirs()
+                    launchFile.get().asFile.setText(lines.join('\n'), 'UTF-8')
+                } finally {
+                    busy[0] = false
+                }
+                ['--version']
+            } as CommandLineArgumentProvider)
+        }
+        tasks.register('exportTestLaunch') {
+            group = 'verification'
+            description = "Writes how the $loader test client starts, so the farm launches and stops the game by itself"
+            onlyIf('a display is needed') { display }
+            dependsOn 'runTestClient'
+            outputs.file launchFile
+            outputs.upToDateWhen { false }
+        }
+        tasks.register('testFarm', JavaExec) {
+            group = 'verification'
+            description = "Runs the in-game tests of the $loader client, --args=\"--help\" prints its options"
+            onlyIf('a display is needed') { display }
+            dependsOn 'exportTestLaunch'
+            classpath = sourceSets.test.output
+            mainClass = farmClass
+            systemProperty 'testfarm.loader', loader
+            systemProperty 'testfarm.root', repository
+            systemProperty 'testfarm.launch', launchFile.get().asFile
+        }
+    }
+
     jar {
+        from rootProject.file('LICENSE.md')
         manifest.attributes('Specification-Title': modid, 'Specification-Vendor': modauthor, 'Specification-Version': modversion,
                 'Implementation-Title': modname, 'Implementation-Version': modversion, 'Implementation-Vendor': modauthor)
     }
@@ -167,6 +240,14 @@ configure(loaders) {
             requires('embeddium')
             incompatible('smooth-skies', 'cubes-without-borders')
         }
+    }
+
+    // JITPACK SERVES THIS PUBLICATION, ONE LOADER PER TAG (jitpack.yml). IT CARRIES NO DEPENDENCIES: A MOD THAT COMPILES
+    // AGAINST THE JAR ALREADY HAS MINECRAFT AND SODIUM
+    publishing.publications.register(modid, MavenPublication) {
+        artifactId = "$modid-$loader"
+        version = "$mcversion-$modversion"
+        artifact publishMods.file
     }
 }
 
@@ -210,7 +291,8 @@ def userAgent = "$githubRepository/$modversion"
 ].each { Map page ->
     // EVERY HEADER AND COOKIE TAKES ITS VALUE FROM THE SECRET IT NAMES
     Map<String, String> secrets = page.headers + page.cookies
-    def values = secrets.collectEntries { name, secret -> [name, providers.environmentVariable(secret)] }
+    // A VALUE SAVED WITH A LINE BREAK WOULD SHOW UP WHOLE IN THE ERROR OF THE HEADER IT BREAKS
+    def values = secrets.collectEntries { name, secret -> [name, providers.environmentVariable(secret).map { it.trim() }] }
     tasks.register("sync${page.store}Description") {
         group = 'publishing'
         description = "Replaces the $page.store project description with README.md"
@@ -237,6 +319,94 @@ def userAgent = "$githubRepository/$modversion"
     }
 }
 
+// ==== DISCORD ANNOUNCEMENT ====
+// THE RELEASE WORKFLOW ANNOUNCES A VERSION ONCE EVERY BRANCH IS OUT. A CURSEFORGE FILE ID ONLY COMES BACK FROM ITS UPLOAD,
+// SO THE GITHUB RELEASE OF EACH MINECRAFT VERSION KEEPS THE ONES OF ITS LOADERS AS ITS curseforge.json ASSET (publish.yml)
+def announceVersion = modversion
+def announceProject = modrinthid
+def announceRoles = discordroles.tokenize(',')*.trim()
+def announceReleases = releasebranches.tokenize(',').size() + 1
+// THE CHANGELOG HEADER OF THE VERSION TITLES THE ANNOUNCEMENT, NULL WHEN THE CHANGELOG IS EMPTY
+def announceTitle = changelogText.readLines()[0]
+def announceChangelog = changelogText.readLines().drop(1).join('\n')
+// LOADER EMOJIS OF THE DISCORD SERVER, IN THE ORDER THE STORE LINES LIST THEM. A LOADER WITHOUT ONE SHOWS ITS NAME
+def announceEmojis = [forge: '<:forge_gray:1331791397635887224>', neoforge: '<:neoforge_gray:1331791467802398793>', fabric: '<:fabric_gray:1331791516343206020>']
+// JITPACK SERVES github.com/OWNER/NAME AS com.github.OWNER:NAME, AND THE TAG OF EACH LOADER IS ITS VERSION
+def announceMaven = loaders.collect { "- ${it.name.toUpperCase()}: ``com.github.${githubRepository.replace('/', ':')}:$modversion-$it.name-$mcversion``".toString() }
+def discordWebhook = providers.environmentVariable('DISCORD_WEBHOOK').map { it.trim() }
+def githubToken = providers.environmentVariable('GITHUB_TOKEN')
+tasks.register('announceDiscord') {
+    group = 'publishing'
+    description = 'Posts the release on Discord with the store links of every Minecraft version and the changelog'
+    doLast {
+        if (!discordWebhook.getOrElse('')) throw new GradleException('Missing DISCORD_WEBHOOK')
+        if (!announceTitle) throw new GradleException('CHANGELOG.md has no header for this version')
+        def client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build()
+        def json = { String uri ->
+            def request = HttpRequest.newBuilder(URI.create(uri)).header('User-Agent', userAgent).timeout(Duration.ofMinutes(1))
+            // THE TOKEN ONLY LIFTS THE RATE LIMIT OF THE GITHUB API, THE RELEASE ASSETS ARE PUBLIC
+            if (githubToken.getOrElse('') && uri.startsWith('https://api.github.com/')) request.header('Authorization', "Bearer ${githubToken.get()}")
+            def response = client.send(request.build(), HttpResponse.BodyHandlers.ofString())
+            if (response.statusCode() >= 300) throw new GradleException("$uri answered ${response.statusCode()}")
+            new JsonSlurper().parseText(response.body())
+        }
+
+        // EVERY BRANCH PUBLISHED ITS OWN RELEASE <mcversion>-<modversion>, SO THE TAGS OF THIS VERSION NAME THE MINECRAFT VERSIONS
+        def suffix = "-$announceVersion".toString()
+        def releases = (json("https://api.github.com/repos/$githubRepository/releases?per_page=100") as List<Map>).findAll { it.tag_name.endsWith(suffix) }
+        if (releases.size() != announceReleases) throw new GradleException("Found ${releases.size()} releases of $announceVersion instead of $announceReleases")
+        // 1.21.11 GOES AFTER 1.21.2, SO THE MINECRAFT VERSIONS ARE ORDERED NUMBER BY NUMBER
+        releases.sort { (it.tag_name - suffix).tokenize('.')*.padLeft(4, '0').join() }
+        Map<String, List<String>> curseforge = [:], modrinth = [:]
+        for (final Map published: releases) {
+            String minecraft = published.tag_name - suffix
+            def asset = published.assets.find { it.name == 'curseforge.json' }
+            if (asset == null) throw new GradleException("The release $published.html_url has no curseforge.json")
+            (json(asset.browser_download_url) as Map<String, Object>).each { loader, id ->
+                curseforge.get(loader, []) << "[$minecraft](https://mods.cf/f/$id)".toString()
+                // THE VERSION NUMBER OF A MODRINTH UPLOAD IS THE VERSION OF ITS LOADER PROJECT
+                modrinth.get(loader, []) << "[$minecraft](https://modrinth.com/mod/$announceProject/version/${loader.toUpperCase()}-mc$minecraft-v$announceVersion)".toString()
+            }
+        }
+        // ONE LINE PER STORE: EVERY LOADER WITH THE MINECRAFT VERSIONS IT WAS PUBLISHED FOR
+        def store = { Map<String, List<String>> links ->
+            '- ' + (announceEmojis.keySet() + links.keySet()).findAll { links[it] }.collect { "${announceEmojis[it] ?: it.toUpperCase()} (${links[it].join(' | ')})" }.join(' ')
+        }
+        def title = announceTitle + (announceRoles ? " || ${announceRoles.collect { "<@&$it>" }.join(' and ')}" : '')
+        def lines = [title, '', '## <:curseforge:1184554976534601758> CURSEFORGE', store(curseforge), '## <:modrinth:1184404987300827207> MODRINTH', store(modrinth),
+                     '## 🚀 JITPACK MAVEN', *announceMaven, '', '# 🗒️  CHANGELOG', announceChangelog]
+
+        // DISCORD REFUSES A MESSAGE PAST 2000 CHARACTERS, SO THE ANNOUNCEMENT GOES IN AS MANY AS IT NEEDS, CUT BETWEEN LINES AND
+        // NEVER BETWEEN AN ENTRY AND ITS INDENTED SUB-ENTRIES
+        List<String> items = []
+        for (final String line: lines.join('\n').readLines()) {
+            if (line.startsWith('  ') && items) items[-1] += '\n' + line
+            else items << line
+        }
+        List<String> messages = ['']
+        for (final String item: items) {
+            if (messages[-1] && messages[-1].length() + 1 + item.length() > 2_000) messages << item
+            else messages[-1] = messages[-1] ? messages[-1] + '\n' + item : item
+        }
+
+        // FLAG 4 DROPS THE LINK PREVIEWS, AND ONLY THE FIRST MESSAGE PINGS THE ANNOUNCED ROLES
+        messages.eachWithIndex { String text, int index ->
+            def payload = JsonOutput.toJson([content: text, flags: 4, allowed_mentions: [parse: [], roles: index == 0 ? announceRoles : []]])
+            def post = HttpRequest.newBuilder(URI.create(discordWebhook.get() + '?wait=true'))
+                    .header('Content-Type', 'application/json')
+                    .header('User-Agent', userAgent)
+                    .timeout(Duration.ofMinutes(1))
+                    .POST(HttpRequest.BodyPublishers.ofString(payload))
+            def response = client.send(post.build(), HttpResponse.BodyHandlers.ofString())
+            if (response.statusCode() >= 300) throw new GradleException("Discord refused part ${index + 1} of ${messages.size()} of the announcement with ${response.statusCode()}: ${response.body().take(500)}")
+            logger.lifecycle("Announced $announceVersion on Discord, part ${index + 1} of ${messages.size()} as message ${new JsonSlurper().parseText(response.body()).id}")
+            // A WEBHOOK ONLY TAKES SOME MESSAGES IN A ROW. ITS ANSWER SAYS WHEN NONE IS LEFT AND THE SECONDS UNTIL MORE ARE
+            if (response.headers().firstValue('X-RateLimit-Remaining').orElse('') == '0')
+                Thread.sleep(((response.headers().firstValue('X-RateLimit-Reset-After').orElse('1') as double) * 1_000) as long)
+        }
+    }
+}
+
 // ==== MAINTENANCE ====
 // NORMALIZE ENHANCED-FOR COLONS IN JAVA SOURCES
 def javaSources = fileTree(dir: projectDir, include: '*/src/**/*.java')
@@ -258,5 +428,115 @@ tasks.register('removeSemicolonSpace') {
             file.write(updated, 'UTF-8')
         }
         println 'Done.'
+    }
+}
+
+// JAVADOC IS FOR THE PUBLIC SURFACE: PRIVATE AND PACKAGE-PRIVATE MEMBERS TAKE PLAIN COMMENTS, PUBLIC METHODS NEED ONE.
+// OVERRIDES, CONSTRUCTORS, MIXIN MEMBERS AND WHATEVER SITS INSIDE A TYPE THAT IS NOT PUBLIC STAY OUT OF THE SECOND RULE
+tasks.register('javadocsCheck') {
+    group = 'verification'
+    description = 'Lists private or package-private members with Javadoc and public methods without it'
+    def root = rootDir.toPath()
+    doLast {
+        def modifiers = /(?:(?:public|protected|private|static|final|abstract|default|sealed|non-sealed|synchronized|native|strictfp)\s+)*/
+        def typePattern = ~/^($modifiers)(class|interface|enum|record|@interface)\s+(\w+)/
+        def methodPattern = ~/^($modifiers)(?:<[^>]+>\s+)?[\w.<>\[\]?,& ]+?\s+(\w+)\s*\(/
+        def fieldPattern = ~/^($modifiers)[\w.<>\[\]?, ]+?\s+\w+\s*(?:=|;)/
+        def access = { String found, boolean inInterface ->
+            found.contains('public') ? 'public' : found.contains('protected') ? 'protected' : found.contains('private') ? 'private'
+                    : inInterface ? 'public' : 'package-private'
+        }
+        def exempt = ['Override', 'Inject', 'Accessor', 'Invoker', 'Shadow', 'Overwrite', 'Redirect', 'ModifyVariable', 'ModifyArg',
+                      'ModifyReturnValue', 'ModifyExpressionValue', 'WrapOperation', 'WrapWithCondition', 'WrapMethod', 'SubscribeEvent']
+        def candidates = []
+        javaSources.each { file ->
+            // ONE ENTRY PER TYPE THE LINE IS INSIDE OF: THE BRACE DEPTH OF ITS BODY AND WHAT ITS MEMBERS INHERIT FROM IT
+            def types = []
+            def annotations = []
+            int depth = 0, parens = 0
+            boolean documented = false, comment = false, javadoc = false
+            file.readLines('UTF-8').eachWithIndex { String raw, int i ->
+                def line = raw.trim()
+                if (comment) {
+                    if (line.contains('*/')) {
+                        comment = false
+                        documented = javadoc
+                    }
+                    return
+                }
+                if (line.startsWith('/*')) {
+                    javadoc = line.startsWith('/**')
+                    if (line.contains('*/')) documented = javadoc
+                    else comment = true
+                    return
+                }
+                if (line.startsWith('//')) return
+                if (line.isEmpty()) {
+                    documented = false
+                    return
+                }
+
+                // STRING CONTENTS AND TRAILING COMMENTS WOULD COUNT AS BRACES AND DECLARATIONS
+                def code = line.replaceAll(/"(?:\\.|[^"\\])*"/, '""').replaceAll(/'(?:\\.|[^'\\])'/, "' '").replaceAll('//.*$', '').trim()
+                // ANNOTATIONS LEAD THE DECLARATION, ON ITS LINE OR ON THE ONES ABOVE, AND MAY SPAN SEVERAL LINES
+                while (parens > 0 || code.startsWith('@') && !code.startsWith('@interface')) {
+                    int at = 0
+                    if (parens == 0) {
+                        def name = (code =~ /^@([\w.]+)/)[0][1] as String
+                        annotations << name.tokenize('.').last()
+                        at = name.length() + 1
+                        if (at >= code.length() || code.charAt(at) != ('(' as char)) {
+                            code = code.substring(at).trim()
+                            continue
+                        }
+                    }
+                    for (; at < code.length(); at++) {
+                        def c = code.charAt(at)
+                        if (c == ('(' as char)) parens++
+                        else if (c == (')' as char) && --parens == 0) break
+                    }
+                    code = parens > 0 ? '' : code.substring(at + 1).trim()
+                    if (parens > 0) break
+                }
+                if (code.isEmpty()) return
+
+                def owner = types ? types.last() : null
+                if (owner ? depth == owner.depth : depth == 0) {
+                    def where = "${root.relativize(file.toPath()).toString().replace('\\', '/')}:${i + 1}"
+                    def inInterface = owner != null && owner.isInterface
+                    def type = code =~ typePattern
+                    def method = code =~ methodPattern
+                    def field = code =~ fieldPattern
+                    if (type.find()) {
+                        def level = access(type.group(1), inInterface)
+                        if (documented && level in ['private', 'package-private']) candidates << "$where  Javadoc on a $level type: ${type.group(3)}"
+                        types << [depth: depth + 1, name: type.group(3), isInterface: type.group(2) in ['interface', '@interface'],
+                                  surface: level == 'public' && (owner == null || owner.surface), mixin: 'Mixin' in annotations || (owner != null && owner.mixin)]
+                    } else if (method.find() && !(method.group(2) in ['if', 'for', 'while', 'switch', 'catch', 'synchronized', 'return', 'new'])) {
+                        // A CONSTRUCTOR HAS NO RETURN TYPE, SO ITS MODIFIERS END UP WHERE THE PATTERN EXPECTS ONE
+                        def level = access(code.substring(0, method.start(2)), inInterface)
+                        def constructor = owner != null && method.group(2) == owner.name
+                        if (documented && level in ['private', 'package-private']) candidates << "$where  Javadoc on a $level method: ${method.group(2)}"
+                        else if (!documented && level == 'public' && !constructor && owner != null && owner.surface && !owner.mixin && !annotations.any { it in exempt })
+                            candidates << "$where  public method without Javadoc: ${method.group(2)}"
+                    } else if (field.find()) {
+                        def level = access(field.group(1), inInterface)
+                        if (documented && level in ['private', 'package-private']) candidates << "$where  Javadoc on a $level field"
+                    }
+                }
+                documented = false
+                annotations.clear()
+                code.each { String c ->
+                    if (c == '{') depth++
+                    else if (c == '}') {
+                        depth--
+                        if (types && depth < types.last().depth) types.removeLast()
+                    }
+                }
+            }
+        }
+        candidates.each { println it }
+        println "${candidates.size()} candidate(s)"
+        if (candidates) throw new GradleException("javadocsCheck found ${candidates.size()} candidate(s)")
     }
 }

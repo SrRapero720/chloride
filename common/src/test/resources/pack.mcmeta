@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "description": "$modname in-game tests",
+    "pack_format": $modpackformat
+  }
+}

@@ -13,9 +13,11 @@ import net.minecraft.resources.ResourceLocation;
 
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.STORAGE;
 
-public class ParticlesPage {
+/** Options of the Particles page. */
+public final class ParticlesPage {
     private ParticlesPage() {}
 
+    /** Builds the page with its option groups. */
     public static OptionPageBuilder build(final ConfigBuilder b) {
         final OptionPageBuilder page = b.createOptionPage().setName(Component.translatable("chloride.particles"));
 
@@ -54,7 +56,8 @@ public class ParticlesPage {
         if (SettingsScreens.extended()) {
             final OptionGroupBuilder group = b.createOptionGroup().setName(Component.translatable("chloride.particles.list"));
             for (final ResourceLocation id: BuiltInRegistries.PARTICLE_TYPE.keySet().stream().sorted().toList()) {
-                group.addOption(b.createBooleanOption(id)
+                // AN ID OF ITS OWN, THE PARTICLE ID COULD BE THE OPTION ID OF THE MOD THAT ADDS THE PARTICLE
+                group.addOption(b.createBooleanOption(Chloride.id(Particles.OPTION, id))
                         .setName(Component.literal(id.toString()))
                         .setTooltip(Component.translatable("chloride.particles.toggle.desc"))
                         .setStorageHandler(STORAGE)

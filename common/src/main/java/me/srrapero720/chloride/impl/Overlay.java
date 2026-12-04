@@ -64,6 +64,7 @@ public class Overlay {
     private static boolean avgFilled = false;
     private static int avgIndex = 0;
 
+    /** Adds an FPS sample to the ring buffer the average is taken from. */
     public static void pushAvgFps(final int value) {
         if (avgIndex == avgCount.length) {
             avgIndex = 0;
@@ -77,6 +78,7 @@ public class Overlay {
         avgCount[avgIndex++] = value;
     }
 
+    /** Returns the average of the FPS samples held. */
     public static int calculateAverage() {
         int times = 0;
         for (final int i: avgCount) {
@@ -357,6 +359,7 @@ public class Overlay {
         return (int) (1 / ((double) maxNS / 1000000000));
     }
 
+    /** Returns the color of an FPS value, in red tones as it gets low. */
     public static ChatFormatting colorByLow(final int usage) {
         return ((usage < 9) ? ChatFormatting.DARK_RED
                 : (usage < 16) ? ChatFormatting.RED
@@ -364,6 +367,7 @@ public class Overlay {
                 : ChatFormatting.RESET);
     }
 
+    /** Returns the color of a usage percent, in red tones as it gets high. */
     public static ChatFormatting colorByPercent(final int usage) {
         return ((usage >= 100) ? ChatFormatting.DARK_RED
                 : (usage >= 90) ? ChatFormatting.RED
@@ -371,10 +375,7 @@ public class Overlay {
                 : ChatFormatting.RESET);
     }
 
-    // JAVA USES STUPID AND CONFUSING NAMES
-    // max memory is the assigned memory (ej: -Xmx8G)
-    // total memory is the allocated memory (normally isn't much)
-    // used memory needs to be calculated using total memory - free memory, same with percent
+    /** Returns the heap in use, in bytes: what the JVM allocated minus what is free inside it. */
     public static long ramUsed() {
         return Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
     }
@@ -383,6 +384,7 @@ public class Overlay {
     public enum FPS {
         OFF, SIMPLE, ADVANCED;
 
+        /** True when the FPS overlay is off. */
         public boolean off() {
             return this == OFF;
         }
@@ -397,17 +399,24 @@ public class Overlay {
     public enum CoordsMode {
         OFF, SIMPLE, ROTATION, FACING, ALL;
 
+        /** True when the coordinates are shown. */
         public boolean visible() { return this != OFF; }
+        /** True when the rotation is shown. */
         public boolean rotation() { return this == ROTATION || this == ALL; }
+        /** True when the facing is shown. */
         public boolean facing() { return this == FACING || this == ALL; }
+        /** True when the rotation or the facing is shown. */
         public boolean extended() { return this != OFF && this != SIMPLE; }
     }
 
     public enum FPSDetails {
         OFF, ALL, GPU_ONLY, RAM_ONLY;
 
+        /** True when the memory usage is shown. */
         public boolean ram() { return this == RAM_ONLY || this == ALL; }
+        /** True when the GPU usage is shown. */
         public boolean gpu() { return this == GPU_ONLY || this == ALL; }
+        /** True when no system detail is shown. */
         public boolean off() { return this == OFF; }
     }
 

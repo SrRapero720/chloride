@@ -1,0 +1,11 @@
+# BUILDS THE JARS JITPACK SERVES TO THE MODS THAT COMPILE AGAINST CHLORIDE
+jdk:
+  - openjdk21
+# THE SWITCH THE WORKFLOWS BUILD WITH: MODDEVGRADLE SKIPS RECOMPILING MINECRAFT AND NO TEST CLIENT IS SET UP
+env:
+  CI: "true"
+# A TAG <modversion>-<loader>-<mcversion> PUBLISHES THAT LOADER ALONE AND JITPACK SERVES IT AS
+# com.github.SrRapero720:chloride:<tag>. ANY OTHER REF PUBLISHES EVERY LOADER, EACH ONE AS
+# com.github.SrRapero720.chloride:chloride-<loader>:<ref>
+install:
+  - LOADER=$(echo "$VERSION" | sed -n 's/^[0-9.]*-\([a-z]*\)-[0-9]*\.[0-9.]*$/\1/p'); ./gradlew ${LOADER:+:$LOADER:}publishToMavenLocal

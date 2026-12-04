@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyAction;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOption;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
-import me.srrapero720.chloride.mixins.impl.sodium.OptionAccessor;
 import me.srrapero720.chloride.forge.sodium.api.config.option.SteppedValidator;
 import me.srrapero720.chloride.forge.sodium.client.config.ConfigManager;
 import me.srrapero720.chloride.forge.sodium.client.config.structure.*;
@@ -25,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
@@ -36,13 +36,15 @@ import java.util.function.IntSupplier;
  * the same right-hand field, and so its extended option types share the look.
  */
 public final class OptionRows {
-    /** Darkens the field over whatever the row painted, on both the idle and the hovered fill. */
+    // DARKENS THE FIELD OVER WHATEVER THE ROW PAINTED, ON BOTH THE IDLE AND THE HOVERED FILL
     private static final int FIELD_SHADE = 0x60000000;
     private static final int IDLE_BAR_ALPHA = 0x40000000;
     private static final int INVALID_INPUT_COLOR = 0xFFFF5555;
+    // THE 32 CHARACTERS OF AN EDIT BOX CUT A LONG MODDED ID INTO ANOTHER VALID ONE
+    static final int IDENTIFIER_MAX_LENGTH = 256;
     private static final Component ARROW = Component.literal("▼");
     private static final Component ARROW_UP = Component.literal("▲");
-    /** Diamonds every row that unfolds under an option is marked with, hollow until it is hovered or active. */
+    // DIAMONDS EVERY ROW THAT UNFOLDS UNDER AN OPTION IS MARKED WITH, HOLLOW UNTIL IT IS HOVERED OR ACTIVE
     static final Component ENTRY = Component.literal("◇");
     static final Component ENTRY_HOVERED = Component.literal("◆");
     private static final Component REMOVE = Component.literal("×");
@@ -72,11 +74,7 @@ public final class OptionRows {
     }
 
     /** Creates row actions for a native Sodium option. */
-    public static OptionState state(final StatefulOption<?> option) {
-        return stateOf(option);
-    }
-
-    private static <V> OptionState stateOf(final StatefulOption<V> option) {
+    public static <V> OptionState state(final StatefulOption<V> option) {
         return new OptionState(
                 option::hasChanged,
                 () -> !Objects.equals(option.getAppliedValue(), option.getDefaultValue().get(ConfigManager.CONFIG)),
@@ -94,6 +92,9 @@ public final class OptionRows {
     public abstract static class Row extends AbstractParentWidget {
         protected final SettingsList list;
         protected final ColorTheme theme;
+        // THE LABEL AS DRAWN IN EACH STATE (PLAIN, MODIFIED, DISABLED, BOTH), CUT ONCE INSTEAD OF EVERY FRAME
+        private final String[] labels = new String[4];
+        private Component labelSource;
 
         protected Row(final SettingsList list, final Dim2i dim, final ColorTheme theme) {
             super(dim);
@@ -101,27 +102,19 @@ public final class OptionRows {
             this.theme = theme;
         }
 
-        /** The option this row stands for, or {@code null} for the rows that unfold under one. */
+        /** Returns the option this row stands for, or {@code null} for the rows that unfold under one. */
         @Nullable
         public Option option() {
             return null;
         }
 
-        public SettingsList list() {
-            return this.list;
-        }
-
-        public ColorTheme theme() {
-            return this.theme;
-        }
-
-        // HALF THE ROW, 15% OFF, THEN ANOTHER 25% OFF, SNAPPED DOWN TO A ROUND NUMBER OF PIXELS
+        /** Returns the left edge of the option field: half the row, 15% off, then another 25% off, snapped down to ten pixels. */
         public int fieldX() {
             final int width = this.contentLimitX() - this.getX();
             return this.contentLimitX() - width / 2 * 85 / 100 * 75 / 100 / 10 * 10;
         }
 
-        /** Right edge of the option field, excluding trailing action slots. */
+        /** Returns the right edge of the option field, which leaves the trailing action slots out. */
         public int contentLimitX() {
             return this.getLimitX();
         }
@@ -135,12 +128,19 @@ public final class OptionRows {
 
         // SAME LABEL FORMATTING SODIUM GIVES ITS CONTROLS: STRUCK THROUGH WHILE DISABLED, ITALIC WHILE MODIFIED
         protected void drawLabel(final GuiGraphics graphics, final Component name, final boolean enabled, final boolean modified) {
-            String label = name.getString();
-            if (modified) label = label + " *";
-            final String fitted = this.truncateTextToFit(label, this.fieldX() - this.getX() - Layout.OPTION_TEXT_SIDE_PADDING * 2);
-            final String formatted = !enabled ? "" + ChatFormatting.GRAY + ChatFormatting.STRIKETHROUGH + fitted
-                    : modified ? ChatFormatting.ITALIC + fitted : fitted;
-            this.drawString(graphics, formatted, this.getX() + Layout.OPTION_TEXT_SIDE_PADDING, this.baseline(),
+            if (name != this.labelSource) {
+                this.labelSource = name;
+                Arrays.fill(this.labels, null);
+            }
+            final int state = (modified ? 1 : 0) | (enabled ? 0 : 2);
+            String label = this.labels[state];
+            if (label == null) {
+                final String fitted = this.truncateTextToFit(modified ? name.getString() + " *" : name.getString(),
+                        this.fieldX() - this.getX() - Layout.OPTION_TEXT_SIDE_PADDING * 2);
+                label = this.labels[state] = !enabled ? "" + ChatFormatting.GRAY + ChatFormatting.STRIKETHROUGH + fitted
+                        : modified ? ChatFormatting.ITALIC + fitted : fitted;
+            }
+            this.drawString(graphics, label, this.getX() + Layout.OPTION_TEXT_SIDE_PADDING, this.baseline(),
                     !enabled ? Colors.FOREGROUND_DISABLED : this.hovered ? this.theme.theme : Colors.FOREGROUND);
         }
 
@@ -174,21 +174,12 @@ public final class OptionRows {
             return this.getLimitY() - BAR_BOTTOM_MARGIN;
         }
 
-        // DIAMOND PLUS TEXT, THE SHARED LOOK OF EVERY ROW THAT UNFOLDS UNDER AN OPTION
-        protected void drawEntry(final GuiGraphics graphics, final Component marker, final String text, final int textColor, final int reserved) {
-            final int markerX = this.getX() + Layout.OPTION_TEXT_SIDE_PADDING;
-            final int textX = markerX + this.font.width(marker) + Layout.OPTION_GROUP_MARGIN;
-            this.drawString(graphics, marker, markerX, this.baseline(), this.theme.theme);
-            this.drawString(graphics, this.truncateTextToFit(text, this.getLimitX() - textX - reserved - Layout.OPTION_TEXT_SIDE_PADDING),
-                    textX, this.baseline(), textColor);
-        }
-
         @Override
         public int getY() {
             return super.getY() - this.list.getScrollAmount();
         }
 
-        // THE EDIT BOXES ARE TALLER THAN THE ROW, SO CLICKS ARE GATED BY THE ROW ITSELF
+        // THE EDIT BOXES ARE TALLER THAN THE ROW, SO ONLY THE CLICKS OVER THE ROW ITSELF COUNT
         @Override
         public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
             return this.isMouseOver(mouseX, mouseY) && super.mouseClicked(mouseX, mouseY, button);
@@ -213,7 +204,7 @@ public final class OptionRows {
             this.option = option;
             this.state = state;
             // A LOCKED OPTION REFUSES EVERY CHANGE, SO ITS ACTIONS WOULD ONLY BE DEAD BUTTONS
-            final boolean locked = SaltyOptions.locked(((OptionAccessor) option).chloride$id());
+            final boolean locked = SaltyOptions.locked(SaltyOptions.id(option));
             this.undo = new OptionActionButton(this, OptionActionButton.Type.UNDO, () -> !locked && actionsShown.getAsBoolean() && state.changed().getAsBoolean(), state.restore());
             this.reset = new OptionActionButton(this, OptionActionButton.Type.RESET, () -> !locked && actionsShown.getAsBoolean() && state.appliedNonDefault().getAsBoolean(), state.reset());
             this.addRenderableChild(this.undo);
@@ -223,18 +214,6 @@ public final class OptionRows {
         @Override
         public Option option() {
             return this.option;
-        }
-
-        public final OptionState state() {
-            return this.state;
-        }
-
-        public final OptionActionButton undoButton() {
-            return this.undo;
-        }
-
-        public final OptionActionButton resetButton() {
-            return this.reset;
         }
 
         protected final void drawCheck(final GuiGraphics graphics, final boolean ticked) {
@@ -265,7 +244,7 @@ public final class OptionRows {
             this.reset.render(graphics, mouseX, mouseY, 0.0f);
         }
 
-        // ONLY STATEFUL OPTIONS CAN HIDE THEIR CONTROL WHILE DISABLED; THE REST ALWAYS SHOW IT
+        // ONLY STATEFUL OPTIONS CAN HIDE THEIR CONTROL WHILE DISABLED, THE REST ALWAYS SHOW IT
         protected boolean showControl() {
             return !(this.option instanceof final StatefulOption<?> stateful) || stateful.showControl();
         }
@@ -287,6 +266,7 @@ public final class OptionRows {
             this.option = option;
         }
 
+        /** Returns the option as the boolean one it is. */
         public BooleanOption booleanOption() {
             return this.option;
         }
@@ -313,14 +293,13 @@ public final class OptionRows {
     public static final class Slider extends ValueRow {
         private final IntegerOption option;
         private boolean held;
+        // THE VALUE AS TEXT, FORMATTED AGAIN ONLY WHEN THE VALUE MOVES
+        private int shown = Integer.MIN_VALUE;
+        private Component text;
 
         public Slider(final SettingsList list, final Dim2i dim, final IntegerOption option, final ColorTheme theme) {
             super(list, dim, option, OptionRows.state(option), theme);
             this.option = option;
-        }
-
-        public IntegerOption integerOption() {
-            return this.option;
         }
 
         @Override
@@ -330,22 +309,22 @@ public final class OptionRows {
 
             final boolean enabled = this.option.isEnabled();
             final int value = this.option.getValidatedValue();
-            this.drawValue(graphics, this.option.formatValue(value), enabled, 0);
+            if (value != this.shown || this.text == null) {
+                this.shown = value;
+                this.text = this.option.formatValue(value);
+            }
+            this.drawValue(graphics, this.text, enabled, 0);
 
             // THE TRACK IS AS THICK AS THE BARS AN ENUM DRAWS, SO BOTH CONTROLS READ THE SAME WEIGHT
+            final SteppedValidator range = this.option.getSteppedValidator();
             final int width = this.trackWidth();
-            final int filled = (int) (width * this.progress(value));
+            final int filled = (int) (width * Mth.clamp((double) (value - range.min()) / Math.max(1, range.max() - range.min()), 0.0, 1.0));
             final int y = this.trackY();
             final int color = enabled ? this.theme.theme : Colors.FOREGROUND_DISABLED;
-            this.drawRect(graphics, this.trackX(), y, this.trackX() + width, y + BAR_HEIGHT, fade(color));
+            this.drawRect(graphics, this.trackX(), y, this.trackX() + width, y + BAR_HEIGHT, color & 0xFFFFFF | IDLE_BAR_ALPHA);
             this.drawRect(graphics, this.trackX(), y, this.trackX() + filled, y + BAR_HEIGHT, color);
             this.drawRect(graphics, this.trackX() + filled - 1, y - 2, this.trackX() + filled + 1, y + BAR_HEIGHT + 2,
                     enabled ? Colors.FOREGROUND : Colors.FOREGROUND_DISABLED);
-        }
-
-        private double progress(final int value) {
-            final SteppedValidator range = this.option.getSteppedValidator();
-            return Mth.clamp((double) (value - range.min()) / Math.max(1, range.max() - range.min()), 0.0, 1.0);
         }
 
         private void applyMouse(final double mouseX) {
@@ -402,10 +381,6 @@ public final class OptionRows {
             this.choices = choices;
         }
 
-        public Choices choices() {
-            return this.choices;
-        }
-
         @Override
         public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRow(graphics, mouseX, mouseY);
@@ -420,9 +395,10 @@ public final class OptionRows {
             if (count == 0) return;
             final int width = (this.trackWidth() - (count - 1) * BAR_GAP) / count;
             final int color = enabled ? this.theme.theme : Colors.FOREGROUND_DISABLED;
+            final int idle = color & 0xFFFFFF | IDLE_BAR_ALPHA;
             for (int i = 0; i < count; i++) {
                 final int x = this.trackX() + i * (width + BAR_GAP);
-                this.drawRect(graphics, x, this.trackY(), x + width, this.trackY() + BAR_HEIGHT, i == index ? color : fade(color));
+                this.drawRect(graphics, x, this.trackY(), x + width, this.trackY() + BAR_HEIGHT, i == index ? color : idle);
             }
         }
 
@@ -435,9 +411,8 @@ public final class OptionRows {
 
         @Override
         public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-            if (!super.mouseClicked(mouseX, mouseY, button) && this.option.isEnabled() && button == InputConstants.MOUSE_BUTTON_LEFT && this.isMouseOver(mouseX, mouseY)) {
+            if (!super.mouseClicked(mouseX, mouseY, button) && this.option.isEnabled() && button == InputConstants.MOUSE_BUTTON_LEFT && this.isMouseOver(mouseX, mouseY))
                 this.cycle(Screen.hasShiftDown());
-            }
             return this.isMouseOver(mouseX, mouseY);
         }
 
@@ -461,10 +436,12 @@ public final class OptionRows {
             this.choices = choices;
         }
 
+        /** Returns the id its floating list opens under. */
         public ResourceLocation id() {
             return this.id;
         }
 
+        /** Returns the choices its floating list shows. */
         public Choices choices() {
             return this.choices;
         }
@@ -505,10 +482,6 @@ public final class OptionRows {
             this.screen = screen;
         }
 
-        public Screen screen() {
-            return this.screen;
-        }
-
         @Override
         public Option option() {
             return this.option;
@@ -542,10 +515,6 @@ public final class OptionRows {
             this.action = action;
         }
 
-        public SaltyAction action() {
-            return this.action;
-        }
-
         @Override
         public Option option() {
             return this.option;
@@ -576,6 +545,7 @@ public final class OptionRows {
     public static final class Flag extends ValueRow {
         private final SaltyOption.Choices value;
         private final String entry;
+        private final Component name;
 
         public Flag(final SettingsList list, final Dim2i dim, final Option option, final SaltyOption.Choices value, final String entry,
                     final ColorTheme theme) {
@@ -583,19 +553,12 @@ public final class OptionRows {
             super(list, dim, option, OptionRows.state(value), () -> entry.equals(value.value()), theme);
             this.value = value;
             this.entry = entry;
-        }
-
-        public SaltyOption.Choices value() {
-            return this.value;
-        }
-
-        public String entry() {
-            return this.entry;
+            this.name = Component.literal(entry);
         }
 
         @Override
         public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
-            this.drawRow(graphics, mouseX, mouseY, Component.literal(this.entry));
+            this.drawRow(graphics, mouseX, mouseY, this.name);
             if (!this.showControl()) return;
 
             this.drawCheck(graphics, this.entry.equals(this.value.value()));
@@ -630,14 +593,6 @@ public final class OptionRows {
             this.addRenderableChild(this.box);
         }
 
-        public SaltyOption.Text value() {
-            return this.value;
-        }
-
-        public EditBox box() {
-            return this.box;
-        }
-
         @Override
         public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRow(graphics, mouseX, mouseY);
@@ -668,14 +623,6 @@ public final class OptionRows {
             this.value = value;
         }
 
-        public ResourceLocation id() {
-            return this.id;
-        }
-
-        public SaltyOption.Identifiers value() {
-            return this.value;
-        }
-
         @Override
         public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawRow(graphics, mouseX, mouseY);
@@ -703,38 +650,35 @@ public final class OptionRows {
     public static final class Entry extends Row {
         private final SaltyOption.Identifiers value;
         private final ResourceLocation entry;
+        private final String text;
 
         public Entry(final SettingsList list, final Dim2i dim, final SaltyOption.Identifiers value, final ResourceLocation entry,
                      final ColorTheme theme) {
             super(list, dim, theme);
             this.value = value;
             this.entry = entry;
-        }
-
-        public SaltyOption.Identifiers value() {
-            return this.value;
-        }
-
-        public ResourceLocation entry() {
-            return this.entry;
+            this.text = entry.toString();
         }
 
         @Override
         public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawBackground(graphics, mouseX, mouseY, false);
-            final int removeWidth = this.font.width(REMOVE) + Layout.OPTION_TEXT_SIDE_PADDING;
-            this.drawEntry(graphics, this.hovered ? ENTRY_HOVERED : ENTRY, this.entry.toString(),
-                    this.hovered ? this.theme.theme : Colors.FOREGROUND, removeWidth);
-            this.drawString(graphics, REMOVE, this.removeX(), this.baseline(), this.hovered ? this.theme.theme : Colors.FOREGROUND_DISABLED);
-        }
-
-        private int removeX() {
-            return this.getLimitX() - Layout.OPTION_TEXT_SIDE_PADDING - this.font.width(REMOVE);
+            // DIAMOND, THEN THE ID CUT TO WHAT THE CROSS LEAVES FREE
+            final Component marker = this.hovered ? ENTRY_HOVERED : ENTRY;
+            final int markerX = this.getX() + Layout.OPTION_TEXT_SIDE_PADDING;
+            final int textX = markerX + this.font.width(marker) + Layout.OPTION_GROUP_MARGIN;
+            final int removeX = this.getLimitX() - Layout.OPTION_TEXT_SIDE_PADDING - this.font.width(REMOVE);
+            this.drawString(graphics, marker, markerX, this.baseline(), this.theme.theme);
+            this.drawString(graphics, this.truncateTextToFit(this.text, removeX - Layout.OPTION_TEXT_SIDE_PADDING - textX),
+                    textX, this.baseline(), this.hovered ? this.theme.theme : Colors.FOREGROUND);
+            this.drawString(graphics, REMOVE, removeX, this.baseline(), this.hovered ? this.theme.theme : Colors.FOREGROUND_DISABLED);
         }
 
         @Override
         public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-            if (button != InputConstants.MOUSE_BUTTON_LEFT || mouseX < this.removeX() - Layout.OPTION_TEXT_SIDE_PADDING || !this.isMouseOver(mouseX, mouseY)) return false;
+            // THE CROSS AND THE PADDING ON ITS LEFT
+            if (button != InputConstants.MOUSE_BUTTON_LEFT || !this.isMouseOver(mouseX, mouseY)
+                    || mouseX < this.getLimitX() - Layout.OPTION_TEXT_SIDE_PADDING * 2 - this.font.width(REMOVE)) return false;
             this.playClickSound();
             this.value.value().remove(this.entry);
             this.list.screen().refresh();
@@ -754,6 +698,7 @@ public final class OptionRows {
                     dim.width() - Layout.OPTION_LABEL_END_PADDING - Layout.OPTION_TEXT_SIDE_PADDING, dim.height(),
                     Component.translatable("chloride.settings.list.add"));
             this.box.setBordered(false);
+            this.box.setMaxLength(IDENTIFIER_MAX_LENGTH);
             this.box.setHint(Component.translatable("chloride.settings.list.add").withStyle(ChatFormatting.GRAY));
             // RED WHILE THE TEXT IS NOT A VALID IDENTIFIER, SO TYPOS SHOW UP BEFORE THE ENTRY IS ADDED
             this.box.setResponder(text -> this.box.setTextColor(text.isEmpty() || ResourceLocation.tryParse(text) != null
@@ -761,29 +706,20 @@ public final class OptionRows {
             this.addRenderableChild(this.box);
         }
 
-        public SaltyOption.Identifiers value() {
-            return this.value;
-        }
-
-        public EditBox box() {
-            return this.box;
-        }
-
         @Override
         public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
             this.drawBackground(graphics, mouseX, mouseY, false);
             this.box.setY(this.getCenterY() - this.font.lineHeight / 2);
-            this.drawString(graphics, ADD, this.addX(), this.baseline(), this.hovered ? this.theme.theme : Colors.FOREGROUND);
+            this.drawString(graphics, ADD, this.getLimitX() - Layout.OPTION_TEXT_SIDE_PADDING - this.font.width(ADD), this.baseline(),
+                    this.hovered ? this.theme.theme : Colors.FOREGROUND);
             super.render(graphics, mouseX, mouseY, delta);
-        }
-
-        private int addX() {
-            return this.getLimitX() - Layout.OPTION_TEXT_SIDE_PADDING - this.font.width(ADD);
         }
 
         @Override
         public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-            if (button == InputConstants.MOUSE_BUTTON_LEFT && mouseX >= this.addX() - Layout.OPTION_TEXT_SIDE_PADDING && this.isMouseOver(mouseX, mouseY)) {
+            // THE PLUS AND THE PADDING ON ITS LEFT
+            if (button == InputConstants.MOUSE_BUTTON_LEFT && this.isMouseOver(mouseX, mouseY)
+                    && mouseX >= this.getLimitX() - Layout.OPTION_TEXT_SIDE_PADDING * 2 - this.font.width(ADD)) {
                 this.commit();
                 return true;
             }
@@ -812,9 +748,5 @@ public final class OptionRows {
             super.setFocused(focused);
             this.setFocused(focused ? this.box : null);
         }
-    }
-
-    private static int fade(final int color) {
-        return color & 0xFFFFFF | IDLE_BAR_ALPHA;
     }
 }

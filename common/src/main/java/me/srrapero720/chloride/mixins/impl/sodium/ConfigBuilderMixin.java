@@ -27,7 +27,7 @@ public abstract class ConfigBuilderMixin implements SaltyConfigBuilder {
     }
 
     @Override
-    public StringListOptionBuilder createStringListOption(final ResourceLocation id) {
+    public ChoiceOptionBuilder createChoiceOption(final ResourceLocation id) {
         return SaltyOptionBuilderImpl.choices((ConfigBuilder) this, id);
     }
 

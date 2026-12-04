@@ -21,10 +21,22 @@ minecraft {
             systemProperty 'mixin.env.remapRefMap', 'true'
             systemProperty 'mixin.env.refMapRemappingFile', layout.buildDirectory.file('mixin-srg2mojmap.srg').get().asFile.absolutePath
             // THE JAR MANIFEST DECLARES OUR MIXIN CONFIGS, WHICH THE DEV RUN DOES NOT HAVE
-            args '--mixin.config', "$modid.$mixin_file_suffix", '--mixin.config', "${modid}.forge.$mixin_file_suffix"
+            args '--mixin.config', "$modid.$mixin_file_suffix", '--mixin.config', "${modid}.optional.$mixin_file_suffix", '--mixin.config', "${modid}.forge.$mixin_file_suffix"
         }
         // THE IDE LAUNCHES THESE GRADLE TASKS THROUGH THE SHARED CONFIGS OF .run/
-        register('client') { workingDir.convention rootProject.layout.projectDirectory.dir('runs/forge') }
+        register('client') {
+            workingDir.convention rootProject.layout.projectDirectory.dir('runs/forge')
+            // runTestClient IS THIS RUN OVER THE TEST SOURCE SET. testFarm STARTS IT, AND IT IS THE ONLY ONE THAT LOADS THE TEST MOD
+            with(sourceSets.test) {
+                workingDir = rootProject.layout.projectDirectory.dir('runs/forge-test')
+                args '--mixin.config', "${modid}_test.$mixin_file_suffix"
+                // WITHOUT NAMES BOTH SOURCE SETS LOAD AS ONE MOD AND THE DESCRIPTOR OF THE TESTS IS LOST
+                mods {
+                    register(modid) { source sourceSets.main }
+                    register(modid + '_test') { source sourceSets.test }
+                }
+            }
+        }
         register('server') {
             workingDir.convention rootProject.layout.projectDirectory.dir('runs/forge-server')
             args '--nogui'
@@ -152,12 +164,13 @@ renamer.convert('mixinRemapFile') {
     format = 'SRG'
     output = layout.buildDirectory.file('mixin-srg2mojmap.srg')
 }
-tasks.matching { it.name == 'runClient' || it.name == 'runServer' }.configureEach { dependsOn 'mixinRemapFile' }
+tasks.matching { it.name in ['runClient', 'runServer', 'runTestClient'] }.configureEach { dependsOn 'mixinRemapFile' }
 
 // CONFIGURES THE SPONGE-MIXIN AP, WHICH WRITES THE REFMAP IN SRG NAMES. jar PACKS THAT REFMAP AND DECLARES THE
 // MIXIN CONFIGS IN THE MANIFEST, WITHOUT IT NO MIXIN FINDS ITS MINECRAFT TARGETS IN PRODUCTION
 renamer.enableMixinRefmaps {
     config "$modid.$mixin_file_suffix"
+    config "${modid}.optional.$mixin_file_suffix"
     config "${modid}.forge.$mixin_file_suffix"
     source(sourceSets.main) {
         refMap = "$modid.$mixin_refmap_suffix"

@@ -21,17 +21,19 @@ public abstract class SaltyEntry {
         this.fileDrop = fileDrop;
     }
 
-    /** Takes the files dropped on the screen while this entry is on show; false when it wants none. */
+    /** Takes the files dropped on the screen while this entry is on show, false when it wants none. */
     public boolean drop(final List<Path> paths) {
         if (this.fileDrop == null) return false;
         this.fileDrop.accept(paths);
         return true;
     }
 
+    /** True while the entry holds a value that was not applied. */
     public boolean changed() {
         return false;
     }
 
+    /** Stages the default value of the entry. */
     public void reset() {}
 
     @Nullable
