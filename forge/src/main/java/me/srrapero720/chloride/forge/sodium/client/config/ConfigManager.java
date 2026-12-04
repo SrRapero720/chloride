@@ -57,7 +57,6 @@ import java.util.function.Consumer;
 public final class ConfigManager {
     private static final Marker IT = MarkerManager.getMarker(ConfigManager.class.getSimpleName());
 
-    // ==== IDS ====
     // EMBEDDIUM OPTIONS UNDER THE SODIUM 0.8 IDS THE SHARED CODE NAMES THEM BY
     private static final Map<ResourceLocation, ResourceLocation> ALIASES = Map.of(
             StandardOptions.Option.FULLSCREEN, ResourceLocation.parse("sodium:general.fullscreen"),
@@ -73,7 +72,6 @@ public final class ConfigManager {
     // EMBEDDIUM'S OWN OPTIONS READ THEIR DEFAULT FROM A PRISTINE COPY OF ITS CONFIG
     private static final SodiumGameOptions SODIUM_DEFAULTS = SodiumGameOptions.defaults();
 
-    // ==== SESSION ====
     /** Options of the last session as the settings screens read them. */
     public static Config CONFIG;
     /** Pending values of the options of the session, as the enabled providers read them. */
@@ -214,7 +212,6 @@ public final class ConfigManager {
         Chloride.LOGGER.debug(IT, "Settings session described {} mods and {} options", mods.size(), OPTIONS.size());
     }
 
-    // ==== REALIZATION ====
     /** Remembers the id and the default of an option Chloride realized, which Embeddium's model has no slot for. */
     public static void track(final Option<?> option, final ResourceLocation id, @Nullable final Object fallback) {
         IDS.put(option, id);
@@ -259,7 +256,6 @@ public final class ConfigManager {
         return OptionIdentifier.isPresent(id) ? ResourceLocation.tryBuild(mod(id.getModId()), id.getPath()) : null;
     }
 
-    // ==== LISTENERS ====
     // REPLACES, HIDES, OVERLAYS AND APPENDS NEXT TO THE OPTIONS OF EVERY GROUP OTHER MODS BUILD DURING A SESSION
     private static void group(final OptionGroupConstructionEvent event) {
         if (realizing || !active) return;
@@ -296,7 +292,7 @@ public final class ConfigManager {
         for (final OptionGroup group: groups) event.addGroup(group);
     }
 
-    // ==== UTILITY ====
+    // UTILITY
     private static String mod(final String namespace) {
         return namespace.equals("minecraft") ? EMBEDDIUM : namespace;
     }

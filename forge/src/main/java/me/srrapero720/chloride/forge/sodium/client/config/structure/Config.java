@@ -75,7 +75,6 @@ public final class Config {
         for (final NativeOption<?> option: this.options) option.reset();
     }
 
-    // EMBEDDIUM POLLS THE ENABLED STATE OF ITS OPTIONS ON EVERY FRAME, SO NO CACHED VALUE CAN GO STALE
-    /** Does nothing, mirroring Sodium's cache reset since the enabled states are polled on every frame. */
+    /** Does nothing: Embeddium polls the enabled state of its options on every frame, so no cached value can go stale. */
     public void invalidateGlobalRebuildDependents() {}
 }

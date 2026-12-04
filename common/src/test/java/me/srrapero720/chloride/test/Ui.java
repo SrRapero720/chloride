@@ -107,7 +107,7 @@ public final class Ui {
         return null;
     }
 
-    /** True when an enum option accepts a value. */
+    /** Returns whether an enum option accepts a value. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static boolean allowed(final EnumOption<?> choice, final Object value) {
         return ((EnumOption) choice).isValueAllowed((Enum) value);

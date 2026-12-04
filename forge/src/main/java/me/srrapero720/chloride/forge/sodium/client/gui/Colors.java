@@ -4,16 +4,16 @@ import net.minecraft.util.Mth;
 
 /** ARGB palette of the settings screens, the same values Sodium 0.8 paints its screen with. */
 public final class Colors {
-    // ==== THEME ====
+    // THEME
     public static final int THEME = 0xFF94E4D3;
     public static final int THEME_LIGHTER = 0xFFCCFDEE;
     public static final int THEME_DARKER = 0xFF7A9E9E;
 
-    // ==== TEXT ====
+    // TEXT
     public static final int FOREGROUND = 0xFFFFFFFF;
     public static final int FOREGROUND_DISABLED = 0xFFAAAAAA;
 
-    // ==== FILLS ====
+    // FILLS
     public static final int BACKGROUND_LIGHT = 0x40000000;
     public static final int BACKGROUND_MEDIUM = 0x60000000;
     public static final int BACKGROUND_HOVER = 0xE0000000;

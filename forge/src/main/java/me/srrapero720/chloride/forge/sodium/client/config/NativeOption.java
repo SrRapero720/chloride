@@ -119,7 +119,6 @@ public final class NativeOption<V> {
         this.snapshot = this.option.getValue();
     }
 
-    // ==== SLIDER ====
     /** Returns the lowest value of the slider. */
     public int min() {
         return ((EmbeddiumAccessors.SliderAccessor) this.option.getControl()).chloride$min();
@@ -140,7 +139,6 @@ public final class NativeOption<V> {
         return ((EmbeddiumAccessors.SliderAccessor) this.option.getControl()).chloride$formatter().format(value);
     }
 
-    // ==== CYCLER ====
     /** Returns the constants the selector cycles through, in cycling order. */
     public Enum<?>[] allowed() {
         return ((EmbeddiumAccessors.CyclingAccessor) this.option.getControl()).chloride$allowed();
@@ -157,13 +155,11 @@ public final class NativeOption<V> {
         return ((CyclingControl<?>) this.option.getControl()).getNames()[constant.ordinal()];
     }
 
-    // ==== BUTTON ====
     /** Returns the action of the button option that opens its screen, handed the screen it was pressed on. */
     public Consumer<Screen> screen() {
         return ((NativeButton) this.option).screen();
     }
 
-    // ==== OTHER ====
     /** Creates Embeddium's own element for the option, laid out at an absolute position. */
     public GuiEventListener element(final int x, final int y, final int width, final int height) {
         return this.option.getControl().createElement(new Dim2i(x, y, width, height));
