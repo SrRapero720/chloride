@@ -5,7 +5,7 @@
 <a href="https://discord.gg/cuYAzzZ"><img src="https://img.shields.io/discord/486853064284831744?style=for-the-badge&logo=discord&logoColor=white&label=DISCORD&color=7289DA" alt="Discord"></a>
 </p>
 
-<h1 style="color: #2FBF2F;"><strong>🧂 OVERVIEW</strong></h1>
+<h1 style="color: #EB622B;"><strong>🧂 OVERVIEW</strong></h1>
 
 Chloride is a performance and quality-of-life addon for _Sodium_. It adds the settings _Sodium_ leaves out: culling
 by distance, borderless fullscreen, True Darkness, fog and sky controls, HUD overlays, a zoom key and new settings
@@ -15,36 +15,32 @@ experience (`NaCl`).
 Supports NeoForge and Fabric on Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 with _Sodium_, and Forge on 1.20.1
 with _Embeddium_. It is a client mod: servers don't need it.
 
-<h1 style="color: #2FBF2F;"><strong>🛠️ FEATURES</strong></h1>
+<h1 style="color: #EB622B;"><strong>🛠️ FEATURES</strong></h1>
 
-\* Not on every Minecraft version, the entry says where.
+<h3 style="color: #EB622B;"><strong>⚡ Performance</strong></h3>
 
-<h3 style="color: #2FBF2F;"><strong>⚡ Performance</strong></h3>
-
-- 🐄 Distance culling for entities, monsters and block entities, each with its own range and whitelist
+- 🐄 Entity distance culling, with special lists for monsters and block entities, each with its own range and whitelist
   (`minecraft:bat` for one, `create:all` for a whole mod), plus a limit of entities drawn at once
 - 🌿 Leaves culling in five levels, from only the leaves buried deep inside a tree to every hidden face. It also
   hides the extra planes of Better Leaves resource packs
-- 📦 Fast Chests and Fast Beds: solid block models instead of animated ones\* (the game already does it for beds
-  from 26.2)
+- 📦 Fast Chests and [1.20.1 to 26.1.2] Fast Beds: solid block models instead of animated ones\*
 - 🎞️ Texture animation toggles: all of them, or only water, lava, fire, portal, sculk or the rest
 - 🗿 Render toggles for armor stands, item frames, paintings, the enchanting table book and the beacon beam
 - ✨ Particle toggles for rain, splashes and block breaking, and a searchable list with every particle of every mod
-- 🔦 Hides the JEI, REI or EMI item list until you type in its search bar
-- 🌎 Fast language reload, in less than a second
-- 🔳 Font shadows toggle, which helps on screens full of text
+- 🔦 Hides JEI, REI or EMI item overlay list until you type in its search bar
+- 🌎 Fast language reload, no waiting on switch to spanish and chinese.
+- 🔳 Font shadows toggle for plain minimalism style
 - 💡 Light Updates toggle for benchmarks and screenshots
 
-<h3 style="color: #2FBF2F;"><strong>🖥️ Window</strong></h3>
+<h3 style="color: #EB622B;"><strong>🖥️ Window</strong></h3>
 
-- 🪟 Borderless fullscreen next to windowed and fullscreen: instant alt-tab and no black screen. F11 can cycle
-  through the three, or keep its vanilla behavior
-- 🔄 Adaptive V-Sync: syncs like V-Sync, but tears instead of stalling when a frame arrives late
-- 🔁 Live switch between OpenGL and Vulkan without restarting the game\* (26.2)
+- 🪟 Borderless fullscreen: instant alt-tab and no black screen. F11 cycle is configurable
+- 🔄 Adaptive V-Sync: like V-Sync, but tears instead of stalling when a frame arrives late
+- 🔁 Live switch between OpenGL and Vulkan on 26.2 and 26.3 without restarting the game\*
 
-<h3 style="color: #2FBF2F;"><strong>🌍 World</strong></h3>
+<h3 style="color: #EB622B;"><strong>🌍 World</strong></h3>
 
-- 🕯️ True Darkness: five levels of real darkness, per dimension, with moon phases and a block-light-only mode
+- 🕯️ True Darkness: DIM to BLACKNESS, choose your real darkness, per dimension, with moon phases and a block-light-only mode
 - 🌁 Fog toggles per dimension, a custom fog with its own start, end and shape, and the blue band of the horizon
 - 🌤️ Sky toggles: sky, sun, moon, stars and biome sky colors
 - 🌧️ Weather toggles: all of it at once, or only the rain sound, the darkening or the lightning flashes
@@ -55,7 +51,7 @@ with _Embeddium_. It is a client mod: servers don't need it.
 - 🛤️ Shadowyness: brings back the vanilla shadows on path blocks, slabs and stairs
 - 🧱 Piston Push toggle, to make pistons snap to their final state
 
-<h3 style="color: #2FBF2F;"><strong>🧮 HUD</strong></h3>
+<h3 style="color: #EB622B;"><strong>🧮 HUD</strong></h3>
 
 - 📊 Overlays for FPS (current, average and minimum, GPU and memory usage), coordinates, biome and sprinting, each
   one with its own position, margins and transparency
@@ -63,21 +59,24 @@ with _Embeddium_. It is a client mod: servers don't need it.
   stay on after a restart
 - 🍞 Toast toggles: all of them, or only advancements, recipes, system or tutorial
 
-<h3 style="color: #2FBF2F;"><strong>🎮 Player</strong></h3>
+<h3 style="color: #EB622B;"><strong>🎮 Player</strong></h3>
 
 - 🔍 Zoom key with scroll to zoom further and a smooth animation
-- 👟 Fast Sneak (no camera smoothing), Clear Spectator (no creeper or enderman screen effects) and sliders for the
-  distortion and FOV effects
+- 👟 Fast Sneak (no camera smoothing)
+- 👁 Clear Spectator view (no screen effects like creeper or enderman)
+- 🌊 Distortion and FOV effects customization with sliders
 
-<h3 style="color: #2FBF2F;"><strong>⚙️ Settings screens</strong></h3>
+<h3 style="color: #EB622B;"><strong>⚙️ Settings screens</strong></h3>
 
 - 🎨 Four styles next to _Sodium_'s own: Chloride, Reese, Populi and Vanilla. One button switches between them
 - 🔎 Search across every mod, undo and reset per option, Reset All, and nothing is saved until you press Apply
 - 🌈 Shader Packs page inside the settings: toggle, pack list, pack settings and install by dropping the file
   (needs _Iris_, or _Oculus_ on 1.20.1)
-- 🔒 Modpack makers can lock any setting, see FOR USERS
+- 🔒 Modpack makers can lock any setting, see "LOCK SETTINGS IN A MODPACK" below.
 
-<h1 style="color: #2FBF2F;"><strong>🧩 COMPATIBILITY</strong></h1>
+\*Not on every Minecraft version, the entry says where.
+
+<h1 style="color: #EB622B;"><strong>🧩 COMPATIBILITY</strong></h1>
 
 <table width="100%" style="width: 100%">
   <tr><th>Minecraft</th><th>Loaders</th><th>Requires</th></tr>
@@ -96,14 +95,13 @@ with _Embeddium_. It is a client mod: servers don't need it.
 - ❌ Incompatible with _Cubes Without Borders_ (both replace the same fullscreen setting) and _Smooth Skies_ (its
   features are already here)
 
-<h1 style="color: #2FBF2F;"><strong>🎮 CREATE YOUR SERVER AT LOW PRICES</strong></h1>
+<h1 style="color: #EB622B;"><strong>🎮 CREATE YOUR SERVER AT LOW PRICES</strong></h1>
 
-KineticHosting, our partners in hosting solutions, are great to make a server and play with your friends. Use the
-code `WATERMoDS` for a discount.
+KineticHosting, our partners in hosting solutions, are great to make a server and play with your friends.
 
-[![KineticHosting sponsor code WATERMoDS](https://media.forgecdn.net/banner/console-affiliation-banners/banner_8ee65523-4b2b-41b3-a719-65528534b1c8.png "KineticHosting sponsor code WATERMoDS")](https://www.kinetichosting.net/game-servers/minecraft/order)
+[![KineticHosting partnership](https://i.imgur.com/GPwmO5S.png "KineticHosting PARTNERSHIP")](https://www.kinetichosting.net/game-servers/minecraft/order)
 
-<h1 style="color: #2FBF2F;"><strong>⁉️ FAQ</strong></h1>
+<h1 style="color: #EB622B;"><strong>⁉️ FAQ</strong></h1>
 
 - **¿Do I need Sodium?**
   - *Yes. Chloride adds to Sodium's settings and renderer (Embeddium on 1.20.1), it doesn't replace them*
@@ -123,12 +121,12 @@ code `WATERMoDS` for a discount.
 - **¿Where do I report bugs?**
   - *On [GitHub Issues](https://github.com/SrRapero720/chloride/issues) or [Discord](https://discord.gg/cuYAzzZ)*
 
-<h1 style="color: #2FBF2F;"><strong>🙋 FOR USERS</strong></h1>
+<h1 style="color: #EB622B;"><strong>🙋 FOR USERS</strong></h1>
 
 Every setting is in the video settings screen. They are saved in `config/chloride-client.toml`, inside your game
 folder, with a comment above every field. Edit the file while the game is closed.
 
-<h2 style="color: #2FBF2F;"><strong>🎨 SETTINGS SCREEN STYLES</strong></h2>
+<h2 style="color: #EB622B;"><strong>🎨 SETTINGS SCREEN STYLES</strong></h2>
 
 The square button with the Chloride logo, at the top left of the video settings, switches to the next style:
 _Sodium_, Chloride, Vanilla, Reese and Populi. The choice is remembered.
@@ -141,7 +139,7 @@ _Sodium_, Chloride, Vanilla, Reese and Populi. The choice is remembered.
 - Some options only exist on Chloride's styles, because _Sodium_'s screen cannot draw them: the whitelists, the
   resolution dropdown, the per-particle toggles (a separate list there) and the Shader Packs page.
 
-<h2 style="color: #2FBF2F;"><strong>🔒 LOCK SETTINGS IN A MODPACK</strong></h2>
+<h2 style="color: #EB622B;"><strong>🔒 LOCK SETTINGS IN A MODPACK</strong></h2>
 
 `lockedOptions` takes the ids of the settings players must not change. A locked setting stays visible, greyed out,
 and keeps the value of the config file you ship:
@@ -151,17 +149,14 @@ lockedOptions = ["chloride:fast_chests", "chloride:enable_zoom", "sodium:general
 ```
 
 - `modid:all` locks every setting of that mod, and `chloride:all` every setting of Chloride.
-- The id of one setting of Chloride is its name in the
-  [page sources](https://github.com/SrRapero720/chloride/tree/1.21.1/common/src/main/java/me/srrapero720/chloride/impl/sodium/pages)
-  written in `snake_case`: `id("leavesCulling")` is `chloride:leaves_culling`.
+- [SETTINGS.md](https://github.com/SrRapero720/chloride/blob/1.21.1/SETTINGS.md) lists every setting of Chloride
+  with its id, screen by screen.
 - It works on the settings of any mod listed in the video settings, not only on Chloride's.
 - A particle toggle is `chloride:particle/<mod id>/<particle>`, like `chloride:particle/minecraft/flame`.
 - The lock covers the video settings and the F11 key. Settings that another screen also offers (the vanilla
   Accessibility screen, the keys of _Iris_) can still be changed from there.
-- `modpackMode = true` hides the True Darkness and Zoom pages and the fog and name tag groups, while the values
-  of the file still apply.
 
-<h2 style="color: #2FBF2F;"><strong>📋 WHITELISTS</strong></h2>
+<h2 style="color: #EB622B;"><strong>📋 WHITELISTS</strong></h2>
 
 The culling whitelists, the True Darkness dimensions and the disabled particles are lists of ids. `minecraft:ghast`
 names one entry and `alexsmobs:all` every entry of that mod. Edit them from Chloride's settings screens, or in the
@@ -172,30 +167,33 @@ config file:
   entityWhitelist = ["create:all", "minecraft:armor_stand"]
 ```
 
-<h1 style="color: #2FBF2F;"><strong>💻 FOR DEVELOPERS</strong></h1>
+<h1 style="color: #EB622B;"><strong>💻 FOR DEVELOPERS</strong></h1>
 
 Chloride's settings screens can draw option types _Sodium_ doesn't have: text boxes, dropdowns, lists of ids and
 action buttons. Any mod can use them through `SaltyConfigBuilder`, an extension of _Sodium_'s config API in the
 package `me.srrapero720.chloride.api.config`. Everything outside it is internal and changes without notice, except
 the events listed under GOOD TO KNOW.
 
-<h2 style="color: #2FBF2F;"><strong>📦 SETUP</strong></h2>
+<h2 style="color: #EB622B;"><strong>📦 SETUP</strong></h2>
 
-Compile against the jar of your loader and Minecraft version, from the Modrinth Maven. The version is the _version
-number_ shown on the page of that file. The license doesn't allow bundling Chloride inside your jar, so keep it
-compile-only and let players install it.
+Compile against the jar of your loader and Minecraft version, from
+[JitPack](https://jitpack.io/#SrRapero720/chloride). Every release has one tag per loader,
+`<version>-<loader>-<minecraft>`, and that tag is the version of the dependency. JitPack builds a tag the first
+time it is asked for, so that sync takes a few minutes. The license doesn't allow bundling Chloride inside your
+jar, so keep it compile-only and let players install it.
 
 ```groovy
 repositories {
     maven {
-        url = 'https://api.modrinth.com/maven'
-        content { includeGroup 'maven.modrinth' }
+        url = 'https://jitpack.io'
+        content { includeGroup 'com.github.SrRapero720' }
     }
 }
 
 dependencies {
-    compileOnly "maven.modrinth:chloride:<version number>"    // NEOFORGE, AND FABRIC FROM 26.1
-    modCompileOnly "maven.modrinth:chloride:<version number>" // FABRIC UP TO 1.21.11 (LOOM REMAPS IT)
+    compileOnly "com.github.SrRapero720:chloride:x.y.z-neoforge-1.21.1"  // NEOFORGE
+    modCompileOnly "com.github.SrRapero720:chloride:x.y.z-fabric-1.21.1" // FABRIC UP TO 1.21.11 (LOOM REMAPS IT)
+    compileOnly "com.github.SrRapero720:chloride:x.y.z-fabric-26.1.2"    // FABRIC FROM 26.1
 }
 ```
 
@@ -215,7 +213,7 @@ And in `fabric.mod.json`:
 }
 ```
 
-<h2 style="color: #2FBF2F;"><strong>🧩 HOW IT WORKS</strong></h2>
+<h2 style="color: #EB622B;"><strong>🧩 HOW IT WORKS</strong></h2>
 
 The `ConfigBuilder` _Sodium_ hands to `registerConfigLate` always implements `SaltyConfigBuilder` while Chloride is
 installed, so `SaltyConfigBuilder.of(builder)` is a safe cast. Two rules follow from how the screens work:
@@ -230,7 +228,7 @@ An extended option is added to a _Sodium_ option group like any other. _Sodium_ 
 tooltip and enabled state, and the value lives on Chloride's side. For the player it behaves like every other
 option: staged until Apply, with undo, reset and Reset All, found by the search, and locked by `lockedOptions`.
 
-<h2 style="color: #2FBF2F;"><strong>🎛️ OPTION TYPES</strong></h2>
+<h2 style="color: #EB622B;"><strong>🎛️ OPTION TYPES</strong></h2>
 
 <table width="100%" style="width: 100%">
   <tr><th>Method</th><th>Value</th><th>Drawn as</th></tr>
@@ -262,7 +260,7 @@ value is read back through `load`, so a binding that clamps or refuses a value s
 `createDropdownEnumOption` is different: it returns _Sodium_'s own `EnumOptionBuilder`. The option is a regular one
 that works on every screen, and only its looks change on Chloride's. It needs no `available()` check.
 
-<h2 style="color: #2FBF2F;"><strong>✍️ EXAMPLE</strong></h2>
+<h2 style="color: #EB622B;"><strong>✍️ EXAMPLE</strong></h2>
 
 ```java
 public final class ExampleConfig implements ConfigEntryPoint {
@@ -323,7 +321,7 @@ final class ExampleSaltyOptions {
 }
 ```
 
-<h2 style="color: #2FBF2F;"><strong>📂 FILE DROPS</strong></h2>
+<h2 style="color: #EB622B;"><strong>📂 FILE DROPS</strong></h2>
 
 `setFileDrop` works on every extended option, action buttons included. When the player drops files on the settings
 screen, the first enabled option on show with a handler takes them, and the list is rebuilt afterwards. It is how
@@ -340,7 +338,7 @@ salty.createChoiceOption(PACK)
 The handler runs on the render thread, inside a window callback. Catch what your file handling can throw, and keep
 heavy copies off that thread.
 
-<h2 style="color: #2FBF2F;"><strong>🪄 PAGES OF OTHER MODS</strong></h2>
+<h2 style="color: #EB622B;"><strong>🪄 PAGES OF OTHER MODS</strong></h2>
 
 Two calls change what another mod registered. They are how Chloride brings the shader pack selection of _Iris_
 into the settings instead of jumping to its screen. Use them only while `available()` is true.
@@ -353,7 +351,7 @@ into the settings instead of jumping to its screen. Use them only while `availab
 Call them inside `registerConfigLate`, before the other mod builds its pages. Entry points run in no fixed order,
 so Chloride itself hooks the entry point of _Iris_ for that.
 
-<h2 style="color: #2FBF2F;"><strong>📌 GOOD TO KNOW</strong></h2>
+<h2 style="color: #EB622B;"><strong>📌 GOOD TO KNOW</strong></h2>
 
 - Option ids are unique across every mod in the video settings, extended options included.
 - A required setter left out fails as soon as the option is added to its group, with a message naming it.
@@ -363,7 +361,7 @@ so Chloride itself hooks the entry point of _Iris_ for that.
 - NeoForge only: `FastModelSettingsUpdate.ChestEvent` and `BedEvent` are posted when Fast Chests or Fast Beds
   change. They are experimental.
 
-<h1 style="color: #2FBF2F;"><strong>💰 DONATIONS</strong></h1>
+<h1 style="color: #EB622B;"><strong>💰 DONATIONS</strong></h1>
 
 Thank you for using Chloride! 🫶 Every donation, big or small, helps us keep it free, updated and growing with every
 new Minecraft version.
@@ -373,7 +371,7 @@ new Minecraft version.
 [![Support me on Ko-Fi](https://img.shields.io/badge/Ko--fi-F16061?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/srrapero720)
 [![Support me via Revolut](https://img.shields.io/badge/REVOLUT-DONATE%20DIRECTLY-191C1F?style=for-the-badge&logo=revolut&logoColor=black&labelColor=ffffff)](https://revolut.me/srrap720)
 
-<h1 style="color: #2FBF2F;"><strong>⚖️ LICENSE</strong></h1>
+<h1 style="color: #EB622B;"><strong>⚖️ LICENSE</strong></h1>
 
 Chloride is under the
 [_Defensive Public Source (Non-Commercial) License v1.0.1_](https://github.com/SrRapero720/chloride/blob/1.21.1/LICENSE.md).
