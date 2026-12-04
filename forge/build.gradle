@@ -108,12 +108,12 @@ repositories {
 }
 
 dependencies {
-    // THE POM OF VALKYRIEN SKIES HARD-CODES A CURSEMAVEN COORDINATE FOR vanillin AND THE DETACHED CONFIGURATIONS OF
-    // THE RENAMER IGNORE THE GLOBAL EXCLUDE, SO THE DEPENDENCY LEAVES ITS METADATA BEFORE ANYTHING RESOLVES IT
+    // THE POM OF VALKYRIEN SKIES LISTS THE MODS IT SUPPORTS, SOME ON CURSEMAVEN (vanillin) AND SOME ON REPOSITORIES THIS BUILD LACKS.
+    // THE DETACHED CONFIGURATIONS OF THE RENAMER IGNORE THE GLOBAL EXCLUDE, SO THEY LEAVE ITS METADATA BEFORE ANYTHING RESOLVES IT
     components {
         withModule('org.valkyrienskies:valkyrienskies-120-forge') {
             allVariants {
-                withDependencies { removeAll { it.group == 'curse.maven' } }
+                withDependencies { removeAll { it.group in ['curse.maven', 'teamtwilight', 'teamreborn', 'cc.tweaked'] } }
             }
         }
     }
