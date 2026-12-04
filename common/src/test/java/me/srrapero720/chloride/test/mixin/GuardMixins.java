@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.net.URI;
+import java.net.URL;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -65,10 +65,10 @@ public class GuardMixins {
     public static class DesktopMixin {
 
         // EVERY WAY OF OPENING A FILE, A FOLDER OR A LINK ENDS IN THIS METHOD
-        @Inject(method = "openUri(Ljava/net/URI;)V", at = @At("HEAD"), cancellable = true)
-        private void inject$keepDesktop(final URI uri, final CallbackInfo ci) {
+        @Inject(method = "openUrl", at = @At("HEAD"), cancellable = true)
+        private void inject$keepDesktop(final URL url, final CallbackInfo ci) {
             if (!Harness.deaf()) return;
-            Probes.opened = uri.toString();
+            Probes.opened = url.toString();
             ci.cancel();
         }
     }
