@@ -61,7 +61,7 @@ public final class Farm {
     // THE GAME DIRECTORY THE FARM WIPES ENDS LIKE THIS, SO A RUN POINTED AT THE DIRECTORY OF A PLAYER IS REFUSED
     private static final String DIRECTORY_SUFFIX = "-test";
     // DATA VERSION OF MINECRAFT 1.21.1: THE GAME RUNS EVERY OPTIONS FIX ON A FILE THAT NAMES NONE
-    private static final String OPTIONS_VERSION = "4903";
+    private static final String OPTIONS_VERSION = "5023";
 
     // WHAT A DEV CLIENT OF ANY PROJECT CARRIES IN ITS COMMAND LINE, STARTED BY GRADLE OR BY A FARM. THE GRADLE DAEMONS CARRY NONE OF THEM
     private static final String[] GAME_MARKS = {"-Dfabric.dli.config=", "net.fabricmc.devlaunchinjector", "-Dfml.modFolders=", "net.neoforged.devlaunch",

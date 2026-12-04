@@ -47,7 +47,7 @@ public class ProbeMixins {
 
         // THE CHART IS ASKED TO DRAW ON EVERY DEBUG SCREEN AND ONLY DOES IT WHILE IT HOLDS RESULTS
         @Inject(method = "extractRenderState", at = @At("HEAD"))
-        private void inject$pie(final GuiGraphicsExtractor graphics, final CallbackInfo ci) {
+        private void inject$pie(final GuiGraphicsExtractor graphics, final int width, final int height, final CallbackInfo ci) {
             if (this.profilerPieChartResults != null) Probes.pies++;
         }
     }

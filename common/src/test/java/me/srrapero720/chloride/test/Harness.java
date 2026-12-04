@@ -85,6 +85,7 @@ public final class Harness {
     private static volatile long frames;
     private static volatile boolean deaf;
     private static boolean stale; // RENDER THREAD ONLY
+    private static boolean ruled; // TEST THREAD ONLY
 
     private Harness() {}
 
@@ -308,8 +309,11 @@ public final class Harness {
         render(() -> mc.gui.setScreen(null));
         // AN EMPTY WORLD HAS NOTHING TO KILL, EVERY OTHER COMMAND OF THE RESET HAS TO WORK
         for (final String command: WORLD_RESET) {
-            if (!command(command) && !command.startsWith("kill ")) throw new IllegalStateException("The world reset command '" + command + "' failed");
+            // ON THIS VERSION A RULE OR A TIME THAT ALREADY HOLDS ITS VALUE REFUSES THE COMMAND. THE FIRST RESET OF A GAME PROVES EVERY
+            // COMMAND WORKS, FROM THEN ON ONLY THE TELEPORT HAS TO
+            if (!command(command) && !command.startsWith("kill ") && (!ruled || command.startsWith("execute "))) throw new IllegalStateException("The world reset command '" + command + "' failed");
         }
+        ruled = true;
         // THE CLIENT LEARNS ABOUT THE RESET A FEW TICKS AFTER THE SERVER RAN IT
         await("the player at its spot", STEP_S, () -> mc.player != null && mc.player.getY() < -58.0 && Math.abs(mc.player.getX() - 0.5) < 0.1 && Math.abs(mc.player.getYRot() + 90.0F) < 0.5F);
         frames(10);

@@ -26,7 +26,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLVideo;
 
 import java.nio.file.FileSystemException;
 import java.util.ArrayList;
@@ -47,7 +47,7 @@ public final class FuzzTest {
     private static final int[] KEYS = {InputConstants.KEY_ESCAPE, InputConstants.KEY_RETURN, InputConstants.KEY_TAB, InputConstants.KEY_SPACE, InputConstants.KEY_BACKSPACE,
             InputConstants.KEY_DELETE, InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT, InputConstants.KEY_UP, InputConstants.KEY_DOWN, InputConstants.KEY_HOME, InputConstants.KEY_END,
             InputConstants.KEY_PAGEUP, InputConstants.KEY_PAGEDOWN, InputConstants.KEY_U, InputConstants.KEY_A, InputConstants.KEY_D};
-    private static final int[] MODIFIERS = {0, 0, 0, GLFW.GLFW_MOD_SHIFT, GLFW.GLFW_MOD_ALT};
+    private static final int[] MODIFIERS = {0, 0, 0, InputConstants.MOD_SHIFT, InputConstants.MOD_ALT};
 
     private FuzzTest() {}
 
@@ -180,7 +180,7 @@ public final class FuzzTest {
     // THE WINDOW OPTIONS ARE LOCKED, SO THIS NEVER HAPPENS. IF IT DOES, THE WINDOW GOES BACK BEFORE THE TEST FAILS
     private static void windowed(final String move) throws Exception {
         final Minecraft mc = Minecraft.getInstance();
-        if (!Harness.read(() -> mc.getWindow().isFullscreen())) return;
+        if ((Harness.read(() -> SDLVideo.SDL_GetWindowFlags(mc.getWindow().handle())) & (SDLVideo.SDL_WINDOW_FULLSCREEN | SDLVideo.SDL_WINDOW_BORDERLESS)) == 0L) return;
         Harness.render(() -> Borderless.setFullScreenMode(Borderless.Mode.WINDOWED));
         throw new AssertionError(move + " put the window in fullscreen although its options are locked");
     }
