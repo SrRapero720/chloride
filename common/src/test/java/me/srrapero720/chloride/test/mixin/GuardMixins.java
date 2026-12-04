@@ -7,6 +7,7 @@ import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.input.PreeditEvent;
 import net.minecraft.util.Util;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,6 +32,12 @@ public class GuardMixins {
 
         @Inject(method = "charTyped", at = @At("HEAD"), cancellable = true)
         private void inject$dropChar(final long window, final CharacterEvent event, final CallbackInfo ci) {
+            if (Harness.deaf()) ci.cancel();
+        }
+
+        // TEXT AN INPUT METHOD IS STILL COMPOSING
+        @Inject(method = "preeditCallback", at = @At("HEAD"), cancellable = true)
+        private void inject$dropPreedit(final long window, final PreeditEvent event, final CallbackInfo ci) {
             if (Harness.deaf()) ci.cancel();
         }
     }
