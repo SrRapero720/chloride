@@ -300,6 +300,8 @@ def announceReleases = releasebranches.tokenize(',').size() + 1
 // THE CHANGELOG HEADER OF THE VERSION TITLES THE ANNOUNCEMENT, NULL WHEN THE CHANGELOG IS EMPTY
 def announceTitle = changelogText.readLines()[0]
 def announceChangelog = changelogText.readLines().drop(1).join('\n')
+// LOADER EMOJIS OF THE DISCORD SERVER, IN THE ORDER THE STORE LINES LIST THEM. A LOADER WITHOUT ONE SHOWS ITS NAME
+def announceEmojis = [forge: '<:forge_gray:1331791397635887224>', neoforge: '<:neoforge_gray:1331791467802398793>', fabric: '<:fabric_gray:1331791516343206020>']
 // JITPACK SERVES github.com/OWNER/NAME AS com.github.OWNER:NAME, AND THE TAG OF EACH LOADER IS ITS VERSION
 def announceMaven = loaders.collect { "- ${it.name.toUpperCase()}: ``com.github.${githubRepository.replace('/', ':')}:$modversion-$it.name-$mcversion``".toString() }
 def discordWebhook = providers.environmentVariable('DISCORD_WEBHOOK')
@@ -326,18 +328,23 @@ tasks.register('announceDiscord') {
         if (releases.size() != announceReleases) throw new GradleException("Found ${releases.size()} releases of $announceVersion instead of $announceReleases")
         // 1.21.11 GOES AFTER 1.21.2, SO THE MINECRAFT VERSIONS ARE ORDERED NUMBER BY NUMBER
         releases.sort { (it.tag_name - suffix).tokenize('.')*.padLeft(4, '0').join() }
-        def curseforge = [], modrinth = []
+        Map<String, List<String>> curseforge = [:], modrinth = [:]
         for (final Map published: releases) {
             String minecraft = published.tag_name - suffix
             def asset = published.assets.find { it.name == 'curseforge.json' }
             if (asset == null) throw new GradleException("The release $published.html_url has no curseforge.json")
-            def files = json(asset.browser_download_url) as Map<String, Object>
-            curseforge << "- $minecraft: " + files.collect { loader, id -> "[${loader.toUpperCase()}](https://mods.cf/f/$id)" }.join(' | ')
-            // THE VERSION NUMBER OF A MODRINTH UPLOAD IS THE VERSION OF ITS LOADER PROJECT
-            modrinth << "- $minecraft: " + files.keySet().collect { "[${it.toUpperCase()}](https://modrinth.com/mod/$announceProject/version/${it.toUpperCase()}-mc$minecraft-v$announceVersion)" }.join(' | ')
+            (json(asset.browser_download_url) as Map<String, Object>).each { loader, id ->
+                curseforge.get(loader, []) << "[$minecraft](https://mods.cf/f/$id)".toString()
+                // THE VERSION NUMBER OF A MODRINTH UPLOAD IS THE VERSION OF ITS LOADER PROJECT
+                modrinth.get(loader, []) << "[$minecraft](https://modrinth.com/mod/$announceProject/version/${loader.toUpperCase()}-mc$minecraft-v$announceVersion)".toString()
+            }
+        }
+        // ONE LINE PER STORE: EVERY LOADER WITH THE MINECRAFT VERSIONS IT WAS PUBLISHED FOR
+        def store = { Map<String, List<String>> links ->
+            '- ' + (announceEmojis.keySet() + links.keySet()).findAll { links[it] }.collect { "${announceEmojis[it] ?: it.toUpperCase()} (${links[it].join(' | ')})" }.join(' ')
         }
         def title = announceTitle + (announceRoles ? " || ${announceRoles.collect { "<@&$it>" }.join(' and ')}" : '')
-        def lines = [title, '', '## <:curseforge:1184554976534601758> CURSEFORGE', *curseforge, '## <:modrinth:1184404987300827207> MODRINTH', *modrinth,
+        def lines = [title, '', '## <:curseforge:1184554976534601758> CURSEFORGE', store(curseforge), '## <:modrinth:1184404987300827207> MODRINTH', store(modrinth),
                      '## 🚀 JITPACK MAVEN', *announceMaven, '', '# 🗒️  CHANGELOG', announceChangelog]
 
         // DISCORD REFUSES A MESSAGE PAST 2000 CHARACTERS, SO THE ANNOUNCEMENT GOES IN AS MANY AS IT NEEDS, CUT BETWEEN LINES AND
