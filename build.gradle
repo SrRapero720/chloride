@@ -263,7 +263,8 @@ def userAgent = "$githubRepository/$modversion"
 ].each { Map page ->
     // EVERY HEADER AND COOKIE TAKES ITS VALUE FROM THE SECRET IT NAMES
     Map<String, String> secrets = page.headers + page.cookies
-    def values = secrets.collectEntries { name, secret -> [name, providers.environmentVariable(secret)] }
+    // A VALUE SAVED WITH A LINE BREAK WOULD SHOW UP WHOLE IN THE ERROR OF THE HEADER IT BREAKS
+    def values = secrets.collectEntries { name, secret -> [name, providers.environmentVariable(secret).map { it.trim() }] }
     tasks.register("sync${page.store}Description") {
         group = 'publishing'
         description = "Replaces the $page.store project description with README.md"
@@ -304,7 +305,7 @@ def announceChangelog = changelogText.readLines().drop(1).join('\n')
 def announceEmojis = [forge: '<:forge_gray:1331791397635887224>', neoforge: '<:neoforge_gray:1331791467802398793>', fabric: '<:fabric_gray:1331791516343206020>']
 // JITPACK SERVES github.com/OWNER/NAME AS com.github.OWNER:NAME, AND THE TAG OF EACH LOADER IS ITS VERSION
 def announceMaven = loaders.collect { "- ${it.name.toUpperCase()}: ``com.github.${githubRepository.replace('/', ':')}:$modversion-$it.name-$mcversion``".toString() }
-def discordWebhook = providers.environmentVariable('DISCORD_WEBHOOK')
+def discordWebhook = providers.environmentVariable('DISCORD_WEBHOOK').map { it.trim() }
 def githubToken = providers.environmentVariable('GITHUB_TOKEN')
 tasks.register('announceDiscord') {
     group = 'publishing'
