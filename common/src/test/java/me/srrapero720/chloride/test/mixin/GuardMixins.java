@@ -51,7 +51,7 @@ public class GuardMixins {
         }
 
         @Inject(method = "onDrop", at = @At("HEAD"), cancellable = true)
-        private void inject$dropFiles(final long window, final List<Path> paths, final int failed, final CallbackInfo ci) {
+        private void inject$dropFiles(final long window, final List<Path> paths, final CallbackInfo ci) {
             if (Harness.deaf()) ci.cancel();
         }
 

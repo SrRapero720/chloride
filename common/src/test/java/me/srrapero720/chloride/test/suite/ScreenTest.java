@@ -12,12 +12,12 @@ import me.srrapero720.chloride.test.Harness;
 import me.srrapero720.chloride.test.Probes;
 import me.srrapero720.chloride.test.Protocol;
 import me.srrapero720.chloride.test.Ui;
-import net.caffeinemc.mods.sodium.client.config.ConfigManager;
-import net.caffeinemc.mods.sodium.client.config.structure.BooleanOption;
-import net.caffeinemc.mods.sodium.client.config.structure.ExternalPage;
-import net.caffeinemc.mods.sodium.client.config.structure.ModOptions;
-import net.caffeinemc.mods.sodium.client.config.structure.Page;
-import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractWidget;
+import me.srrapero720.chloride.forge.sodium.client.config.ConfigManager;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.BooleanOption;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.ExternalPage;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.ModOptions;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.Page;
+import me.srrapero720.chloride.forge.sodium.client.gui.widgets.AbstractWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.ResourceLocation;
@@ -84,7 +84,7 @@ public final class ScreenTest {
                 final SaltySettingsScreen screen = (SaltySettingsScreen) Harness.read(() -> Ui.open(style));
                 Harness.frames(2);
                 Harness.render(() -> {
-                    final BooleanOption option = (BooleanOption) ConfigManager.CONFIG.getOption(harmless);
+                    final BooleanOption option = (BooleanOption) Ui.option(harmless);
                     final boolean before = ChlorideConfig.ui.fontShadows;
                     option.modifyValue(!before);
                     Harness.check(screen.hasPendingChanges(), "a staged change is not pending");
@@ -142,7 +142,7 @@ public final class ScreenTest {
             final SaltySettingsScreen screen = (SaltySettingsScreen) Harness.read(() -> Ui.open(SettingsScreens.Style.CHLORIDE));
             Harness.frames(2);
             final boolean changed = Harness.read(() -> {
-                final BooleanOption option = (BooleanOption) ConfigManager.CONFIG.getOption(harmless);
+                final BooleanOption option = (BooleanOption) Ui.option(harmless);
                 option.modifyValue(!option.getAppliedValue());
                 screen.apply();
                 return ChlorideConfig.ui.fontShadows;
@@ -223,7 +223,7 @@ public final class ScreenTest {
             });
             Harness.frames(3);
             for (int i = 0; i < SCROLLS; i++) {
-                Harness.render(() -> screen.mouseScrolled(screen.width / 2.0, screen.height / 2.0, 0.0, -3.0));
+                Harness.render(() -> screen.mouseScrolled(screen.width / 2.0, screen.height / 2.0, -3.0));
                 Harness.frames(1);
             }
             for (final int[] size: SIZES) {
@@ -272,7 +272,7 @@ public final class ScreenTest {
                     Harness.render(() -> Ui.page(salty, mod, page));
                     Harness.frames(2);
                     for (int i = 0; i < SCROLLS; i++) {
-                        Harness.render(() -> salty.mouseScrolled(salty.width / 2.0, salty.height / 2.0, 0.0, -2.0));
+                        Harness.render(() -> salty.mouseScrolled(salty.width / 2.0, salty.height / 2.0, -2.0));
                         Harness.frames(1);
                     }
                     Harness.check(Harness.read(() -> mc.screen == salty && salty.page() == page), "page " + page.name().getString() + " of " + mod.configId() + " did not stay on show");

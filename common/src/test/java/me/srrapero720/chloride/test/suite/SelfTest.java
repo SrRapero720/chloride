@@ -22,7 +22,7 @@ public final class SelfTest {
         Harness.test("self.watcher", "", "an error the mod logs reaches the test that is running, so a pass means a quiet log", () -> {
             Chloride.LOGGER.error(Chloride.IT, "The watcher test asked for this error");
             final List<String> errors = Harness.errors();
-            Harness.check(errors.size() == 1 && errors.getFirst().contains("asked for this error"), "the log watcher caught " + errors);
+            Harness.check(errors.size() == 1 && errors.get(0).contains("asked for this error"), "the log watcher caught " + errors);
         });
 
         Harness.test("self.fail", Protocol.TAG_SELF, "a failed check is reported as FAIL and the next test still runs", () -> Harness.check(false, "the farm asked for this failure"));

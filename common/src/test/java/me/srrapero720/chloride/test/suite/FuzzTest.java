@@ -1,6 +1,7 @@
 package me.srrapero720.chloride.test.suite;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import me.jellysquid.mods.sodium.client.gui.SodiumOptionsGUI;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.Borderless;
 import me.srrapero720.chloride.impl.SettingsScreens;
@@ -11,17 +12,17 @@ import me.srrapero720.chloride.impl.sodium.screens.SaltySettingsScreen;
 import me.srrapero720.chloride.test.Harness;
 import me.srrapero720.chloride.test.Protocol;
 import me.srrapero720.chloride.test.Ui;
-import net.caffeinemc.mods.sodium.client.config.ConfigManager;
-import net.caffeinemc.mods.sodium.client.config.structure.ExternalPage;
-import net.caffeinemc.mods.sodium.client.config.structure.ModOptions;
-import net.caffeinemc.mods.sodium.client.config.structure.Page;
-import net.caffeinemc.mods.sodium.client.config.structure.StatefulOption;
-import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
-import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractWidget;
+import me.srrapero720.chloride.forge.sodium.client.config.ConfigManager;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.ExternalPage;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.ModOptions;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.Page;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.StatefulOption;
+import me.srrapero720.chloride.forge.sodium.client.gui.widgets.AbstractWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.ResourceLocation;
+import org.embeddedt.embeddium.gui.EmbeddiumVideoOptionsScreen;
 import org.lwjgl.glfw.GLFW;
 
 import java.nio.file.FileSystemException;
@@ -93,7 +94,7 @@ public final class FuzzTest {
                         Harness.render(() -> {
                             final Screen screen = mc.screen;
                             // ONLY THE SCREENS UNDER TEST GET INPUT: A MOVE THAT LEFT THEM BRINGS A NEW ONE INSTEAD OF WALKING THE MENUS OF THE GAME
-                            if (!(screen instanceof SaltySettingsScreen || screen instanceof VideoSettingsScreen || screen instanceof ParticleListScreen)) {
+                            if (!(screen instanceof SaltySettingsScreen || screen instanceof SodiumOptionsGUI || screen instanceof EmbeddiumVideoOptionsScreen || screen instanceof ParticleListScreen)) {
                                 final SettingsScreens.Style style = styles[random.nextInt(styles.length)];
                                 Harness.action("screens #" + number + " open " + style);
                                 if (mc.level != null) mc.setScreen(null);
@@ -115,7 +116,7 @@ public final class FuzzTest {
                             } else if (kind < 7) {
                                 final double amount = random.nextInt(9) - 4;
                                 Harness.action("screens #" + number + " scroll " + amount + " at " + x + "," + y);
-                                screen.mouseScrolled(x, y, 0.0, amount);
+                                screen.mouseScrolled(x, y, amount);
                             } else if (kind < 9) {
                                 final int key = KEYS[random.nextInt(KEYS.length)];
                                 final int modifiers = MODIFIERS[random.nextInt(MODIFIERS.length)];

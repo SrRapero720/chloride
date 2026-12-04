@@ -61,7 +61,7 @@ public final class Farm {
     // THE GAME DIRECTORY THE FARM WIPES ENDS LIKE THIS, SO A RUN POINTED AT THE DIRECTORY OF A PLAYER IS REFUSED
     private static final String DIRECTORY_SUFFIX = "-test";
     // DATA VERSION OF MINECRAFT 1.21.1: THE GAME RUNS EVERY OPTIONS FIX ON A FILE THAT NAMES NONE
-    private static final String OPTIONS_VERSION = "3955";
+    private static final String OPTIONS_VERSION = "3465";
 
     // WHAT A DEV CLIENT OF ANY PROJECT CARRIES IN ITS COMMAND LINE, STARTED BY GRADLE OR BY A FARM. THE GRADLE DAEMONS CARRY NONE OF THEM
     private static final String[] GAME_MARKS = {"-Dfabric.dli.config=", "net.fabricmc.devlaunchinjector", "-Dfml.modFolders=", "net.neoforged.devlaunch",
@@ -356,7 +356,7 @@ public final class Farm {
             final Path config = launch.dir.resolve("config");
             Files.createDirectories(config);
             for (final String stale: new String[] {"chloride-client.toml", "sodium-options.json"}) Files.deleteIfExists(config.resolve(stale));
-            Files.writeString(config.resolve("iris.properties"), "enableShaders=false\n", StandardCharsets.UTF_8);
+            Files.writeString(config.resolve("oculus.properties"), "enableShaders=false\n", StandardCharsets.UTF_8);
             Files.write(launch.dir.resolve("options.txt"), List.of("version:" + OPTIONS_VERSION, "onboardAccessibility:false", "fullscreen:false", "pauseOnLostFocus:false",
                     "soundCategory_master:0.0", "skipMultiplayerWarning:true", "tutorialStep:none", "narrator:0", "autoJump:false"), StandardCharsets.UTF_8);
 
@@ -466,7 +466,7 @@ public final class Farm {
             if (killed != null) return killed;
             // A GAME THAT HALTS ITSELF LEAVES ITS THREADS WRITTEN DOWN. ITS EXIT CODE TELLS NOTHING, THE GRAPHICS DRIVER MAY REPLACE IT ON THE WAY OUT
             final Path threads = this.report.resolve(Protocol.THREADS);
-            if (Files.exists(threads)) return "hang: " + Files.readAllLines(threads, StandardCharsets.UTF_8).getFirst();
+            if (Files.exists(threads)) return "hang: " + Files.readAllLines(threads, StandardCharsets.UTF_8).get(0);
             // THE LINE OF THE LOG THAT NAMES THE CAUSE: A HOOK WITHOUT ITS INJECTION POINT, ELSE WHAT THE CRASH REPORT SAYS, ELSE THE DEEPEST CAUSE
             String cause = "";
             for (final String line: Files.readAllLines(log, StandardCharsets.ISO_8859_1)) {

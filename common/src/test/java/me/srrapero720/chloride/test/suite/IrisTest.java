@@ -5,9 +5,9 @@ import me.srrapero720.chloride.impl.sodium.controls.SettingsList;
 import me.srrapero720.chloride.impl.sodium.screens.SaltySettingsScreen;
 import me.srrapero720.chloride.test.Harness;
 import me.srrapero720.chloride.test.Ui;
-import net.caffeinemc.mods.sodium.client.config.structure.ExternalPage;
-import net.caffeinemc.mods.sodium.client.config.structure.ModOptions;
-import net.caffeinemc.mods.sodium.client.config.structure.Page;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.ExternalPage;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.ModOptions;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.Page;
 import net.irisshaders.iris.Iris;
 
 import java.nio.file.Path;
@@ -15,7 +15,8 @@ import java.util.List;
 
 /** Verifies the shader pack page the mod builds for Iris. Registered only where Iris is installed. */
 public final class IrisTest {
-    private static final String IRIS = "iris";
+    // OCULUS OWNS THE PAGE ON THIS VERSION
+    private static final String IRIS = "oculus";
     // THE PAGE THAT REPLACES THE ONE OF IRIS HOLDS TWO GROUPS: THE SWITCH WITH ITS ACTIONS, AND THE PACKS
     private static final int GROUPS = 2;
 

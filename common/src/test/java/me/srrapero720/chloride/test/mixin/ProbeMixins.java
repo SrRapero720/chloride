@@ -33,7 +33,7 @@ public class ProbeMixins {
     public static class BackgroundMixin {
 
         @Inject(method = "renderBackground", at = @At("HEAD"))
-        private void inject$background(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTick, final CallbackInfo ci) {
+        private void inject$background(final GuiGraphics graphics, final CallbackInfo ci) {
             Probes.backgrounds++;
         }
     }

@@ -58,7 +58,7 @@ public final class MixinTest {
             int mixins = 0;
             final Set<String> loaded = new HashSet<>();
             int skipped = 0;
-            for (final String suffix: new String[] {".mixin.json", ".optional.mixin.json", ".neoforge.mixin.json", ".fabric.mixin.json"}) {
+            for (final String suffix: new String[] {".mixin.json", ".optional.mixin.json", ".forge.mixin.json"}) {
                 final InputStream config = loader.getResourceAsStream(Chloride.ID + suffix);
                 if (config == null) continue;
                 final JsonObject json;

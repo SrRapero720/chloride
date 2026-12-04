@@ -12,9 +12,9 @@ import me.srrapero720.chloride.test.suite.OptionTest;
 import me.srrapero720.chloride.test.suite.ScreenTest;
 import me.srrapero720.chloride.test.suite.SelfTest;
 import me.srrapero720.chloride.test.suite.WindowTest;
-import net.caffeinemc.mods.sodium.client.config.ConfigManager;
+import me.srrapero720.chloride.forge.sodium.client.config.ConfigManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -280,7 +280,7 @@ public final class Harness {
                 // A COMMAND THE GAME CANNOT PARSE NEVER REACHES THE CALLBACK, SO SILENCE IS A FAILURE TOO
                 final boolean[] called = new boolean[1];
                 final boolean[] failed = new boolean[1];
-                server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput().withCallback((success, result) -> {
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput().withCallback((context, success, result) -> {
                     called[0] = true;
                     failed[0] |= !success;
                 }), command);
@@ -298,12 +298,12 @@ public final class Harness {
         if (!read(() -> mc.level != null && mc.player != null)) {
             render(WORLD_S, () -> {
                 if (mc.getLevelSource().levelExists(WORLD)) {
-                    mc.createWorldOpenFlows().openWorld(WORLD, () -> mc.setScreen(new TitleScreen()));
+                    mc.createWorldOpenFlows().loadLevel(new TitleScreen(), WORLD);
                     return;
                 }
                 final LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(WORLD_SEED, false, false),
-                        registry -> registry.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
+                        registry -> registry.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions());
             });
             await("the test world", WORLD_S, () -> mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null);
         }
@@ -323,7 +323,7 @@ public final class Harness {
         render(WORLD_S, () -> {
             if (mc.level != null) {
                 mc.level.disconnect();
-                mc.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel")));
+                mc.clearLevel(new GenericDirtMessageScreen(Component.translatable("menu.savingLevel")));
             }
             if (!(mc.screen instanceof TitleScreen)) mc.setScreen(new TitleScreen());
         });
@@ -348,6 +348,8 @@ public final class Harness {
                     try (final LevelStorageSource.LevelStorageAccess access = mc.getLevelSource().createAccess(WORLD)) { access.deleteLevel(); }
                     catch (final IOException e) { Chloride.LOGGER.warn(IT, "The test world of an earlier launch could not be deleted and is used again", e); }
                 snapshot(null, ChlorideConfig.class);
+                // THE MIRROR HOLDS NO CONFIG BEFORE ITS FIRST SESSION, WHICH THE GAME ONLY STARTS WITH THE SETTINGS SCREEN
+                ConfigManager.registerConfigsLate();
             });
             title();
 
@@ -425,7 +427,7 @@ public final class Harness {
                     synchronized (ERRORS) {
                         if (word.equals(Protocol.PASS) && !ERRORS.isEmpty()) {
                             word = Protocol.FAIL;
-                            detail = "the mod logged " + ERRORS.size() + " error(s), the first one: " + ERRORS.getFirst();
+                            detail = "the mod logged " + ERRORS.size() + " error(s), the first one: " + ERRORS.get(0);
                         }
                     }
                     synchronized (NOTES) {

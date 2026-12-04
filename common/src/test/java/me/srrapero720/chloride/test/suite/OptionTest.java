@@ -8,16 +8,16 @@ import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import me.srrapero720.chloride.test.Harness;
 import me.srrapero720.chloride.test.Protocol;
 import me.srrapero720.chloride.test.Ui;
-import net.caffeinemc.mods.sodium.api.config.option.SteppedValidator;
-import net.caffeinemc.mods.sodium.client.config.ConfigManager;
-import net.caffeinemc.mods.sodium.client.config.structure.BooleanOption;
-import net.caffeinemc.mods.sodium.client.config.structure.EnumOption;
-import net.caffeinemc.mods.sodium.client.config.structure.IntegerOption;
-import net.caffeinemc.mods.sodium.client.config.structure.ModOptions;
-import net.caffeinemc.mods.sodium.client.config.structure.Option;
-import net.caffeinemc.mods.sodium.client.config.structure.OptionGroup;
-import net.caffeinemc.mods.sodium.client.config.structure.Page;
-import net.caffeinemc.mods.sodium.client.config.structure.StatefulOption;
+import me.srrapero720.chloride.forge.sodium.api.config.option.SteppedValidator;
+import me.srrapero720.chloride.forge.sodium.client.config.ConfigManager;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.BooleanOption;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.EnumOption;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.IntegerOption;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.ModOptions;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.Option;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.OptionGroup;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.Page;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.StatefulOption;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -90,7 +90,7 @@ public final class OptionTest {
                 else if (option instanceof final IntegerOption integer) {
                     final SteppedValidator range = integer.getSteppedValidator();
                     if ((Integer) value < range.min() || (Integer) value > range.max()) wrong.add(Ui.id(option) + " defaults to " + value + " outside " + range.min() + " to " + range.max());
-                } else if (option instanceof final EnumOption<?> choice && !choice.getAllowedValues().get(ConfigManager.CONFIG).contains(value)) wrong.add(Ui.id(option) + " defaults to " + value + ", which it does not allow");
+                } else if (option instanceof final EnumOption<?> choice && !Ui.allowed(choice, value)) wrong.add(Ui.id(option) + " defaults to " + value + ", which it does not allow");
                 // THE FARM STARTS EVERY GAME WITHOUT A CONFIG FILE, SO EACH OPTION HOLDS WHAT THE CONFIG CLASS DECLARES
                 if (value != null && !Objects.equals(value, option.getAppliedValue())) wrong.add(Ui.id(option) + " shows " + option.getAppliedValue() + " on a fresh config and resets to " + value);
             }
@@ -105,9 +105,9 @@ public final class OptionTest {
             ChlorideConfig.lockedOptions = ChlorideConfig.toId(locked.toString());
             SaltyOptions.clear();
             ConfigManager.registerConfigsLate();
-            Harness.check(ConfigManager.CONFIG.getOption(locked) instanceof BooleanOption && ConfigManager.CONFIG.getOption(free) instanceof BooleanOption, locked + " or " + free + " is no longer a toggle");
-            final BooleanOption refused = (BooleanOption) ConfigManager.CONFIG.getOption(locked);
-            final BooleanOption accepted = (BooleanOption) ConfigManager.CONFIG.getOption(free);
+            Harness.check(Ui.option(locked) instanceof BooleanOption && Ui.option(free) instanceof BooleanOption, locked + " or " + free + " is no longer a toggle");
+            final BooleanOption refused = (BooleanOption) Ui.option(locked);
+            final BooleanOption accepted = (BooleanOption) Ui.option(free);
             final boolean value = refused.getValidatedValue();
             refused.modifyValue(!value);
             refused.resetToDefault();
@@ -167,12 +167,16 @@ public final class OptionTest {
                 Harness.frames(20);
                 final List<String> wrong = new ArrayList<>();
                 Harness.render(() -> {
+                    // AN OPTION OF EMBEDDIUM ONLY READS ITS BINDING ON A RESET, SO THE PENDING ONES ARE NOTED BEFORE IT
+                    for (final StatefulOption<?> option: Ui.options(Chloride.ID)) {
+                        if (staged.containsKey(Ui.id(option)) && option.hasChanged()) wrong.add(Ui.id(option) + " still shows a pending change after apply");
+                    }
+                    ConfigManager.CONFIG.resetAllOptionsFromBindings();
                     for (final StatefulOption<?> option: Ui.options(Chloride.ID)) {
                         final ResourceLocation id = Ui.id(option);
                         if (!staged.containsKey(id)) continue;
-                        final Object stored = option.getBinding().load();
+                        final Object stored = option.getAppliedValue();
                         if (!Objects.equals(stored, staged.get(id))) wrong.add(id + " was given " + staged.get(id) + " and holds " + stored);
-                        else if (option.hasChanged()) wrong.add(id + " still shows a pending change after apply");
                         Ui.stage(option, before.get(id));
                     }
                     ConfigManager.CONFIG.applyAllOptions();
@@ -180,9 +184,10 @@ public final class OptionTest {
                 Harness.settle();
                 Harness.frames(20);
                 Harness.render(() -> {
+                    ConfigManager.CONFIG.resetAllOptionsFromBindings();
                     for (final StatefulOption<?> option: Ui.options(Chloride.ID)) {
                         final ResourceLocation id = Ui.id(option);
-                        if (before.containsKey(id) && !Objects.equals(option.getBinding().load(), before.get(id))) wrong.add(id + " did not go back to " + before.get(id) + ", it holds " + option.getBinding().load());
+                        if (before.containsKey(id) && !Objects.equals(option.getAppliedValue(), before.get(id))) wrong.add(id + " did not go back to " + before.get(id) + ", it holds " + option.getAppliedValue());
                     }
                 });
                 Harness.note(staged.size() + " options changed and restored");
