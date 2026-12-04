@@ -46,7 +46,7 @@ public final class Farm {
     private static final int EXIT_INCOMPLETE = 2;
 
     // OPTIONS OF THE COMMAND LINE: THE ONES THAT STAND ALONE AND THE ONES THAT TAKE A VALUE
-    private static final Set<String> FLAGS = Set.of("window", "keep", "list", "force", "help");
+    private static final Set<String> FLAGS = Set.of("window", "vulkan", "keep", "list", "force", "help");
     private static final Set<String> VALUED = Set.of("tests", "skip", "repeat", "seed", "boot", "stall", "timeout");
 
     // TOUCHING A FILE WITH THIS NAME NEXT TO THE REPORTS ENDS EVERY FARM THAT IS RUNNING OR QUEUED, WITH ITS GAME
@@ -102,6 +102,7 @@ public final class Farm {
                     --repeat <n>         whole passes over the selection, each one in a new game with the next seed (default 1)
                     --seed <n>           seed of the randomized tests (default: the clock)
                     --window             lets the tests tagged @window change the window mode
+                    --vulkan             boots the game on Vulkan instead of the backend it picks by itself
                     --list               writes the catalogue of tests and ends
                     --keep               leaves the game open when the tests end
                     --force              skips the checks of the display session and of other games
@@ -361,8 +362,11 @@ public final class Farm {
             Files.writeString(config.resolve("iris.properties"), "enableShaders=false\n", StandardCharsets.UTF_8);
             // NEOFORGE VALIDATES EVERY BLAZE3D CALL IN DEV BY WRAPPING THE DEVICE, WHICH SODIUM AND IRIS CAST AND CRASH ON
             Files.writeString(config.resolve("neoforge-client.toml"), "enableB3DValidationLayer = false\n", StandardCharsets.UTF_8);
-            Files.write(launch.dir.resolve("options.txt"), List.of("version:" + OPTIONS_VERSION, "onboardAccessibility:false", "fullscreen:false", "exclusiveFullscreen:false", "pauseOnLostFocus:false",
-                    "soundCategory_master:0.0", "skipMultiplayerWarning:true", "tutorialStep:none", "narrator:0", "autoJump:false"), StandardCharsets.UTF_8);
+            final List<String> seeded = new ArrayList<>(List.of("version:" + OPTIONS_VERSION, "onboardAccessibility:false", "fullscreen:false", "exclusiveFullscreen:false", "pauseOnLostFocus:false",
+                    "soundCategory_master:0.0", "skipMultiplayerWarning:true", "tutorialStep:none", "narrator:0", "autoJump:false"));
+            // THE GAME PICKS ITS BACKEND WHILE IT BOOTS, FROM THIS FILE
+            if (options.containsKey("vulkan")) seeded.add("preferredGraphicsBackend:\"vulkan\"");
+            Files.write(launch.dir.resolve("options.txt"), seeded, StandardCharsets.UTF_8);
 
             // THE CLASSPATH ALONE OUTGROWS THE COMMAND LINE WINDOWS ALLOWS, SO THE JVM ARGUMENTS TRAVEL IN A FILE
             final List<String> jvm = new ArrayList<>();

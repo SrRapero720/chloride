@@ -31,8 +31,9 @@ import java.util.Set;
 
 /** Moves several tests share over the settings screens and the options behind them. Every method runs on the render thread. */
 public final class Ui {
-    // OPTIONS THAT MOVE OR RESIZE THE REAL WINDOW: ONLY THE WINDOW TEST TOUCHES THEM, AND THE FUZZERS LOCK THEM
-    public static final Set<Identifier> WINDOW = Set.of(Identifier.parse("chloride:full_screen"), Identifier.parse("sodium:general.fullscreen_resolution"));
+    // OPTIONS THAT MOVE, RESIZE OR REBUILD THE REAL WINDOW: ONLY THE WINDOW AND HOTSWAP TESTS TOUCH THEM, AND THE FUZZERS LOCK THEM
+    public static final Set<Identifier> WINDOW = Set.of(Identifier.parse("chloride:full_screen"), Identifier.parse("sodium:general.fullscreen_resolution"),
+            Identifier.parse("chloride:hotswap"), Identifier.parse("sodium:general.graphics_api"));
 
     // THE SCREEN KEEPS ITS NAVIGATION FOR ITS STYLES, THE TESTS REACH IT THE WAY A TAB BUTTON DOES
     private static final Method SELECT;
