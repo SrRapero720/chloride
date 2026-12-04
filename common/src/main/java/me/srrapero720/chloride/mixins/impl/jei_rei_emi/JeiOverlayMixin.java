@@ -59,8 +59,9 @@ public class JeiOverlayMixin {
     }
 
     // IN THESE METHODS isListDisplayed() ONLY GUARDS THE GRID, SO A HIDDEN GRID SHOWS NO TOOLTIPS AND TAKES NO CLICKS.
-    // THE TRAILING * COVERS THE THREE getIngredientUnderMouse OVERLOADS, A BARE NAME ONLY SELECTS THE FIRST
-    @ModifyExpressionValue(method = {"drawTooltips", "drawOnForeground", "getIngredientUnderMouse*", "getDraggableIngredientUnderMouse", "getVisibleIngredients"},
+    // THE TRAILING * COVERS THE THREE getIngredientUnderMouse OVERLOADS, A BARE NAME ONLY SELECTS THE FIRST.
+    // FROM 19.76 ON THE PAGE BUTTONS JEI REPORTS TO OTHER MODS READ IT TOO (getNextButton, getBackButton)
+    @ModifyExpressionValue(method = {"drawTooltips", "drawOnForeground", "getIngredientUnderMouse*", "getDraggableIngredientUnderMouse", "getVisibleIngredients", "getNextButton", "getBackButton"},
             at = @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IngredientListOverlay;isListDisplayed()Z"), require = 0, expect = 0)
     private boolean modify$gridDisplayed(final boolean original) {
         return original && !this.chloride$hidden();
