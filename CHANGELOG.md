@@ -1,3 +1,7 @@
+# 📦 UPDATE 2.0.1
+- 🛠️ Marked Sodium Extra as incompatible, the two mods crashed the game at startup except on 1.20.1
+- 🛠️ [1.20.1] Marked Embeddium Extra as incompatible, the two mods crashed the game at startup
+
 # 📦 RELEASE 2.0.0
 - ⚙️ Added `SaltyConfigBuilder`: other mods can add text boxes, lists and action buttons to the new settings screens
   - ℹ️ Developers get the jars from JitPack, the README explains the setup
