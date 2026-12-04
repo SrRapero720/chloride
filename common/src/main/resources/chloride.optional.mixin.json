@@ -3,7 +3,7 @@
   "minVersion": "0.8.5",
   "package": "me.srrapero720.chloride.mixins.impl",
   "plugin": "me.srrapero720.chloride.mixins.MixinPlugin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "client": [
     "iris.IrisConfigMixin",
     "iris.ShaderPackScreenAccessor",
