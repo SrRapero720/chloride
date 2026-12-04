@@ -273,6 +273,9 @@ public final class ConfigManager {
             final ResourceLocation key = alias == null ? id : alias;
             if (SaltyOptions.hidden(id) || SaltyOptions.hidden(key)) {
                 options.remove(i--);
+                // WHAT WAS QUEUED AFTER THE HIDDEN OPTION STILL TAKES ITS PLACE
+                final OptionBuilder queued = OptionInsertions.take(key);
+                if (queued != null) options.add(++i, ((OptionBuilderImpl<?>) queued).build());
                 continue;
             }
             for (final ModOptionsBuilderImpl mod: MODS) {
