@@ -13,7 +13,8 @@ import net.minecraft.resources.Identifier;
 
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.*;
 
-public class OverlayPage {
+/** Options of the Overlay page. */
+public final class OverlayPage {
     private static final Identifier FPS_MODE = Chloride.id("fpsDisplayMode");
     private static final Identifier SYSTEM_MODE = Chloride.id("fpsDisplaySystemMode");
     private static final Identifier COORDINATES = Chloride.id("overlayCoordinates");
@@ -22,17 +23,13 @@ public class OverlayPage {
 
     private OverlayPage() {}
 
-    // THE FPS OVERLAY POSITION OPTIONS ONLY MAKE SENSE IF THE FPS MODE OR THE SYSTEM STATS ARE ACTIVE
-    private static boolean fpsVisible(final ConfigState state) {
-        return !state.readEnumOption(FPS_MODE, Overlay.FPS.class).off() || !state.readEnumOption(SYSTEM_MODE, Overlay.FPSDetails.class).off();
-    }
-
+    /** Builds the page with its option groups. */
     public static OptionPageBuilder build(final ConfigBuilder b) {
         // FLOOR OF 300 SO DEFAULTS LIKE THE 170px COORDS MARGIN NEVER EXCEED THE SLIDER RANGE ON TINY WINDOWS
         final int maxMargin = Math.max(Minecraft.getInstance().getWindow().getGuiScaledHeight(), 300);
         final OptionPageBuilder page = b.createOptionPage().setName(Component.translatable("chloride.overlay"));
 
-        // Shared rendering settings
+        // SHARED RENDERING SETTINGS
         page.addOptionGroup(b.createOptionGroup()
                 .setName(Component.translatable("chloride.overlay.group.general"))
                 .addOption(b.createIntegerOption(Chloride.id("overlayScale"))
@@ -52,7 +49,7 @@ public class OverlayPage {
                         .setBinding(v -> ChlorideConfig.overlay.contrast = v, () -> ChlorideConfig.overlay.contrast))
         );
 
-        // FPS and system stats
+        // FPS AND SYSTEM STATS
         page.addOptionGroup(b.createOptionGroup()
                 .setName(Component.translatable("chloride.overlay.group.fps"))
                 .addOption(b.createEnumOption(FPS_MODE, Overlay.FPS.class)
@@ -129,7 +126,7 @@ public class OverlayPage {
                         .setBinding(v -> ChlorideConfig.overlay.fps.transparency = v, () -> ChlorideConfig.overlay.fps.transparency))
         );
 
-        // Coordinates, rotation and facing
+        // COORDINATES, ROTATION AND FACING
         page.addOptionGroup(b.createOptionGroup()
                 .setName(Component.translatable("chloride.overlay.group.coordinates"))
                 .addOption(b.createEnumOption(COORDINATES, Overlay.CoordsMode.class)
@@ -207,7 +204,7 @@ public class OverlayPage {
                         .setBinding(v -> ChlorideConfig.overlay.coords.transparency = v, () -> ChlorideConfig.overlay.coords.transparency))
         );
 
-        // Biome
+        // BIOME
         page.addOptionGroup(b.createOptionGroup()
                 .setName(Component.translatable("chloride.overlay.group.biome"))
                 .addOption(b.createBooleanOption(BIOME)
@@ -275,7 +272,7 @@ public class OverlayPage {
                         .setBinding(v -> ChlorideConfig.overlay.biome.lightOnChange = v, () -> ChlorideConfig.overlay.biome.lightOnChange))
         );
 
-        // Running
+        // RUNNING
         page.addOptionGroup(b.createOptionGroup()
                 .setName(Component.translatable("chloride.overlay.group.running"))
                 .addOption(b.createBooleanOption(RUNNING)
@@ -337,5 +334,10 @@ public class OverlayPage {
         );
 
         return page;
+    }
+
+    // THE FPS OVERLAY POSITION OPTIONS ONLY MAKE SENSE IF THE FPS MODE OR THE SYSTEM STATS ARE ACTIVE
+    private static boolean fpsVisible(final ConfigState state) {
+        return !state.readEnumOption(FPS_MODE, Overlay.FPS.class).off() || !state.readEnumOption(SYSTEM_MODE, Overlay.FPSDetails.class).off();
     }
 }

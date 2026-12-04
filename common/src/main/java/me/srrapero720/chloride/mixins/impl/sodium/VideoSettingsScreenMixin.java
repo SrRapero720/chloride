@@ -17,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+/** Opens the settings screen of the saved style instead of Sodium's, and gives Sodium's own screen the style button. */
 @Mixin(VideoSettingsScreen.class)
 public class VideoSettingsScreenMixin {
     @Shadow @Final private Screen prevScreen;
@@ -28,13 +29,13 @@ public class VideoSettingsScreenMixin {
         return new Dim2i(dim.x() + inset, dim.y(), dim.width() - inset, dim.height());
     }
 
-    // THE BAR'S FILL WIDTH IS TRACKED APART FROM ITS DIM; SHRINK IT BY THE SAME AMOUNT
+    // THE FILL WIDTH OF THE BAR IS TRACKED APART FROM ITS DIM, SO IT SHRINKS BY THE SAME AMOUNT
     @ModifyArg(method = "updateSearchWidgetWidth", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/gui/widgets/SearchWidget;updateWidgetWidth(I)V"))
     private int chloride$shrinkSearchBar(final int width) {
         return width - Layout.BUTTON_SHORT - Layout.INNER_MARGIN;
     }
 
-    // THE PERSISTED STYLE DECIDES WHICH SCREEN THE VIDEO SETTINGS BUTTON OPENS; SODIUM'S OWN IS THE FALLBACK
+    // THE SAVED STYLE DECIDES WHICH SCREEN THE VIDEO SETTINGS BUTTON OPENS, SODIUM'S OWN IS THE FALLBACK
     @Inject(method = "createScreen(Lnet/minecraft/client/gui/screens/Screen;Lnet/caffeinemc/mods/sodium/client/config/structure/OptionPage;)Lnet/minecraft/client/gui/screens/Screen;",
             at = @At("HEAD"), cancellable = true)
     private static void chloride$openStyledScreen(final Screen current, final OptionPage page, final CallbackInfoReturnable<Screen> cir) {

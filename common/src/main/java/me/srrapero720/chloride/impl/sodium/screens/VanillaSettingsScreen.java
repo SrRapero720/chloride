@@ -43,8 +43,8 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
     }
 
     @Override
-    protected void initDimensions() {
-        this.dimensions(new Dim2i(0, 0, this.width, this.height));
+    protected Dim2i frame() {
+        return new Dim2i(0, 0, this.width, this.height);
     }
 
     @Override
@@ -56,7 +56,7 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
                 super.setCurrentTab(tab, sound);
                 if (!(tab instanceof final PageTab selected) || !VanillaSettingsScreen.this.selectPage(
                         VanillaSettingsScreen.this.mod(), selected.page())) return;
-                VanillaSettingsScreen.this.clearVanillaSearch();
+                VanillaSettingsScreen.this.clearSearch();
                 VanillaSettingsScreen.this.requestRelayout();
             }
         };
@@ -112,8 +112,8 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
                 .displayOnlyValue()
                 .create(x + styleWidth + GAP, area.y() + 2, modWidth, 20, Component.translatable("chloride.settings.mod"),
                         (button, mod) -> {
-                            if (!this.selectPage(mod, this.firstPage(mod))) return;
-                            this.clearVanillaSearch();
+                            if (!this.selectPage(mod, firstPage(mod))) return;
+                            this.clearSearch();
                             this.requestRelayout();
                         });
         this.addRenderableWidget(mods);
@@ -129,7 +129,7 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
         final int listY = area.y() + TOOLBAR_HEIGHT;
         final VanillaSettingsList list = this.addRenderableWidget(new VanillaSettingsList(this,
                 new Dim2i(area.x(), listY, area.width(), Math.max(0, area.getLimitY() - listY))));
-        this.setSettingsView(list);
+        this.settingsView(list);
     }
 
     @Override
@@ -168,7 +168,8 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
                 0, this.height - FOOTER_HEIGHT - 2, 0.0f, 0.0f, this.width, 2, 32, 2);
     }
 
-    private void clearVanillaSearch() {
+    @Override
+    protected void clearSearch() {
         if (this.search != null && !this.search.getValue().isEmpty()) this.search.setValue("");
     }
 

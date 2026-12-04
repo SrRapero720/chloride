@@ -2,8 +2,10 @@ package me.srrapero720.chloride.mixins.impl;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.blaze3d.platform.Window;
+import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.Borderless;
+import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,12 +35,14 @@ class BorderlessMixin {
     public static class FullscreenToggleMixin {
         @Inject(method = "toggleFullscreen", at = @At("HEAD"), cancellable = true)
         public void redirect$handleFullScreenToggle(final CallbackInfo ci) {
+            ci.cancel();
+            // A LOCKED WINDOW MODE STAYS AS THE CONFIG HAS IT, F11 INCLUDED
+            if (SaltyOptions.locked(Chloride.id("fullScreen"))) return;
             switch (ChlorideConfig.fullscreen.attachModeF11.ordinal()) {
                 case 0 -> Borderless.setFullScreenMode(Borderless.Mode.nextOf(ChlorideConfig.fullscreen.mode));
                 case 1 -> Borderless.setFullScreenMode(Borderless.Mode.nextBorderless(ChlorideConfig.fullscreen.mode));
                 case 2 -> Borderless.setFullScreenMode(Borderless.Mode.nextFullscreen(ChlorideConfig.fullscreen.mode));
             }
-            ci.cancel();
         }
     }
 }

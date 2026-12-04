@@ -37,11 +37,12 @@ public class Chloride {
         mc.options.advancedItemTooltips = ChlorideConfig.ui.advancedTooltips;
     }
 
-    // CALLED FROM MinecraftMixin DURING THE CLIENT CONSTRUCTOR, BEFORE OPTIONS-DEPENDENT FEATURES RUN
+    /** Loads the config. {@code MinecraftMixin} calls it at the start of the client constructor, before anything reads an option. */
     public static void earlyLoad() {
         ChlorideConfig.load(PLATFORM.gameDir().resolve("config"));
     }
 
+    /** True when the mod {@code modid} is installed. */
     public static boolean installed(final String modid) {
         return PLATFORM.installed(modid);
     }

@@ -12,6 +12,7 @@ public enum GraphicsEngine {
         this.title = title;
     }
 
+    /** Returns the name the overlay shows for this engine. */
     public String title() {
         return this.title;
     }

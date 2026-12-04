@@ -11,17 +11,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-public class StyleSwitchButton extends FlatButtonWidget {
+/** Square button with the mod logo that switches to the next settings style, with a tooltip naming the active one. */
+public final class StyleSwitchButton extends FlatButtonWidget {
     private final Component tooltip;
 
     public StyleSwitchButton(final Dim2i dim, final SettingsScreens.Style current, final Screen prev) {
         // NULL LABEL: THE DEFAULT THEME ALREADY MATCHES THE SEARCH BAR'S TRANSLUCENT BLACK FILL
         super(dim, null, () -> SettingsScreens.next(current, prev), true, false);
         this.tooltip = Component.translatable("chloride.settings.design", current.title());
-    }
-
-    public Component tooltip() {
-        return this.tooltip;
     }
 
     @Override

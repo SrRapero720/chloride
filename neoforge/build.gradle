@@ -6,8 +6,19 @@ plugins {
 
 neoForge {
     version = neoforgeversion
+    addModdingDependenciesTo sourceSets.test
     // THE ACCESS TRANSFORMER SHIPS WITH THE SHARED RESOURCES, MODDEVGRADLE ONLY LOOKS INSIDE THIS PROJECT
     accessTransformers.from project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
+
+    mods {
+        register(modid) {
+            sourceSet sourceSets.main
+        }
+        // THE IN-GAME TESTS, A MOD OF ITS OWN THAT ONLY THE testClient RUN LOADS
+        register(modid + '_test') {
+            sourceSet sourceSets.test
+        }
+    }
 
     runs {
         configureEach {
@@ -23,18 +34,21 @@ neoForge {
         client {
             client()
             gameDirectory = rootProject.file('runs/neoforge')
+            loadedMods = [mods[modid]]
+        }
+
+        // LAUNCHED BY testFarm, WHICH SEEDS THIS DIRECTORY BEFORE EVERY START
+        testClient {
+            client()
+            sourceSet = sourceSets.test
+            gameDirectory = rootProject.file('runs/neoforge-test')
         }
 
         server {
             server()
             gameDirectory = rootProject.file('runs/neoforge-server')
             programArgument '--nogui'
-        }
-    }
-
-    mods {
-        register(modid) {
-            sourceSet sourceSets.main
+            loadedMods = [mods[modid]]
         }
     }
 }

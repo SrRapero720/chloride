@@ -24,16 +24,16 @@ import static me.srrapero720.chloride.Chloride.id;
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.*;
 
 /**
- * Injects Chloride's additive toggles directly into Sodium's own option pages. The public config API can replace or
- * overlay existing options (see {@code ChlorideConfigIntegration#registerOptionReplacement} for the fullscreen swap)
- * but cannot add brand-new options to another mod's page, so these are appended at the end of the relevant page.
+ * Adds Chloride's options to Sodium's own General and Performance pages. The public config API can replace or
+ * overlay an option of another mod (see {@code ChlorideConfigIntegration#registerConfigLate}) but cannot add new
+ * ones to its pages, so these are queued after the Sodium option they extend or appended as a group of their own.
  */
 @Mixin(SodiumConfigBuilder.class)
 public class SodiumConfigBuilderMixin {
 
-    // THESE BELONG NEXT TO THE SODIUM OPTION THEY EXTEND, SO THEY ARE QUEUED HERE AND SLOTTED IN WHILE SODIUM IS STILL FILLING THAT GROUP.
+    // THESE BELONG NEXT TO THE SODIUM OPTION THEY EXTEND: QUEUED HERE, SLOTTED IN WHILE SODIUM FILLS THAT GROUP
     @Inject(method = "buildGeneralPage", at = @At("HEAD"))
-    private void chloride$queueInsertions(final CallbackInfoReturnable<OptionPageBuilder> callback, @Local(argsOnly = true) final ConfigBuilder b) {
+    private void chloride$queueInsertions(final CallbackInfoReturnable<OptionPageBuilder> cir, @Local(argsOnly = true) final ConfigBuilder b) {
         OptionInsertions.after(Identifier.parse("sodium:general.fullscreen_resolution"),
                 b.createBooleanOption(id("disableBorderlessOptimizations"))
                         .setName(Component.translatable("chloride.general.screen.borderless.optimization"))

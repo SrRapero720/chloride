@@ -2,7 +2,6 @@ package me.srrapero720.chloride.impl.sodium.screens;
 
 import me.srrapero720.chloride.impl.SettingsScreens;
 import me.srrapero720.chloride.impl.sodium.controls.PopuliTabButton;
-import me.srrapero720.chloride.impl.sodium.controls.TabButton;
 import net.caffeinemc.mods.sodium.client.config.structure.ModOptions;
 import net.caffeinemc.mods.sodium.client.config.structure.Page;
 import net.caffeinemc.mods.sodium.client.gui.Layout;
@@ -15,17 +14,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Game-menu settings design with horizontal mod categories and vertical page navigation. */
-public class PopuliSettingsScreen extends SaltySettingsScreen {
+public final class PopuliSettingsScreen extends SaltySettingsScreen {
     private static final int PAGE_RAIL_WIDTH = 120;
+    private static final int MOD_BAR_ROWS = 2;
 
     private final List<PopuliTabButton> tabs = new ArrayList<>();
 
     public PopuliSettingsScreen(final Screen prev) {
         super(Component.translatable("chloride.settings.populi"), SettingsScreens.Style.POPULI, prev);
-    }
-
-    public List<PopuliTabButton> tabs() {
-        return List.copyOf(this.tabs);
     }
 
     @Override
@@ -52,21 +48,17 @@ public class PopuliSettingsScreen extends SaltySettingsScreen {
     }
 
     private int addModBar(final Dim2i area) {
-        final ModBar layout = this.modBar(area.width());
+        final ModRows layout = this.fitMods(area.width(), MOD_BAR_ROWS);
         for (int row = 0; row < layout.rows().size(); row++) {
             final List<ModOptions> entries = layout.rows().get(row);
-            int desired = 0;
-            for (final ModOptions mod: entries) desired += TabButton.modWidth(this.font, mod, layout.detail());
-            final int extra = Math.max(0, area.width() - desired);
+            final int[] widths = this.modWidths(entries, layout.detail(), area.width());
             int x = area.x();
-            for (int column = 0; column < entries.size(); column++) {
+            for (int column = 0; column < widths.length; column++) {
                 final ModOptions mod = entries.get(column);
-                final int width = TabButton.modWidth(this.font, mod, layout.detail()) + extra / entries.size()
-                        + (column < extra % entries.size() ? 1 : 0);
                 this.tabs.add(this.addRenderableWidget(PopuliTabButton.mod(
-                        new Dim2i(x, area.y() + row * Layout.BUTTON_SHORT, width, Layout.BUTTON_SHORT), mod, layout.detail(),
+                        new Dim2i(x, area.y() + row * Layout.BUTTON_SHORT, widths[column], Layout.BUTTON_SHORT), mod, layout.detail(),
                         () -> this.mod() == mod, () -> this.selectMod(mod))));
-                x += width;
+                x += widths[column];
             }
         }
         return area.y() + layout.rows().size() * Layout.BUTTON_SHORT + Layout.INNER_MARGIN;
@@ -89,24 +81,11 @@ public class PopuliSettingsScreen extends SaltySettingsScreen {
         }
     }
 
-    private ModBar modBar(final int width) {
-        for (int rows = 1; rows <= 2; rows++) {
-            for (final TabButton.Detail detail: TabButton.Detail.values()) {
-                final List<List<ModOptions>> packed = this.packMods(width, rows,
-                        mod -> TabButton.modWidth(this.font, mod, detail));
-                if (packed != null) return new ModBar(detail, packed);
-            }
-        }
-        return new ModBar(TabButton.Detail.ICON, this.splitMods(2));
-    }
-
     private void selectMod(final ModOptions mod) {
-        if (this.selectPage(mod, this.firstPage(mod))) this.requestRelayout();
+        if (this.selectPage(mod, firstPage(mod))) this.requestRelayout();
     }
 
     private void selectPage(final Page page) {
         if (this.selectPage(this.mod(), page)) this.requestRelayout();
     }
-
-    private record ModBar(TabButton.Detail detail, List<List<ModOptions>> rows) {}
 }

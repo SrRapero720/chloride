@@ -19,10 +19,12 @@ public final class SaltyAction extends SaltyEntry {
         this.action = action;
     }
 
+    /** Returns the text of the button. */
     public Component label() {
         return this.label;
     }
 
+    /** Runs what the button does. */
     public void run() {
         this.action.run();
     }

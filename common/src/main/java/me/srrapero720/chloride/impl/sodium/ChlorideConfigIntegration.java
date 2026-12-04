@@ -2,6 +2,7 @@ package me.srrapero720.chloride.impl.sodium;
 
 import com.mojang.blaze3d.platform.Monitor;
 import com.mojang.blaze3d.platform.Window;
+import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.api.config.SaltyConfigBuilder;
 import me.srrapero720.chloride.impl.AdaptiveSync;
@@ -19,18 +20,20 @@ import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import org.apache.logging.log4j.Marker;
+import org.apache.logging.log4j.MarkerManager;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static me.srrapero720.chloride.Chloride.LOGGER;
 import static me.srrapero720.chloride.Chloride.id;
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.STORAGE;
+import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.VANILLA_STORAGE;
 
-// EACH LOADER NAMES THIS CLASS AS ITS sodium:config_api_user ENTRY POINT IN THE MOD METADATA
-public class ChlorideConfigIntegration implements ConfigEntryPoint {
-
+/** Registers Chloride's options in Sodium. Each loader names this class as its {@code sodium:config_api_user} entry point. */
+public final class ChlorideConfigIntegration implements ConfigEntryPoint {
+    private static final Marker IT = MarkerManager.getMarker(ChlorideConfigIntegration.class.getSimpleName());
     private static final Identifier SODIUM_FULLSCREEN = Identifier.parse("sodium:general.fullscreen_mode");
     private static final Identifier SODIUM_FULLSCREEN_RESOLUTION = Identifier.parse("sodium:general.fullscreen_resolution");
     private static final Identifier SODIUM_VSYNC = Identifier.parse("sodium:general.vsync");
@@ -39,12 +42,12 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
 
     @Override
     public void registerConfigLate(final ConfigBuilder builder) {
-        // setIcon (not setNonTintedIcon) tints the white logo to the group's theme colour set below.
+        // setIcon TINTS THE WHITE LOGO WITH THE THEME COLOR SET RIGHT AFTER, setNonTintedIcon WOULD NOT
         final ModOptionsBuilder mod = builder.registerOwnModOptions()
                 .setIcon(SodiumFeatures.LOGO)
                 .setColorTheme(builder.createColorTheme().setBaseThemeRGB(NEON_GREEN));
 
-        // Replace Sodium's vanilla "fullscreen" toggle with Chloride's three-way borderless mode selector.
+        // SODIUM'S FULLSCREEN TOGGLE BECOMES THE THREE WINDOW MODES
         mod.registerOptionReplacement(SODIUM_FULLSCREEN, builder.createEnumOption(FULL_SCREEN, Borderless.Mode.class)
                 .setName(Component.translatable("options.fullscreen"))
                 .setTooltip(Component.translatable("chloride.general.screen.desc"))
@@ -57,17 +60,15 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
                 .setDefaultValue(Borderless.Mode.WINDOWED)
                 .setBinding(Borderless::setFullScreenMode, () -> ChlorideConfig.fullscreen.mode));
 
-        // The fullscreen-resolution option originally depended on sodium:general.fullscreen (a boolean). Re-point it
-        // at our enum so it (a) keeps a valid dependency and (b) is only usable in true FULLSCREEN mode (borderless
-        // uses the desktop resolution). On Chloride's screens the whole option is swapped for a dropdown listing the
-        // video modes; everywhere else an overlay keeps Sodium's slider with only the dependency changed.
+        // THE RESOLUTION DEPENDED ON SODIUM'S BOOLEAN, SO IT IS POINTED AT THE WINDOW MODE AND ONLY TRUE FULLSCREEN USES IT.
+        // CHLORIDE'S SCREENS SWAP IT FOR A DROPDOWN OF THE VIDEO MODES, SODIUM'S KEEPS ITS SLIDER WITH THE NEW DEPENDENCY
         if (SaltyConfigBuilder.available()) {
             final List<String> resolutions = resolutions();
             mod.registerOptionReplacement(SODIUM_FULLSCREEN_RESOLUTION, SaltyConfigBuilder.of(builder)
-                    .createStringListOption(SODIUM_FULLSCREEN_RESOLUTION)
+                    .createChoiceOption(SODIUM_FULLSCREEN_RESOLUTION)
                     .setName(Component.translatable("options.fullscreen.resolution"))
                     .setTooltip(Component.translatable("sodium.options.fullscreen_resolution.tooltip"))
-                    .setStorageHandler(SodiumFeatures.VANILLA_STORAGE)
+                    .setStorageHandler(VANILLA_STORAGE)
                     .setEntries(ChlorideConfigIntegration::resolutions)
                     .setDefaultValue(resolutions.isEmpty() ? "" : resolutions.getFirst())
                     .setBinding(ChlorideConfigIntegration::applyResolution, ChlorideConfigIntegration::currentResolution)
@@ -77,8 +78,7 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
                     .setEnabledProvider(ChlorideConfigIntegration::fullscreenResolutionUsable, FULL_SCREEN));
         }
 
-        // Replace Sodium's V-Sync toggle with a three-way selector adding adaptive sync (EXT_swap_control_tear).
-        // On unsupported drivers the ADAPTIVE value gracefully behaves as regular V-Sync (see AdaptiveSyncMixin).
+        // SODIUM'S V-SYNC TOGGLE GAINS ADAPTIVE SYNC, WHICH BEHAVES AS REGULAR V-SYNC WHERE THE DRIVER LACKS IT
         mod.registerOptionReplacement(SODIUM_VSYNC, builder.createEnumOption(id("vSync"), AdaptiveSync.Mode.class)
                 .setName(Component.translatable("options.vsync"))
                 .setTooltip(Component.translatable("chloride.general.vsync.desc"))
@@ -96,10 +96,10 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
         mod.addPage(OverlayPage.build(builder));
         mod.addPage(InterfacePage.build(builder));
         mod.addPage(WorldPage.build(builder));
-        if (!ChlorideConfig.modpackMode) mod.addPage(DarknessPage.build(builder));
+        mod.addPage(DarknessPage.build(builder));
         mod.addPage(ParticlesPage.build(builder));
-        // SODIUM'S SCREEN CANNOT AFFORD THE PER-PARTICLE TOGGLES INLINE (ISSUE #174), SO IT GETS THEM AS AN
-        // EXTERNAL SCREEN INSTEAD; CHLORIDE'S SCREENS LIST THEM INSIDE THE PARTICLE PAGE.
+        // SODIUM'S SCREEN DRAWS EVERY ROW, SO IT GETS THE PER-PARTICLE TOGGLES AS AN EXTERNAL SCREEN (ISSUE #174).
+        // CHLORIDE'S SCREENS LIST THEM INSIDE THE PARTICLES PAGE
         if (!SettingsScreens.extended()) {
             mod.addPage(builder.createExternalPage()
                     .setName(Component.translatable("chloride.particles.list"))
@@ -107,14 +107,9 @@ public class ChlorideConfigIntegration implements ConfigEntryPoint {
         }
         mod.addPage(EntitiesPage.build(builder));
         mod.addPage(PlayerPage.build(builder));
-        if (!ChlorideConfig.modpackMode) mod.addPage(ZoomPage.build(builder));
+        mod.addPage(ZoomPage.build(builder));
 
-        if (ChlorideConfig.modpackMode) {
-            LOGGER.info("Modpack Mode is enabled, skipping chloride True Darkness and Zoom page registration");
-        }
-        if (!ChlorideConfig.lockedOptions.isEmpty()) {
-            LOGGER.info("Options locked by the config: {}", ChlorideConfig.lockedOptions);
-        }
+        if (!ChlorideConfig.lockedOptions.isEmpty()) Chloride.LOGGER.info(IT, "Options locked by the config: {}", ChlorideConfig.lockedOptions);
     }
 
     // ONLY EXCLUSIVE FULLSCREEN PICKS A VIDEO MODE, AND ONLY WHERE THE PLATFORM LETS THE GAME CHANGE IT
