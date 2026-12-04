@@ -191,14 +191,14 @@ configure(loaders) {
             client = true
             server = false
             requires('sodium')
-            incompatible('smooth-skies', 'cubes-without-borders')
+            incompatible('smooth-skies', 'cubes-without-borders', 'sodium-extra')
         }
         modrinth {
             accessToken = providers.environmentVariable('MODRINTH_TOKEN')
             projectId = modrinthid
             minecraftVersions.add(mcversion)
             requires('sodium')
-            incompatible('smooth-skies', 'cubes-without-borders')
+            incompatible('smooth-skies', 'cubes-without-borders', 'sodium-extra')
         }
     }
 
