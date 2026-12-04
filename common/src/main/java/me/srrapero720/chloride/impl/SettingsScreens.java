@@ -7,7 +7,9 @@ import me.srrapero720.chloride.impl.sodium.screens.PopuliSettingsScreen;
 import me.srrapero720.chloride.impl.sodium.screens.ReeseSettingsScreen;
 import me.srrapero720.chloride.impl.sodium.screens.VanillaSettingsScreen;
 import me.jellysquid.mods.sodium.client.SodiumClientMod;
+import me.jellysquid.mods.sodium.client.gui.SodiumGameOptionPages;
 import me.jellysquid.mods.sodium.client.gui.screen.ConfigCorruptedScreen;
+import me.srrapero720.chloride.forge.mixins.EmbeddiumAccessors;
 import me.srrapero720.chloride.forge.sodium.client.config.ConfigManager;
 import me.srrapero720.chloride.forge.sodium.client.gui.VideoSettingsScreen;
 import net.minecraft.client.Minecraft;
@@ -49,6 +51,8 @@ public final class SettingsScreens {
             // AN EMBEDDIUM CONFIG THAT FAILED TO LOAD IS READ-ONLY AND APPLYING INTO IT THROWS. EMBEDDIUM'S PROMPT RESETS THE FILE FIRST,
             // AND THE OPTIONS ARE BUILT AGAIN: THE ONES OF EMBEDDIUM KEEP WRITING INTO THE OBJECT THEY WERE BUILT WITH
             if (this != SODIUM && SodiumClientMod.options().isReadOnly()) return new ConfigCorruptedScreen(() -> {
+                // EMBEDDIUM BUILDS ITS STORAGE ONCE, WITH THE CONFIG THE PROMPT JUST REPLACED
+                ((EmbeddiumAccessors.StorageAccessor) SodiumGameOptionPages.getSodiumOpts()).chloride$options(SodiumClientMod.options());
                 SaltyOptions.clear();
                 ConfigManager.registerConfigsLate();
                 return this.screen(prev);

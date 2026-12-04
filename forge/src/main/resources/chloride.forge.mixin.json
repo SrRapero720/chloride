@@ -8,6 +8,7 @@
     "EmbeddiumAccessors$CyclingAccessor",
     "EmbeddiumAccessors$OptionImplAccessor",
     "EmbeddiumAccessors$SliderAccessor",
+    "EmbeddiumAccessors$StorageAccessor",
     "ForgeDebugOverlayMixin",
     "OptionImplMixin",
     "ParticleEngineMixin",

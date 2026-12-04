@@ -5,6 +5,7 @@ import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import me.srrapero720.chloride.test.suite.ConfigTest;
 import me.srrapero720.chloride.test.suite.EffectTest;
+import me.srrapero720.chloride.test.suite.EmbeddiumTest;
 import me.srrapero720.chloride.test.suite.FuzzTest;
 import me.srrapero720.chloride.test.suite.IrisTest;
 import me.srrapero720.chloride.test.suite.MixinTest;
@@ -106,6 +107,7 @@ public final class Harness {
         WindowTest.register();
         FuzzTest.register();
         SelfTest.register();
+        EmbeddiumTest.register();
         // ITS OWN CLASS, SO THE CLASSES OF IRIS ARE ONLY NAMED WHERE IRIS IS INSTALLED
         if (Chloride.installed("iris")) IrisTest.register();
 
