@@ -78,7 +78,7 @@ public class Borderless {
     public enum Mode {
         WINDOWED, BORDERLESS, FULLSCREEN, EXCLUSIVE_FULLSCREEN;
 
-        /** Returns the mode after {@code current} in the cycle windowed, borderless, fullscreen. */
+        /** Returns the mode after {@code current} in the cycle windowed, borderless, fullscreen, exclusive fullscreen. */
         public static Mode nextOf(final Mode current) {
             return switch (current) {
                 case WINDOWED -> BORDERLESS;
