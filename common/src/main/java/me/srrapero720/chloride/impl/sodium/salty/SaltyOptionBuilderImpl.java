@@ -40,18 +40,22 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
         this.id = id;
     }
 
+    /** Creates the builder of a text option. */
     public static StringOptionBuilder text(final ConfigBuilder builder, final Identifier id) {
         return new Text(builder, id);
     }
 
+    /** Creates the builder of an identifier list option. */
     public static IdentifierListOptionBuilder identifiers(final ConfigBuilder builder, final Identifier id) {
         return new Identifiers(builder, id);
     }
 
-    public static StringListOptionBuilder choices(final ConfigBuilder builder, final Identifier id) {
+    /** Creates the builder of a choice option. */
+    public static ChoiceOptionBuilder choices(final ConfigBuilder builder, final Identifier id) {
         return new Choices(builder, id);
     }
 
+    /** Creates the builder of an action option. */
     public static ActionOptionBuilder action(final ConfigBuilder builder, final Identifier id) {
         return new Action(builder, id);
     }
@@ -69,13 +73,6 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
         if (this.enabledProvider != null) placeholder.setEnabledProvider(this.enabledProvider, this.dependencies);
         else if (this.enabled != null) placeholder.setEnabled(this.enabled);
         return placeholder;
-    }
-
-    abstract SaltyEntry build();
-
-    @SuppressWarnings("unchecked")
-    private B self() {
-        return (B) this;
     }
 
     @Override
@@ -115,12 +112,48 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
         return this.self();
     }
 
-    private static final class Text extends SaltyOptionBuilderImpl<StringOptionBuilder> implements StringOptionBuilder {
+    abstract SaltyEntry build();
+
+    @SuppressWarnings("unchecked")
+    B self() {
+        return (B) this;
+    }
+
+    // BINDING AND DEFAULT OF THE OPTIONS THAT HOLD A VALUE, THE SAME FOR EVERY VALUE TYPE
+    private abstract static class Value<B extends SaltyOptionBuilder<B>, V> extends SaltyOptionBuilderImpl<B> {
+        Consumer<V> save;
+        Supplier<V> load;
+        V fallback;
+
+        private Value(final ConfigBuilder builder, final Identifier id) {
+            super(builder, id);
+        }
+
+        public B setDefaultValue(final V value) {
+            this.fallback = value;
+            return this.self();
+        }
+
+        public B setBinding(final Consumer<V> save, final Supplier<V> load) {
+            this.save = save;
+            this.load = load;
+            return this.self();
+        }
+
+        @Override
+        final SaltyEntry build() {
+            Validate.notNull(this.save, "Binding must be set");
+            Validate.notNull(this.load, "Binding must be set");
+            Validate.notNull(this.fallback, "Default value must be set");
+            return this.option();
+        }
+
+        abstract SaltyOption<V> option();
+    }
+
+    private static final class Text extends Value<StringOptionBuilder, String> implements StringOptionBuilder {
         private static final int DEFAULT_MAX_LENGTH = 64;
 
-        private Consumer<String> save;
-        private Supplier<String> load;
-        private String fallback;
         private int maxLength = DEFAULT_MAX_LENGTH;
 
         private Text(final ConfigBuilder builder, final Identifier id) {
@@ -128,73 +161,52 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
         }
 
         @Override
-        SaltyOption<?> build() {
-            Validate.notNull(this.save, "Binding must be set");
-            Validate.notNull(this.fallback, "Default value must be set");
+        SaltyOption<String> option() {
             return new SaltyOption.Text(this.id, this.fileDrop, this.storage, this.save, this.load, this.fallback, this.maxLength);
         }
 
         @Override
-        public StringOptionBuilder setDefaultValue(final String value) {
-            this.fallback = value;
-            return this;
-        }
-
-        @Override
-        public StringOptionBuilder setBinding(final Consumer<String> save, final Supplier<String> load) {
-            this.save = save;
-            this.load = load;
-            return this;
-        }
-
-        @Override
         public StringOptionBuilder setMaxLength(final int length) {
+            Validate.isTrue(length > 0, "Max length must be positive");
             this.maxLength = length;
             return this;
         }
     }
 
-    private static final class Choices extends SaltyOptionBuilderImpl<StringListOptionBuilder> implements StringListOptionBuilder {
+    private static final class Choices extends Value<ChoiceOptionBuilder, String> implements ChoiceOptionBuilder {
         private Supplier<List<String>> entries = List::of;
         private Style style = Style.DROPDOWN;
-        private Consumer<String> save;
-        private Supplier<String> load;
-        private String fallback;
 
         private Choices(final ConfigBuilder builder, final Identifier id) {
             super(builder, id);
         }
 
         @Override
-        SaltyOption<?> build() {
-            Validate.notNull(this.save, "Binding must be set");
-            Validate.notNull(this.fallback, "Default value must be set");
+        SaltyOption<String> option() {
             return new SaltyOption.Choices(this.id, this.fileDrop, this.storage, this.save, this.load, this.fallback, this.entries, this.style == Style.RADIO);
         }
 
         @Override
-        public StringListOptionBuilder setStyle(final Style style) {
+        public ChoiceOptionBuilder setStyle(final Style style) {
             this.style = style;
             return this;
         }
 
         @Override
-        public StringListOptionBuilder setEntries(final Supplier<List<String>> entries) {
+        public ChoiceOptionBuilder setEntries(final Supplier<List<String>> entries) {
             this.entries = entries;
             return this;
         }
+    }
 
-        @Override
-        public StringListOptionBuilder setDefaultValue(final String value) {
-            this.fallback = value;
-            return this;
+    private static final class Identifiers extends Value<IdentifierListOptionBuilder, List<Identifier>> implements IdentifierListOptionBuilder {
+        private Identifiers(final ConfigBuilder builder, final Identifier id) {
+            super(builder, id);
         }
 
         @Override
-        public StringListOptionBuilder setBinding(final Consumer<String> save, final Supplier<String> load) {
-            this.save = save;
-            this.load = load;
-            return this;
+        SaltyOption<List<Identifier>> option() {
+            return new SaltyOption.Identifiers(this.id, this.fileDrop, this.storage, this.save, this.load, this.fallback);
         }
     }
 
@@ -221,36 +233,6 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
         @Override
         public ActionOptionBuilder setAction(final Runnable action) {
             this.action = action;
-            return this;
-        }
-    }
-
-    private static final class Identifiers extends SaltyOptionBuilderImpl<IdentifierListOptionBuilder> implements IdentifierListOptionBuilder {
-        private Consumer<List<Identifier>> save;
-        private Supplier<List<Identifier>> load;
-        private List<Identifier> fallback;
-
-        private Identifiers(final ConfigBuilder builder, final Identifier id) {
-            super(builder, id);
-        }
-
-        @Override
-        SaltyOption<?> build() {
-            Validate.notNull(this.save, "Binding must be set");
-            Validate.notNull(this.fallback, "Default value must be set");
-            return new SaltyOption.Identifiers(this.id, this.fileDrop, this.storage, this.save, this.load, this.fallback);
-        }
-
-        @Override
-        public IdentifierListOptionBuilder setDefaultValue(final List<Identifier> entries) {
-            this.fallback = entries;
-            return this;
-        }
-
-        @Override
-        public IdentifierListOptionBuilder setBinding(final Consumer<List<Identifier>> save, final Supplier<List<Identifier>> load) {
-            this.save = save;
-            this.load = load;
             return this;
         }
     }

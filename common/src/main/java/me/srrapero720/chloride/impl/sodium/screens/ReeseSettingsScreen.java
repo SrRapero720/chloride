@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 /** Reese-inspired settings design with grouped vertical mod and page navigation. */
-public class ReeseSettingsScreen extends SaltySettingsScreen {
+public final class ReeseSettingsScreen extends SaltySettingsScreen {
     private static final int RAIL_MIN_WIDTH = 120;
     private static final int RAIL_MAX_WIDTH = 220;
     private static final double RAIL_MAX_RATIO = 0.35;
@@ -27,15 +27,6 @@ public class ReeseSettingsScreen extends SaltySettingsScreen {
 
     public ReeseSettingsScreen(final Screen prev) {
         super(Component.translatable("chloride.settings.reese"), SettingsScreens.Style.TEXTRUE, prev);
-    }
-
-    public Set<String> collapsedGroups() {
-        return Set.copyOf(this.collapsed);
-    }
-
-    @Nullable
-    public ReeseTabRail rail() {
-        return this.rail;
     }
 
     @Override
@@ -66,9 +57,7 @@ public class ReeseSettingsScreen extends SaltySettingsScreen {
     @Nullable
     @Override
     protected Tip layoutTooltipAt(final int mouseX, final int mouseY) {
-        if (this.rail == null) return null;
-        final ReeseTabRail.Tooltip tooltip = this.rail.tooltipAt(mouseX, mouseY);
-        return tooltip == null ? null : new Tip(tooltip.text(), tooltip.accent());
+        return this.rail == null ? null : this.rail.tooltipAt(mouseX, mouseY);
     }
 
     private List<ReeseTabRail.Group> visibleGroups() {

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "${modid}_test",
+  "version": "$modversion",
+  "name": "$modname Tests",
+  "description": "In-game tests of $modname. Only the testClient run loads this, no jar ever carries it",
+  "authors": [ "$modauthor" ],
+  "license": "$modlicense",
+  "environment": "client",
+  "entrypoints": {
+    "client": [ "me.srrapero720.chloride.test.fabric.ChlorideTestFabric" ]
+  },
+  "mixins": [
+    { "config": "${modid}_test.$mixin_file_suffix", "environment": "client" }
+  ],
+  "depends": {
+    "$modid": "*"
+  }
+}

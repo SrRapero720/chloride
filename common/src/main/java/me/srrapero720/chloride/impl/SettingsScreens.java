@@ -6,8 +6,10 @@ import me.srrapero720.chloride.impl.sodium.screens.ChlorideSettingsScreen;
 import me.srrapero720.chloride.impl.sodium.screens.PopuliSettingsScreen;
 import me.srrapero720.chloride.impl.sodium.screens.ReeseSettingsScreen;
 import me.srrapero720.chloride.impl.sodium.screens.VanillaSettingsScreen;
+import net.caffeinemc.mods.sodium.client.SodiumClientMod;
 import net.caffeinemc.mods.sodium.client.config.ConfigManager;
 import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
+import net.caffeinemc.mods.sodium.client.gui.screen.ConfigCorruptedScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -15,7 +17,9 @@ import net.minecraft.network.chat.Component;
 import java.util.Locale;
 
 /** Settings screen styles for Sodium's video settings, all of them selectable from the style button of each screen. */
-public class SettingsScreens {
+public final class SettingsScreens {
+    private SettingsScreens() {}
+
     /** True while the active style is one of Chloride's, the only ones that draw the extended option types. */
     public static boolean extended() {
         return ChlorideConfig.ui.settingsScreen != Style.SODIUM;
@@ -36,11 +40,19 @@ public class SettingsScreens {
         Minecraft.getInstance().setScreen(next.screen(prev));
     }
 
+    /** The looks of the video settings. {@code TEXTRUE} is the Reese style, under the name saved configs know it by. */
     public enum Style {
         SODIUM, CHLORIDE, VANILLA, TEXTRUE, POPULI;
 
-        /** Creates this style's settings screen; {@code prev} is restored when it closes. */
+        /** Creates this style's settings screen, {@code prev} is restored when it closes. */
         public Screen screen(final Screen prev) {
+            // A SODIUM CONFIG THAT FAILED TO LOAD IS READ-ONLY AND APPLYING INTO IT THROWS. SODIUM'S PROMPT RESETS THE FILE FIRST,
+            // AND THE OPTIONS ARE BUILT AGAIN: THE ONES OF SODIUM KEEP WRITING INTO THE OBJECT THEY WERE BUILT WITH
+            if (this != SODIUM && SodiumClientMod.options().isReadOnly()) return new ConfigCorruptedScreen(prev, next -> {
+                SaltyOptions.clear();
+                ConfigManager.registerConfigsLate();
+                return this.screen(next);
+            });
             return switch (this) {
                 case SODIUM -> VideoSettingsScreen.createScreen(prev);
                 case CHLORIDE -> new ChlorideSettingsScreen(prev);
@@ -50,6 +62,7 @@ public class SettingsScreens {
             };
         }
 
+        /** Returns the name the style button shows for this style. */
         public Component title() {
             return Component.translatable("chloride.settings.design." + this.name().toLowerCase(Locale.ROOT));
         }

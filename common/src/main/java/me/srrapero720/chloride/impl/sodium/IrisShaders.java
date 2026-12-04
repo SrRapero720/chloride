@@ -1,8 +1,8 @@
 package me.srrapero720.chloride.impl.sodium;
 
 import me.srrapero720.chloride.Chloride;
+import me.srrapero720.chloride.api.config.ChoiceOptionBuilder;
 import me.srrapero720.chloride.api.config.SaltyConfigBuilder;
-import me.srrapero720.chloride.api.config.StringListOptionBuilder;
 import me.srrapero720.chloride.mixins.impl.iris.ShaderPackScreenAccessor;
 import net.caffeinemc.mods.sodium.api.config.ConfigState;
 import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
@@ -15,33 +15,40 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import org.apache.logging.log4j.Marker;
+import org.apache.logging.log4j.MarkerManager;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.List;
 
 /**
  * Brings Iris' shader pack selection into the settings screen. Iris registers it as an external page that
- * jumps into its own screen; here that page is swapped for one listing the packs as single-choice flags,
+ * jumps into its own screen. Here that page is swapped for one listing the packs as single-choice flags,
  * with the buttons of its screen on top and support for dropping packs onto the window.
  */
 public final class IrisShaders {
+    private static final Marker IT = MarkerManager.getMarker(IrisShaders.class.getSimpleName());
     private static final String DOWNLOAD_URL = "https://www.curseforge.com/minecraft/search?class=shaders&page=1&pageSize=50&sortBy=popularity";
-    private static final Identifier SHADER_PACK_LIST = Identifier.fromNamespaceAndPath("iris", "settings");
+    // THE BUTTON OF IRIS THAT JUMPS INTO ITS OWN SCREEN
+    private static final Identifier IRIS_SETTINGS = Identifier.fromNamespaceAndPath("iris", "settings");
     private static final Identifier SHADERS_ENABLED = Chloride.id("shadersEnabled");
     private static final Component PAGE_NAME = Component.translatable("options.iris.shaderPackSelection.title");
+    // THE PACK LIST IS A FOLDER LISTING ON THE RENDER THREAD AND EVERY REBUILD OF THE OPTION LIST ASKS FOR IT
+    private static final long PACKS_TTL_MS = 1_000L;
 
-    /**
-     * Sodium requires one on every stateful option. Iris already writes its properties file from the bindings
-     * themselves, so this only makes sure the file is on disk once everything has been applied.
-     */
+    // SODIUM WANTS ONE ON EVERY STATEFUL OPTION. IRIS SAVES FROM THE BINDINGS ALREADY, THIS ONLY LEAVES THE FILE ON DISK
     private static final StorageEventHandler STORAGE = () -> {
         try {
             Iris.getIrisConfig().save();
         } catch (final IOException e) {
-            Chloride.LOGGER.warn("Failed to save the Iris config", e);
+            Chloride.LOGGER.warn(IT, "Failed to save the Iris config", e);
         }
     };
+
+    private static List<String> listed = List.of();
+    private static long listedAt;
 
     private IrisShaders() {}
 
@@ -51,7 +58,7 @@ public final class IrisShaders {
         final SaltyConfigBuilder salty = SaltyConfigBuilder.of(builder);
 
         // THE BUTTON THAT JUMPS INTO IRIS' SCREEN HAS NOTHING LEFT TO OPEN ONCE THE PAGE LIVES HERE
-        salty.hideOption(SHADER_PACK_LIST);
+        salty.hideOption(IRIS_SETTINGS);
         salty.replacePage("iris", PAGE_NAME, builder.createOptionPage()
                 .setName(PAGE_NAME)
                 .addOptionGroup(builder.createOptionGroup()
@@ -80,8 +87,8 @@ public final class IrisShaders {
                                 .setTooltip(Component.translatable("chloride.iris.settings.desc"))
                                 .setEnabledProvider(state -> Iris.getCurrentPack().isPresent(), SHADERS_ENABLED, ConfigState.UPDATE_ON_REBUILD)
                                 .setScreenConsumer(IrisShaders::openPackSettings))
-                        .addOption(salty.createStringListOption(Chloride.id("shaderPack"))
-                                .setStyle(StringListOptionBuilder.Style.RADIO)
+                        .addOption(salty.createChoiceOption(Chloride.id("shaderPack"))
+                                .setStyle(ChoiceOptionBuilder.Style.RADIO)
                                 .setName(Component.translatable("chloride.iris.packs"))
                                 .setTooltip(Component.translatable("chloride.iris.packs.desc"))
                                 .setStorageHandler(STORAGE)
@@ -93,24 +100,25 @@ public final class IrisShaders {
                                         ? "" : Iris.getIrisConfig().getShaderPackName().orElse("")))));
     }
 
-    /**
-     * Opens Iris' screen straight on the options of the active pack. Iris has no entry point for that view:
-     * its own button flips a private flag and rebuilds, and the flag is only honoured once the navigation
-     * controller exists, which this public refresh sets up before the screen is ever laid out.
-     */
+    // IRIS HAS NO ENTRY POINT FOR THE OPTIONS OF THE ACTIVE PACK: ITS BUTTON FLIPS A PRIVATE FLAG, WHICH ONLY COUNTS
+    // ONCE THE NAVIGATION CONTROLLER EXISTS. THE PUBLIC REFRESH SETS THAT UP BEFORE THE SCREEN IS LAID OUT
     private static void openPackSettings(final Screen parent) {
         final ShaderPackScreen screen = new ShaderPackScreen(parent);
         screen.refreshForChangedPack();
-        ((ShaderPackScreenAccessor) screen).chloride$optionMenuOpen(true);
+        // THE ACCESSOR IS AN OPTIONAL MIXIN: WHEN IRIS RENAMES THE FLAG THE SCREEN OPENS ON ITS PACK LIST
+        if (screen instanceof final ShaderPackScreenAccessor accessor) accessor.chloride$optionMenuOpen(true);
         Minecraft.getInstance().setScreen(screen);
     }
 
     private static List<String> packs() {
+        final long now = Util.getMillis();
+        if (now - listedAt < PACKS_TTL_MS) return listed;
+        listedAt = now;
         try {
-            return Iris.getShaderpacksDirectoryManager().enumerate();
+            return listed = Iris.getShaderpacksDirectoryManager().enumerate();
         } catch (final IOException e) {
-            Chloride.LOGGER.warn("Failed to list the shaderpacks directory", e);
-            return List.of();
+            Chloride.LOGGER.warn(IT, "Failed to list the shaderpacks directory", e);
+            return listed = List.of();
         }
     }
 
@@ -124,12 +132,17 @@ public final class IrisShaders {
 
     private static void install(final List<Path> paths) {
         for (final Path pack: paths) {
-            if (!Iris.isValidShaderpack(pack)) continue;
+            // A DRIVE ROOT HAS NO NAME TO INSTALL UNDER
+            final Path name = pack.getFileName();
+            if (name == null) continue;
             try {
-                Iris.getShaderpacksDirectoryManager().copyPackIntoDirectory(pack.getFileName().toString(), pack);
-            } catch (final IOException e) {
-                Chloride.LOGGER.warn("Failed to install the dropped shaderpack {}", pack, e);
+                // IRIS WALKS THE WHOLE DROPPED FOLDER, AND A FOLDER IT CANNOT READ INSIDE THROWS UNCHECKED
+                if (Iris.isValidShaderpack(pack)) Iris.getShaderpacksDirectoryManager().copyPackIntoDirectory(name.toString(), pack);
+            } catch (final IOException | UncheckedIOException e) {
+                Chloride.LOGGER.warn(IT, "Failed to install the dropped shader pack {}", name, e);
             }
         }
+        // THE LIST REBUILT AFTER THE DROP READS THE FOLDER AGAIN
+        listedAt = 0L;
     }
 }

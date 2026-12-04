@@ -19,6 +19,7 @@ import org.joml.Vector4f;
 public class Darkness {
 	public static final double MIN = 0.03D;
 
+	/** Returns a fog color dimmed by {@code factor}, never below the minimum that keeps it visible. */
 	public static Vector4f getFogColor(final Vector4f vanilla, final double factor) {
 		if (factor == 1.0) return vanilla;
         return vanilla.set((float) Math.max(MIN, vanilla.x * factor), (float) Math.max(MIN, vanilla.y * factor), (float) Math.max(MIN, vanilla.z * factor), vanilla.w);
@@ -67,6 +68,7 @@ public class Darkness {
 	public static boolean enabled = false;
 	private static final float[][] LUMINANCE = new float[16][16];
 
+	/** Returns the lightmap pixel {@code c} scaled down to the luminance of its block and sky light, keeping its hue. */
 	public static int darken(final int c, final int blockIndex, final int skyIndex) {
 		final float lTarget = LUMINANCE[blockIndex][skyIndex];
 		final float r = (c & 0xFF) / 255f;
@@ -78,10 +80,12 @@ public class Darkness {
 		return f == 1f ? c : 0xFF000000 | Math.round(f * r * 255) | (Math.round(f * g * 255) << 8) | (Math.round(f * b * 255) << 16);
 	}
 
+	/** Returns the perceived luminance of a color. */
 	public static float luminance(final float r, final float g, final float b) {
 		return r * 0.2126f + g * 0.7152f + b * 0.0722f;
 	}
 
+	/** Recomputes the luminance of every block and sky light level for this frame. */
 	public static void updateLuminance(final float tickDelta, final Minecraft client, final GameRenderer gameRenderer, final float prevFlicker) {
 		final ClientLevel level = client.level;
         if (level == null || client.player == null) return;

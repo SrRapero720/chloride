@@ -9,10 +9,12 @@ import net.minecraft.client.Options;
 public class Borderless {
     public static Mode previousMode = Mode.WINDOWED;
 
+    /** Applies the configured window mode again. */
     public static void reloadFullscreenMode() {
         setFullScreenMode(ChlorideConfig.fullscreen.mode);
     }
 
+    /** Changes the window mode, keeping the vanilla fullscreen option, the config and both files in step. */
     public static void setFullScreenMode(final Mode value) {
         final Minecraft client = Minecraft.getInstance();
         final Options opts = client.options;
@@ -70,6 +72,7 @@ public class Borderless {
     public enum Mode {
         WINDOWED, BORDERLESS, FULLSCREEN, EXCLUSIVE_FULLSCREEN;
 
+        /** Returns the mode after {@code current} in the cycle windowed, borderless, fullscreen. */
         public static Mode nextOf(final Mode current) {
             return switch (current) {
                 case WINDOWED -> BORDERLESS;
@@ -79,6 +82,7 @@ public class Borderless {
             };
         }
 
+        /** Returns the mode a toggle between windowed and borderless switches to. */
         public static Mode nextBorderless(final Mode current) {
             return switch (current) {
                 case FULLSCREEN, EXCLUSIVE_FULLSCREEN, BORDERLESS -> WINDOWED;
@@ -86,6 +90,7 @@ public class Borderless {
             };
         }
 
+        /** Returns the mode a toggle between windowed and fullscreen switches to. */
         public static Mode nextFullscreen(final Mode current) {
             return switch (current) {
                 case FULLSCREEN, EXCLUSIVE_FULLSCREEN, BORDERLESS -> WINDOWED;
@@ -93,6 +98,7 @@ public class Borderless {
             };
         }
 
+        /** True for the borderless mode. */
         public boolean isBorderless() {
             return this == BORDERLESS;
         }

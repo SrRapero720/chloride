@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(IrisConfig.class)
 public class IrisConfigMixin {
     @Inject(method = "registerConfigLate", at = @At("HEAD"))
-    private void chloride$integrateShaders(final ConfigBuilder builder, final CallbackInfo callback) {
+    private void chloride$integrateShaders(final ConfigBuilder builder, final CallbackInfo ci) {
         IrisShaders.integrate(builder);
     }
 }
