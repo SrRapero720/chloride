@@ -1,19 +1,21 @@
 package me.srrapero720.chloride.test.mixin;
 
 import me.srrapero720.chloride.test.Harness;
-import com.mojang.blaze3d.Blaze3D;
 import me.srrapero720.chloride.test.Probes;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.input.PreeditEvent;
+import net.minecraft.util.Util;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.net.URI;
+import java.nio.file.Path;
 import java.util.List;
 
 // WHILE THE TESTS RUN THE GAME IGNORES THE DESK: REAL KEYS, CLICKS AND DROPPED FILES CANNOT CHANGE A RESULT, AND THE GAME
@@ -32,6 +34,12 @@ public class GuardMixins {
         private void inject$dropChar(final long window, final CharacterEvent event, final CallbackInfo ci) {
             if (Harness.deaf()) ci.cancel();
         }
+
+        // TEXT AN INPUT METHOD IS STILL COMPOSING
+        @Inject(method = "preeditCallback", at = @At("HEAD"), cancellable = true)
+        private void inject$dropPreedit(final long window, final PreeditEvent event, final CallbackInfo ci) {
+            if (Harness.deaf()) ci.cancel();
+        }
     }
 
     @Mixin(MouseHandler.class)
@@ -48,12 +56,12 @@ public class GuardMixins {
         }
 
         @Inject(method = "onMove", at = @At("HEAD"), cancellable = true)
-        private void inject$dropMove(final long window, final double x, final double y, final double movedX, final double movedY, final CallbackInfo ci) {
+        private void inject$dropMove(final long window, final double x, final double y, final CallbackInfo ci) {
             if (Harness.deaf()) ci.cancel();
         }
 
         @Inject(method = "onDrop", at = @At("HEAD"), cancellable = true)
-        private void inject$dropFiles(final long window, final List<String> paths, final CallbackInfo ci) {
+        private void inject$dropFiles(final long window, final List<Path> paths, final int failed, final CallbackInfo ci) {
             if (Harness.deaf()) ci.cancel();
         }
 
@@ -63,12 +71,12 @@ public class GuardMixins {
         }
     }
 
-    @Mixin(Blaze3D.class)
+    @Mixin(Util.OS.class)
     public static class DesktopMixin {
 
         // EVERY WAY OF OPENING A FILE, A FOLDER OR A LINK ENDS IN THIS METHOD
-        @Inject(method = "openUri", at = @At("HEAD"), cancellable = true)
-        private static void inject$keepDesktop(final URI uri, final CallbackInfo ci) {
+        @Inject(method = "openUri(Ljava/net/URI;)V", at = @At("HEAD"), cancellable = true)
+        private void inject$keepDesktop(final URI uri, final CallbackInfo ci) {
             if (!Harness.deaf()) return;
             Probes.opened = uri.toString();
             ci.cancel();

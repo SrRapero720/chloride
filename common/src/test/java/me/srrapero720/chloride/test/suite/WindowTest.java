@@ -5,7 +5,7 @@ import me.srrapero720.chloride.impl.Borderless;
 import me.srrapero720.chloride.test.Harness;
 import me.srrapero720.chloride.test.Protocol;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.sdl.SDLVideo;
+import org.lwjgl.glfw.GLFW;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -47,10 +47,11 @@ public final class WindowTest {
             final Matcher stored = MODE.matcher(Files.exists(config) ? Files.readString(config, StandardCharsets.UTF_8) : "");
             String flag = "fullscreen:?";
             for (final String line: Files.readAllLines(options, StandardCharsets.UTF_8)) if (line.startsWith("fullscreen:")) flag = line;
-            // BORDERLESS IS THE WINDOW WITHOUT A FRAME OF THE GAME, WHICH SDL DOES NOT COUNT AS FULLSCREEN. ONE THAT SDL DOES SWITCHED THE VIDEO MODE
-            final long flags = Harness.read(() -> SDLVideo.SDL_GetWindowFlags(mc.getWindow().handle()));
-            state = "sdl fullscreen " + ((flags & SDLVideo.SDL_WINDOW_FULLSCREEN) != 0L) + ", framed " + ((flags & SDLVideo.SDL_WINDOW_BORDERLESS) == 0L) + ", " + flag + ", config " + (stored.find() ? stored.group(1) : "?");
-            if (state.equals("sdl fullscreen false, framed " + !fullscreen + ", fullscreen:" + fullscreen + ", config " + mode)) return;
+            // BORDERLESS IS A WINDOW WITHOUT A FRAME THAT OWNS NO MONITOR. A WINDOW THAT OWNS ONE SWITCHED THE VIDEO MODE
+            final boolean[] window = Harness.read(() -> new boolean[] {mc.getWindow().isFullscreen(), GLFW.glfwGetWindowMonitor(mc.getWindow().handle()) != 0L,
+                    GLFW.glfwGetWindowAttrib(mc.getWindow().handle(), GLFW.GLFW_DECORATED) == GLFW.GLFW_TRUE});
+            state = "window fullscreen " + window[0] + ", owns a monitor " + window[1] + ", framed " + window[2] + ", " + flag + ", config " + (stored.find() ? stored.group(1) : "?");
+            if (state.equals("window fullscreen " + fullscreen + ", owns a monitor false, framed " + !fullscreen + ", fullscreen:" + fullscreen + ", config " + mode)) return;
         }
         throw new AssertionError(mode + " did not reach everything in " + SAVE_S + " s: " + state);
     }

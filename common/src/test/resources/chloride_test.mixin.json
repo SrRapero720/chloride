@@ -3,7 +3,7 @@
   "minVersion": "0.8.5",
   "package": "me.srrapero720.chloride.test.mixin",
   "plugin": "me.srrapero720.chloride.test.Audit",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "injectors": {
     "defaultRequire": 1
   },
