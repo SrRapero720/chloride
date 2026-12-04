@@ -7,6 +7,7 @@ import me.srrapero720.chloride.impl.Borderless;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -75,8 +76,9 @@ class BorderlessMixin {
         @Inject(method = "keyPress", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;toggleFullScreen()V"), cancellable = true)
         public void redirect$handleFullScreenToggle(final long pWindowPointer, final int pKey, final int pScanCode, final int pAction, final int pModifiers, final CallbackInfo ci) {
             ci.cancel();
-            // A LOCKED WINDOW MODE STAYS AS THE CONFIG HAS IT, F11 INCLUDED
-            if (SaltyOptions.locked(Chloride.id("fullScreen"))) return;
+            // A LOCKED WINDOW MODE STAYS AS THE CONFIG HAS IT, F11 INCLUDED. THE OPTION IT REPLACES ONLY HANDS ITS LOCK OVER
+            // WHEN THE VIDEO SETTINGS OPEN (THE MIRROR HAS NO SESSION BEFORE), SO THAT LOCK IS ASKED HERE TOO
+            if (SaltyOptions.locked(Chloride.id("fullScreen")) || SaltyOptions.locked(ResourceLocation.parse("sodium:general.fullscreen"))) return;
             switch (ChlorideConfig.fullscreen.attachModeF11.ordinal()) {
                 case 0 -> Borderless.setFullScreenMode(Borderless.Mode.nextOf(ChlorideConfig.fullscreen.mode));
                 case 1 -> Borderless.setFullScreenMode(Borderless.Mode.nextBorderless(ChlorideConfig.fullscreen.mode));
