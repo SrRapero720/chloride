@@ -68,6 +68,15 @@ issueTrackerURL="https://github.com/$github/issues"
     ordering="NONE"
     side="CLIENT"
 
+# SODIUM STOPS THE GAME WHEN TWO MODS REPLACE ONE OF ITS OPTIONS WITH THE SAME PRIORITY
+[[dependencies.$modid]]
+    modId="sodium_extra"
+    type="incompatible"
+    reason="Chloride and Sodium Extra both replace the V-Sync and fullscreen resolution options of Sodium. Keep only one of them."
+    versionRange="[0,)"
+    ordering="NONE"
+    side="CLIENT"
+
 # WATERMEDIA 3.0.0 PRE-RELEASES SHIP A SECOND COPY OF WATERCONFIG INSIDE THEIR OWN JAR
 [[dependencies.$modid]]
     modId="watermedia"
