@@ -69,7 +69,7 @@ public final class ScreenTest {
                 Harness.frames(2);
                 Harness.render(() -> {
                     Ui.search(screen);
-                    for (final char letter: "fog".toCharArray()) screen.charTyped(new CharacterEvent(letter, 0));
+                    for (final char letter: "fog".toCharArray()) screen.charTyped(new CharacterEvent(letter));
                 });
                 Harness.frames(3);
                 final int hits = Harness.read(() -> screen.searchHits().size());

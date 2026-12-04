@@ -4,7 +4,7 @@ import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.test.Harness;
 import me.srrapero720.chloride.test.Protocol;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -36,7 +36,7 @@ public final class SelfTest {
             // A SCREEN THAT THROWS WHILE IT DRAWS TAKES THE GAME DOWN THE WAY A BROKEN WIDGET DOES
             Harness.render(() -> mc.setScreen(new Screen(Component.literal("crash")) {
                 @Override
-                public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+                public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
                     throw new IllegalStateException("the farm asked for this crash");
                 }
             }));

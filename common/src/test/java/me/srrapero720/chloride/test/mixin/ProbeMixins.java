@@ -1,7 +1,7 @@
 package me.srrapero720.chloride.test.mixin;
 
 import me.srrapero720.chloride.test.Probes;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.debugchart.ProfilerPieChart;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -24,7 +24,7 @@ public class ProbeMixins {
 
         // WHAT THE TERRAIN SHADER RECEIVES ONCE THE GAME AND EVERY MOD HAD THEIR SAY. IT FADES OVER TWO RANGES, A SPHERE
         // AND A CYLINDER, AND THE NEARER ONE IS THE FOG THE PLAYER SEES
-        @Inject(method = "updateBuffer", at = @At("HEAD"))
+        @Inject(method = "updateBuffer(Ljava/nio/ByteBuffer;ILorg/joml/Vector4f;FFFFFF)V", at = @At("HEAD"))
         private void inject$fog(final ByteBuffer buffer, final int position, final Vector4f color, final float environmentalStart, final float environmentalEnd,
                                 final float renderDistanceStart, final float renderDistanceEnd, final float skyEnd, final float cloudEnd, final CallbackInfo ci) {
             Probes.fogStart = Math.min(environmentalStart, renderDistanceStart);
@@ -37,7 +37,7 @@ public class ProbeMixins {
     public static class EntitiesMixin {
 
         // THE GAME FORGETS THE ENTITIES OF A FRAME WHEN IT ENDS, SO THEIR COUNT IS TAKEN RIGHT BEFORE
-        @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/state/LevelRenderState;reset()V"))
+        @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/state/level/LevelRenderState;reset()V"))
         private void inject$entities(final CallbackInfo ci) {
             Probes.entities = ((LevelRenderer) (Object) this).getEntityStatistics();
         }
@@ -46,8 +46,8 @@ public class ProbeMixins {
     @Mixin(Screen.class)
     public static class BackgroundMixin {
 
-        @Inject(method = "renderBackground", at = @At("HEAD"))
-        private void inject$background(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTick, final CallbackInfo ci) {
+        @Inject(method = "extractBackground", at = @At("HEAD"))
+        private void inject$background(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTick, final CallbackInfo ci) {
             Probes.backgrounds++;
         }
     }
@@ -57,8 +57,8 @@ public class ProbeMixins {
         @Shadow private ProfileResults profilerPieChartResults;
 
         // THE CHART IS ASKED TO DRAW ON EVERY DEBUG SCREEN AND ONLY DOES IT WHILE IT HOLDS RESULTS
-        @Inject(method = "render", at = @At("HEAD"))
-        private void inject$pie(final GuiGraphics graphics, final CallbackInfo ci) {
+        @Inject(method = "extractRenderState", at = @At("HEAD"))
+        private void inject$pie(final GuiGraphicsExtractor graphics, final CallbackInfo ci) {
             if (this.profilerPieChartResults != null) Probes.pies++;
         }
     }

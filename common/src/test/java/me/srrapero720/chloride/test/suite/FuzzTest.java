@@ -131,7 +131,7 @@ public final class FuzzTest {
                             } else if (kind == 9) {
                                 final char letter = (char) ('a' + random.nextInt(26));
                                 Harness.action("screens #" + number + " type " + letter);
-                                screen.charTyped(new CharacterEvent(letter, 0));
+                                screen.charTyped(new CharacterEvent(letter));
                             } else if (kind == 10) {
                                 final int width = 1 + random.nextInt(900);
                                 final int height = 1 + random.nextInt(600);
