@@ -1,6 +1,7 @@
 package me.srrapero720.chloride.test.suite;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.Borderless;
 import me.srrapero720.chloride.impl.SettingsScreens;
@@ -26,6 +27,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.resources.Identifier;
+import org.lwjgl.sdl.SDLKeyboard;
 import org.lwjgl.sdl.SDLVideo;
 
 import java.nio.file.FileSystemException;
@@ -125,7 +127,8 @@ public final class FuzzTest {
                                 final int key = KEYS[random.nextInt(KEYS.length)];
                                 final int modifiers = MODIFIERS[random.nextInt(MODIFIERS.length)];
                                 Harness.action("screens #" + number + " key " + key + " with " + modifiers);
-                                final KeyEvent event = new KeyEvent(key, 0, modifiers);
+                                // THE GAME MOVES THE FOCUS BY THE KEYCODE, WHICH SDL DERIVES FROM THE SCANCODE AS IT DOES FOR A REAL KEY
+                                final KeyEvent event = new KeyEvent(key, SDLKeyboard.SDL_GetKeyFromScancode(key, (short) modifiers, true), modifiers);
                                 screen.keyPressed(event);
                                 screen.keyReleased(event);
                             } else if (kind == 9) {
@@ -133,8 +136,10 @@ public final class FuzzTest {
                                 Harness.action("screens #" + number + " type " + letter);
                                 screen.charTyped(new CharacterEvent(letter));
                             } else if (kind == 10) {
-                                final int width = 1 + random.nextInt(900);
-                                final int height = 1 + random.nextInt(600);
+                                // ONLY SIZES A REAL WINDOW GIVES A SCREEN, FROM THE SMALLEST THE GAME ALLOWS UP TO THIS WINDOW. OUTSIDE OF THEM A BUTTON
+                                // CLIPS ITS TEXT BEYOND THE WINDOW, AND THE RENDERER OF THIS VERSION THROWS ON SUCH A CLIP
+                                final int width = Window.MIN_WINDOW_WIDTH + random.nextInt(Math.max(1, mc.getWindow().getGuiScaledWidth() - Window.MIN_WINDOW_WIDTH + 1));
+                                final int height = Window.MIN_WINDOW_HEIGHT + random.nextInt(Math.max(1, mc.getWindow().getGuiScaledHeight() - Window.MIN_WINDOW_HEIGHT + 1));
                                 Harness.action("screens #" + number + " resize " + width + "x" + height);
                                 screen.resize(width, height);
                             } else if (kind == 11) {
