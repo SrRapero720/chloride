@@ -14,10 +14,12 @@ public class IntegerOption extends StatefulOption<Integer> {
         this.range = new SteppedValidator(state.min(), state.max(), state.step());
     }
 
+    /** Returns the range and step of the slider, read once when the option was loaded. */
     public SteppedValidator getSteppedValidator() {
         return this.range;
     }
 
+    /** Returns the label the slider shows for {@code value}. */
     public Component formatValue(final int value) {
         return this.state.format(value);
     }

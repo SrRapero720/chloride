@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Group of options realized into an Embeddium group. Those carry no title, so the session keeps it. */
+// GROUP OF OPTIONS REALIZED INTO AN EMBEDDIUM GROUP, WHICH CARRIES NO TITLE SO THE SESSION KEEPS IT
 class OptionGroupBuilderImpl implements OptionGroupBuilder {
     // SODIUM BUILDS ITS OPTIONS HERE ON ADD. THE MIRROR READS ITS OPTIONS FROM EMBEDDIUM'S FINAL PAGES, SO IT KEEPS THE BUILDERS
     private final List<OptionBuilder> options = new ArrayList<>();

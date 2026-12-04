@@ -44,5 +44,6 @@ public interface IntegerOptionBuilder extends StatefulOptionBuilder<Integer> {
     /** Sets the range, where {@code max - min} must be a multiple of {@code step}. */
     IntegerOptionBuilder setRange(int min, int max, int step);
 
+    /** Sets how the value is labeled on the slider. */
     IntegerOptionBuilder setValueFormatter(ControlValueFormatter formatter);
 }

@@ -13,6 +13,7 @@ public class ExternalButtonOption extends Option {
         super(handle);
     }
 
+    /** Returns the action that opens the screen, handed the screen the button was pressed on. */
     public Consumer<Screen> getCurrentScreenConsumer() {
         return this.handle.screen();
     }

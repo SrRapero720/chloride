@@ -18,18 +18,22 @@ public class StatefulOption<V> extends Option {
         };
     }
 
+    /** Sets the pending value, which is not applied until the session commits. */
     public void modifyValue(final V value) {
         this.state.value(value);
     }
 
+    /** Returns the pending value. */
     public V getValidatedValue() {
         return this.state.value();
     }
 
+    /** Returns the value last committed, which the option goes back to when pending changes are dropped. */
     public V getAppliedValue() {
         return this.state.applied();
     }
 
+    /** Returns the default the option resets to, resolved on demand. */
     public DependentValue<V> getDefaultValue() {
         return this.fallback;
     }

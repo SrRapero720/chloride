@@ -28,10 +28,12 @@ public final class Colors {
 
     private Colors() {}
 
+    /** Returns the ARGB {@code color} with less saturation and more value, keeping its hue and alpha. */
     public static int lighten(final int color) {
         return adjust(color, LIGHTEN);
     }
 
+    /** Returns the ARGB {@code color} with less saturation and less value, keeping its hue and alpha. */
     public static int darken(final int color) {
         return adjust(color, DARKEN);
     }

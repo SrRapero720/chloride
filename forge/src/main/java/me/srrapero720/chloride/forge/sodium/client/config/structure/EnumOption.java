@@ -17,10 +17,12 @@ public class EnumOption<E extends Enum<E>> extends StatefulOption<E> {
         this.allowed = List.of(state.allowed());
     }
 
+    /** Returns whether the selector cycles through {@code value}. */
     public boolean isValueAllowed(final E value) {
         return this.allowed.contains(value);
     }
 
+    /** Returns the label the selector shows for {@code value}. */
     public Component getElementName(final E value) {
         return this.state.label(value);
     }

@@ -14,6 +14,7 @@ public class ColorThemeBuilderImpl implements ColorThemeBuilder {
         return this;
     }
 
+    /** Returns the opaque theme of the picked color, failing when none was picked. */
     public ColorTheme build() {
         Validate.isTrue(this.theme != -1, "Base theme must be set");
         return new ColorTheme(0xFF000000 | this.theme);

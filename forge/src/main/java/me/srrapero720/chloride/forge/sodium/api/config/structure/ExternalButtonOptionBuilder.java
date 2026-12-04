@@ -22,5 +22,6 @@ public interface ExternalButtonOptionBuilder extends OptionBuilder {
     @Override
     ExternalButtonOptionBuilder setEnabledProvider(Function<ConfigState, Boolean> provider, ResourceLocation... dependencies);
 
+    /** Sets the action run on click, handed the settings screen the button was pressed on. */
     ExternalButtonOptionBuilder setScreenConsumer(Consumer<Screen> currentScreenConsumer);
 }

@@ -45,5 +45,6 @@ public interface EnumOptionBuilder<E extends Enum<E>> extends StatefulOptionBuil
     @Override
     EnumOptionBuilder<E> setBinding(Consumer<E> save, Supplier<E> load);
 
+    /** Names each constant with {@code provider}, in place of the ordinal-based names. */
     EnumOptionBuilder<E> setElementNameProvider(Function<E, Component> provider);
 }

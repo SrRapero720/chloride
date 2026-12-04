@@ -52,10 +52,12 @@ public final class Config {
         return new Config(List.copyOf(mods), List.copyOf(options));
     }
 
+    /** Returns the mods of the session, in the order their entry points registered them. */
     public List<ModOptions> getModOptions() {
         return this.mods;
     }
 
+    /** Returns whether any option of the session holds a pending value. */
     public boolean anyOptionChanged() {
         for (final NativeOption<?> option: this.options) {
             if (option.changed()) return true;
@@ -63,6 +65,7 @@ public final class Config {
         return false;
     }
 
+    /** Commits every changed option of the session and runs the reloads they ask for. */
     public void applyAllOptions() {
         NativeOption.apply(this.options);
     }
@@ -73,5 +76,6 @@ public final class Config {
     }
 
     // EMBEDDIUM POLLS THE ENABLED STATE OF ITS OPTIONS ON EVERY FRAME, SO NO CACHED VALUE CAN GO STALE
+    /** Does nothing, mirroring Sodium's cache reset since the enabled states are polled on every frame. */
     public void invalidateGlobalRebuildDependents() {}
 }

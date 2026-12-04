@@ -86,18 +86,22 @@ public class FlatButtonWidget extends AbstractWidget {
         this.playClickSound();
     }
 
+    /** Sets whether the button reacts to clicks and keys, a disabled one is drawn dimmed. */
     public void setEnabled(final boolean enabled) {
         this.enabled = enabled;
     }
 
+    /** Returns whether the button reacts to clicks and keys. */
     public boolean isEnabled() {
         return this.enabled;
     }
 
+    /** Sets whether the button is drawn, a hidden one also ignores clicks and focus. */
     public void setVisible(final boolean visible) {
         this.visible = visible;
     }
 
+    /** Returns whether the button is drawn. */
     public boolean isVisible() {
         return this.visible;
     }

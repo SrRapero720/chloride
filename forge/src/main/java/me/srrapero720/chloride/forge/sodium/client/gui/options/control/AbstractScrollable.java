@@ -14,6 +14,7 @@ public abstract class AbstractScrollable extends AbstractParentWidget {
         super(dim);
     }
 
+    /** Returns how many pixels the content is scrolled. */
     public int getScrollAmount() {
         return this.scrollbar.getScrollAmount();
     }

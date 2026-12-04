@@ -16,6 +16,7 @@ public enum OptionImpact {
         this.name = Component.translatable("sodium.option_impact." + this.name().toLowerCase(Locale.ROOT)).withStyle(color);
     }
 
+    /** Returns the colored label shown next to options with this impact. */
     public Component getName() {
         return this.name;
     }

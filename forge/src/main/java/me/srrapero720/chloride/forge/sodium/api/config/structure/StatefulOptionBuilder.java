@@ -25,13 +25,18 @@ public interface StatefulOptionBuilder<V> extends OptionBuilder {
     @Override
     StatefulOptionBuilder<V> setEnabledProvider(Function<ConfigState, Boolean> provider, ResourceLocation... dependencies);
 
+    /** Sets the handler that saves the storage once the options sharing it have been written. */
     StatefulOptionBuilder<V> setStorageHandler(StorageEventHandler storage);
 
+    /** Sets the performance cost advertised next to the option. */
     StatefulOptionBuilder<V> setImpact(OptionImpact impact);
 
+    /** Sets the reloads or restarts that applying a change of the option asks for. */
     StatefulOptionBuilder<V> setFlags(OptionFlag... flags);
 
+    /** Sets the value the option goes back to when reset. */
     StatefulOptionBuilder<V> setDefaultValue(V value);
 
+    /** Sets where the value is written on apply through {@code save} and read back through {@code load}. */
     StatefulOptionBuilder<V> setBinding(Consumer<V> save, Supplier<V> load);
 }

@@ -29,27 +29,33 @@ public class ModOptionsBuilderImpl implements ModOptionsBuilder {
         this.configId = configId;
     }
 
+    /** Returns the id of the config entry point that registered the mod. */
     public String configId() {
         return this.configId;
     }
 
+    /** Returns the Embeddium pages built from the pages added so far. */
     public List<OptionPage> pages() {
         return this.pages;
     }
 
+    /** Returns the replacement builders by the id of the option of another mod they swap in. */
     public Map<ResourceLocation, OptionBuilder> replacements() {
         return this.replacements;
     }
 
+    /** Returns the overlay builders by the id of the option of another mod whose enabled state they take over. */
     public Map<ResourceLocation, OptionBuilder> overlays() {
         return this.overlays;
     }
 
+    /** Returns the accent of the mod, or null when none was set. */
     @Nullable
     public ColorTheme theme() {
         return this.theme;
     }
 
+    /** Returns the icon texture of the mod, or null when none was set. */
     @Nullable
     public ResourceLocation icon() {
         return this.icon;

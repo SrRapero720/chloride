@@ -24,6 +24,7 @@ public class ConfigBuilderImpl implements ConfigBuilder {
         this.configId = configId;
     }
 
+    /** Returns the mods registered through this builder, in registration order. */
     public List<ModOptionsBuilderImpl> mods() {
         return this.mods;
     }

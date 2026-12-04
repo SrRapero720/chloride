@@ -55,18 +55,22 @@ public final class NativeOption<V> {
                 : Kind.OTHER;
     }
 
+    /** Returns the id the option is registered under. */
     public ResourceLocation id() {
         return this.id;
     }
 
+    /** Returns the shape of the control of the option. */
     public Kind kind() {
         return this.kind;
     }
 
+    /** Returns the label of the option in Embeddium's model. */
     public Component name() {
         return this.option.getName();
     }
 
+    /** Returns the hover text of the option in Embeddium's model. */
     public Component tooltip() {
         return this.option.getTooltip();
     }
@@ -77,22 +81,27 @@ public final class NativeOption<V> {
         return this.option.getImpact() == null ? null : this.option.getImpact().name();
     }
 
+    /** Returns whether the option can be changed right now, which Embeddium polls on every call. */
     public boolean available() {
         return this.option.isAvailable();
     }
 
+    /** Returns whether the pending value differs from the applied one. */
     public boolean changed() {
         return this.option.hasChanged();
     }
 
+    /** Returns the pending value, which is not applied until the session commits. */
     public V value() {
         return this.option.getValue();
     }
 
+    /** Sets the pending value, which is not applied until the session commits. */
     public void value(final V value) {
         this.option.setValue(value);
     }
 
+    /** Returns the value last committed, or the one read when the option was loaded. */
     @SuppressWarnings("unchecked")
     public V applied() {
         return this.option instanceof final EmbeddiumAccessors.OptionImplAccessor impl ? (V) impl.chloride$applied() : (V) this.snapshot;
@@ -104,29 +113,35 @@ public final class NativeOption<V> {
         return this.fallback;
     }
 
+    /** Drops the pending value, reading the option back from its binding. */
     public void reset() {
         this.option.reset();
         this.snapshot = this.option.getValue();
     }
 
     // ==== SLIDER ====
+    /** Returns the lowest value of the slider. */
     public int min() {
         return ((EmbeddiumAccessors.SliderAccessor) this.option.getControl()).chloride$min();
     }
 
+    /** Returns the highest value of the slider. */
     public int max() {
         return ((EmbeddiumAccessors.SliderAccessor) this.option.getControl()).chloride$max();
     }
 
+    /** Returns the distance between two consecutive values of the slider. */
     public int step() {
         return ((EmbeddiumAccessors.SliderAccessor) this.option.getControl()).chloride$step();
     }
 
+    /** Returns the label the slider shows for {@code value}. */
     public Component format(final int value) {
         return ((EmbeddiumAccessors.SliderAccessor) this.option.getControl()).chloride$formatter().format(value);
     }
 
     // ==== CYCLER ====
+    /** Returns the constants the selector cycles through, in cycling order. */
     public Enum<?>[] allowed() {
         return ((EmbeddiumAccessors.CyclingAccessor) this.option.getControl()).chloride$allowed();
     }
@@ -143,6 +158,7 @@ public final class NativeOption<V> {
     }
 
     // ==== BUTTON ====
+    /** Returns the action of the button option that opens its screen, handed the screen it was pressed on. */
     public Consumer<Screen> screen() {
         return ((NativeButton) this.option).screen();
     }

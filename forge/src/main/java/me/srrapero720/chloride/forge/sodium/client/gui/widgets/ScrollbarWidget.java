@@ -45,18 +45,22 @@ public class ScrollbarWidget extends AbstractWidget {
         this.setScrollbarContext(this.horizontal ? this.getWidth() : this.getHeight(), total);
     }
 
+    /** Returns whether the content is longer than the viewport. */
     public boolean canScroll() {
         return this.total > this.visible;
     }
 
+    /** Returns how many pixels the content is scrolled. */
     public int getScrollAmount() {
         return this.scroll;
     }
 
+    /** Moves the position by {@code amount} pixels, clamped to the content. */
     public void scroll(final int amount) {
         this.scrollTo(this.scroll + amount);
     }
 
+    /** Sets the position to {@code target} pixels, clamped to the content, and notifies the scroll listener when it moved. */
     public void scrollTo(final int target) {
         final int clamped = Math.max(0, Math.min(this.total - this.visible, target));
         if (clamped == this.scroll) return;

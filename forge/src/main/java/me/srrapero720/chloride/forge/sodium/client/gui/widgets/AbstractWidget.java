@@ -38,6 +38,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, Na
         return this.dim;
     }
 
+    /** Returns whether the cursor was over the widget on its last render. */
     public boolean isHovered() {
         return this.hovered;
     }

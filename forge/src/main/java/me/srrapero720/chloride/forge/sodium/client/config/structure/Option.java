@@ -25,28 +25,34 @@ public class Option {
         this.handle = handle;
     }
 
+    /** Returns the label of the option. */
     public Component getName() {
         return this.handle.name();
     }
 
+    /** Returns the text shown when hovering the option. */
     public Component getTooltip() {
         return this.handle.tooltip();
     }
 
+    /** Returns the performance cost advertised by the option, or null when it advertises none. */
     @Nullable
     public OptionImpact getImpact() {
         final String impact = this.handle.impact();
         return impact == null ? null : OptionImpact.valueOf(impact);
     }
 
+    /** Returns whether the option can be changed right now. */
     public boolean isEnabled() {
         return this.handle.available();
     }
 
+    /** Returns whether the option holds a pending value, always false for options without a value. */
     public boolean hasChanged() {
         return false;
     }
 
+    /** Sets the pending value back to the default, doing nothing for options without a value. */
     public void resetToDefault() {}
 
     /** Returns a control drawing the option with Embeddium's own element, for the shapes the screens do not know. */

@@ -42,6 +42,7 @@ public final class NativeButton implements Option<Void>, Control<Void> {
         this.screen = screen;
     }
 
+    /** Returns the action that opens the screen, handed the screen the button was pressed on. */
     public Consumer<Screen> screen() {
         return this.screen;
     }

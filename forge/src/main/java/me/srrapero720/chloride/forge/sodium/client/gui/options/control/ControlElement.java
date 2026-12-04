@@ -19,6 +19,7 @@ public abstract class ControlElement extends AbstractWidget {
         this.theme = theme;
     }
 
+    /** Returns the option the row edits. */
     public abstract Option getOption();
 
     @Override
