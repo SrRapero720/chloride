@@ -13,19 +13,21 @@ import net.minecraft.resources.Identifier;
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.STORAGE;
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.enumNames;
 
-public class InterfacePage {
+/** Options of the Interface page. */
+public final class InterfacePage {
     private static final Identifier HIDE_JREMI = Chloride.id("hideJREMI");
     private static final Identifier TOASTS = Chloride.id("toasts");
     private static final Identifier STEADY_DEBUG = Chloride.id("steadyDebug");
 
     private InterfacePage() {}
 
+    /** Builds the page with its option groups. */
     public static OptionPageBuilder build(final ConfigBuilder b) {
         final boolean jremi = Chloride.installed("jei") || Chloride.installed("roughlyenoughitems") || Chloride.installed("emi");
 
         final OptionPageBuilder page = b.createOptionPage().setName(Component.translatable("chloride.interface"));
 
-        // Screens
+        // SCREENS
         page.addOptionGroup(b.createOptionGroup()
                 .addOption(b.createBooleanOption(Chloride.id("fontShadows"))
                         .setName(Component.translatable("chloride.interface.font.shadow.title"))
@@ -61,7 +63,7 @@ public class InterfacePage {
                         }, () -> ChlorideConfig.ui.advancedTooltips))
         );
 
-        // Toasts
+        // TOASTS
         page.addOptionGroup(b.createOptionGroup()
                 .addOption(b.createBooleanOption(TOASTS)
                         .setName(Component.translatable("chloride.interface.toasts.title"))
@@ -99,7 +101,7 @@ public class InterfacePage {
                         .setBinding(v -> ChlorideConfig.ui.toasts.tutorial = v, () -> ChlorideConfig.ui.toasts.tutorial))
         );
 
-        // Misc
+        // MISC
         page.addOptionGroup(b.createOptionGroup()
                 .addOption(b.createEnumOption(Chloride.id("borderlessAttachModeF11"), Borderless.AttachMode.class)
                         .setName(Component.translatable("chloride.interface.borderless.f11.title"))

@@ -28,6 +28,7 @@ public class Zoom {
     // EACH LOADER REGISTERS BOTH AND FEEDS zoom() AND scroll() FROM ITS OWN FOV AND SCROLL HOOKS
     public static final KeyMapping KEY = new KeyMapping("chloride.zoom", InputConstants.Type.KEYSYM, InputConstants.KEY_C, CATEGORY);
 
+    /** Returns the field of view with the zoom applied, or {@code fov} untouched while the key is up. */
     public static double zoom(final double fov) {
         if (value == -1) value = DEFAULT;
 
@@ -64,6 +65,7 @@ public class Zoom {
         return shown;
     }
 
+    /** Changes the zoom with the mouse wheel while the key is held, true when the scroll was taken. */
     public static boolean scroll(final double amount) {
         if(!KEY.isDown()) return false;
 
@@ -78,6 +80,7 @@ public class Zoom {
         return USABLE && ChlorideConfig.zoom.enabled && KEY.isDown() && value > 1 ? value : 1;
     }
 
+    /** True unless another zoom mod is installed. */
     public static boolean canUseZoom() {
         return USABLE;
     }

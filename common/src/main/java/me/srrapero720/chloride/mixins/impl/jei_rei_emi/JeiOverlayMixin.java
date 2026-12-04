@@ -8,6 +8,8 @@ import mezz.jei.gui.overlay.IngredientListOverlay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import org.apache.logging.log4j.Marker;
+import org.apache.logging.log4j.MarkerManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -18,11 +20,17 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// JEI GUI INTERNALS CHANGE BETWEEN RELEASES (ISSUES #172, #187, #191), SO EVERY HOOK IS OPTIONAL AND ONLY
-// searchField IS SHADOWED: THE ONE MEMBER EVERY 1.21.1 BUILD KEEPS WITH THE SAME TYPE
+import static me.srrapero720.chloride.Chloride.LOGGER;
+
+// JEI GUI INTERNALS CHANGE BETWEEN RELEASES (ISSUES #172, #187, #191), SO EVERY HOOK IS OPTIONAL. THE SHADOW IS NOT:
+// WITHOUT searchField THE WHOLE MIXIN FAILS, WHICH @Pseudo DOES NOT COVER. chloride.optional.mixin.json IS NOT
+// REQUIRED, SO MIXIN SKIPS IT THEN INSTEAD OF STOPPING THE GAME
 @Mixin(value = IngredientListOverlay.class, remap = false)
 @Pseudo
 public class JeiOverlayMixin {
+    @Unique private static final Marker chloride$IT = MarkerManager.getMarker("JREMI");
+    @Unique private static boolean chloride$failed;
+
     @Shadow @Final private GuiTextFieldFilter searchField;
 
     // GRID DRAW CALL: <= 19.28 (IngredientGridWithNavigation), 19.32-19.39 (draw) AND 19.42+ (drawForeground)
@@ -51,8 +59,9 @@ public class JeiOverlayMixin {
     }
 
     // IN THESE METHODS isListDisplayed() ONLY GUARDS THE GRID, SO A HIDDEN GRID SHOWS NO TOOLTIPS AND TAKES NO CLICKS.
-    // THE TRAILING * COVERS THE THREE getIngredientUnderMouse OVERLOADS, A BARE NAME ONLY SELECTS THE FIRST
-    @ModifyExpressionValue(method = {"drawTooltips", "drawOnForeground", "getIngredientUnderMouse*", "getDraggableIngredientUnderMouse", "getVisibleIngredients"},
+    // THE TRAILING * COVERS THE THREE getIngredientUnderMouse OVERLOADS, A BARE NAME ONLY SELECTS THE FIRST.
+    // FROM 19.76 ON THE PAGE BUTTONS JEI REPORTS TO OTHER MODS READ IT TOO (getNextButton, getBackButton)
+    @ModifyExpressionValue(method = {"drawTooltips", "drawOnForeground", "getIngredientUnderMouse*", "getDraggableIngredientUnderMouse", "getVisibleIngredients", "getNextButton", "getBackButton"},
             at = @At(value = "INVOKE", target = "Lmezz/jei/gui/overlay/IngredientListOverlay;isListDisplayed()Z"), require = 0, expect = 0)
     private boolean modify$gridDisplayed(final boolean original) {
         return original && !this.chloride$hidden();
@@ -68,8 +77,16 @@ public class JeiOverlayMixin {
         graphics.drawCenteredString(minecraft.font, Component.translatable("chloride.jei.message"), this.searchField.getX() + (this.searchField.getWidth() / 2), graphics.guiHeight() / 2, 0xFFFFFFFF);
     }
 
+    // getValue() LINKS AGAINST THE CLASS OF JEI'S FIELD, WHICH MIXIN DOES NOT CHECK: A FAILED CALL LEAVES THE LIST VISIBLE
     @Unique
     private boolean chloride$hidden() {
-        return ChlorideConfig.ui.hideJREMI && this.searchField.getValue().isBlank();
+        if (!ChlorideConfig.ui.hideJREMI || chloride$failed) return false;
+        try {
+            return this.searchField.getValue().isBlank();
+        } catch (final Throwable e) {
+            chloride$failed = true;
+            LOGGER.warn(chloride$IT, "Failed to hide the JEI list, it stays visible", e);
+            return false;
+        }
     }
 }

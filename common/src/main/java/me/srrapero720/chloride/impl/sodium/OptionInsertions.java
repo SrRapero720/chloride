@@ -22,7 +22,7 @@ public final class OptionInsertions {
         PENDING.put(anchor, option);
     }
 
-    /** Takes the option queued after {@code anchor}, if any; insertions only happen once. */
+    /** Takes the option queued after {@code anchor}, if any. An insertion only happens once. */
     @Nullable
     public static OptionBuilder take(final Identifier anchor) {
         return PENDING.remove(anchor);

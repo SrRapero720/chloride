@@ -19,6 +19,7 @@
   },
   "mixins": [
     { "config": "$modid.$mixin_file_suffix", "environment": "client" },
+    { "config": "${modid}.optional.$mixin_file_suffix", "environment": "client" },
     { "config": "${modid}.fabric.$mixin_file_suffix", "environment": "client" }
   ],
   "accessWidener": "${modid}.accesswidener",

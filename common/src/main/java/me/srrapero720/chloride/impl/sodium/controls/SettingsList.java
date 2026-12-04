@@ -2,11 +2,9 @@ package me.srrapero720.chloride.impl.sodium.controls;
 
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyAction;
-import me.srrapero720.chloride.impl.sodium.salty.SaltyEntry;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOption;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
 import me.srrapero720.chloride.impl.sodium.screens.SaltySettingsScreen;
-import me.srrapero720.chloride.mixins.impl.sodium.OptionAccessor;
 import net.caffeinemc.mods.sodium.api.config.option.OptionImpact;
 import net.caffeinemc.mods.sodium.client.config.ConfigManager;
 import net.caffeinemc.mods.sodium.client.config.structure.*;
@@ -17,7 +15,6 @@ import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
 import net.caffeinemc.mods.sodium.client.gui.options.control.AbstractOptionList;
 import net.caffeinemc.mods.sodium.client.gui.options.control.ControlElement;
 import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractWidget;
-import net.caffeinemc.mods.sodium.client.gui.widgets.ScrollbarWidget;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.ComponentPath;
@@ -30,23 +27,24 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
-import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Function;
 
 /**
  * Body of {@link SaltySettingsScreen}: a single scrollable column of rows, either the groups of the
- * selected page or the hits of a search. Rows outside the viewport are skipped while rendering, so pages
- * with hundreds of entries (the per-particle toggles) cost the same as short ones.
+ * selected page or the hits of a search. Drawing and hit-testing skip the rows outside the viewport, so a
+ * page with hundreds of entries (the per-particle toggles) draws as fast as a short one.
  */
-public class SettingsList extends AbstractOptionList implements SettingsView {
+public final class SettingsList extends AbstractOptionList implements SettingsView {
     private static final Component CHEVRON = Component.literal(">");
-    /** Barely there: the body box is only meant to tell the list apart from the screen behind it. */
-    private static final int BODY_SHADE = 0x30000000;
+    // WHAT THE ROWS STAND FOR WHILE THEY ARE SEARCH HITS, A PAGE STANDS FOR ITSELF
+    private static final Object RESULTS = new Object();
+    // BARELY THERE: IT ONLY TELLS A BODY BOX APART FROM THE SCREEN BEHIND IT
+    static final int BODY_SHADE = 0x30000000;
 
     private final SaltySettingsScreen screen;
     private final Map<String, Component> modNames = new HashMap<>();
-    private final List<Row> pending = new ArrayList<>();
+    private final List<Slot> pending = new ArrayList<>();
     private final List<AbstractWidget> rows = new ArrayList<>();
     private final List<Option> shown = new ArrayList<>();
     private final int rowHeight;
@@ -54,8 +52,16 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
     private int[] tops = new int[1];
     private int[] accents = new int[0];
     private Component[] notes = new Component[0];
+    // THE OPTION EACH ROW STANDS FOR, null FOR HEADERS, SPACERS AND THE ROWS THAT UNFOLD UNDER AN OPTION
+    private Option[] options = new Option[0];
     private int rowWidth;
-    private int accent;
+    // THE CONTENT ON SHOW AND WHERE IT WAS SCROLLED TO, FOR THE NEXT TIME THE SAME CONTENT IS BUILT
+    private Object content;
+    private int scroll;
+    // THE TOOLTIP LAST HANDED OUT, REUSED WHILE THE CURSOR STAYS ON ITS ROW
+    private int tipRow = -1;
+    private Component tipSource;
+    private SaltySettingsScreen.Tip tip;
 
     public SettingsList(final SaltySettingsScreen screen, final Dim2i dim) {
         super(dim);
@@ -64,38 +70,24 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         this.chevronWidth = Layout.OPTION_TEXT_SIDE_PADDING + this.font.width(CHEVRON);
     }
 
-    /** Shows every group of {@code page}, separated by blank filler rows. */
-    public void showPage(final ModOptions mod, final Page page) {
-        this.showPage(mod, page, null);
-    }
-
-    /** Shows only the matching options of {@code page}, preserving their original groups and order. */
-    public void showPageResults(final ModOptions mod, final Page page, final List<Option> options) {
-        final Set<Option> matches = Collections.newSetFromMap(new IdentityHashMap<>());
-        matches.addAll(options);
-
-        this.showPage(mod, page, matches);
-    }
-
-    private void showPage(final ModOptions mod, final Page page, @Nullable final Set<Option> matches) {
+    @Override
+    public void showPage(final ModOptions mod, final Page page, @Nullable final Set<Option> matches) {
         final ColorTheme theme = mod.theme();
-        this.reset(theme.theme);
+        this.reset(page);
         for (final OptionGroup group: page.groups()) {
             final List<Option> groupOptions = matches == null ? group.options() : group.options().stream().filter(matches::contains).toList();
             if (groupOptions.isEmpty()) continue;
             if (!this.pending.isEmpty()) this.addSpacer(theme.theme);
             final Component name = group.name();
-            if (name != null) {
-                this.add(theme.theme, null, this.rowHeight, dim -> new Header(dim, name, Colors.FOREGROUND, Colors.BACKGROUND_MEDIUM, null, false));
-            }
+            if (name != null) this.add(theme.theme, null, this.rowHeight, dim -> new Header(dim, name, Colors.FOREGROUND, Colors.BACKGROUND_MEDIUM, null, false));
             for (final Option option: groupOptions) this.addOption(mod, option, theme);
         }
         this.finish();
     }
 
-    /** Shows search hits, one section per mod in ribbon order and alphabetical inside each one. */
+    @Override
     public void showResults(final List<SaltySettingsScreen.Section> sections) {
-        this.reset(this.screen.accent());
+        this.reset(RESULTS);
         for (final SaltySettingsScreen.Section section: sections) {
             final ModOptions mod = section.mod();
             final ColorTheme theme = mod.theme();
@@ -108,56 +100,46 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         this.finish();
     }
 
-    /** Tooltip of the row under the cursor, or {@code null} when it has none. */
+    @Override
+    public List<Option> shown() {
+        return this.shown;
+    }
+
     @Nullable
+    @Override
     public SaltySettingsScreen.Tip tooltipAt(final int mouseX, final int mouseY) {
         final int index = this.rowIndexAt(mouseX, mouseY);
         if (index < 0) return null;
 
-        final Option option = optionOf(this.rows.get(index));
+        final Option option = this.options[index];
         if (option == null) return null;
+
+        // BUILT ONCE PER HOVERED ROW: THE SCREEN ASKS EVERY FRAME AND WRAPS WHATEVER NEW TEXT IT GETS
+        final Component source = option.getTooltip();
+        if (index == this.tipRow && source == this.tipSource) return this.tip;
+        this.tipRow = index;
+        this.tipSource = source;
 
         // SAME EXTRA LINES SODIUM APPENDS TO ITS OWN TOOLTIPS, PLUS THE MOD THE OPTION REALLY COMES FROM
         final OptionImpact impact = option.getImpact();
         final Component note = this.notes[index];
-        if (impact == null && note == null) return new SaltySettingsScreen.Tip(option.getTooltip(), this.accents[index]);
+        if (impact == null && note == null) return this.tip = new SaltySettingsScreen.Tip(source, this.accents[index]);
 
-        final var text = option.getTooltip().copy();
-        if (impact != null) {
+        final var text = source.copy();
+        if (impact != null)
             text.append("\n").append(Component.translatable("sodium.options.performance_impact_string", impact.getName()).withStyle(ChatFormatting.GRAY));
-        }
         if (note != null) text.append("\n").append(note);
-        return new SaltySettingsScreen.Tip(text, this.accents[index]);
+        return this.tip = new SaltySettingsScreen.Tip(text, this.accents[index]);
     }
 
+    /** Returns the screen this list belongs to. */
     public SaltySettingsScreen screen() {
         return this.screen;
     }
 
-    public int rowHeight() {
-        return this.rowHeight;
-    }
-
+    /** Returns a copy of the rows on show, from the top down. */
     public List<AbstractWidget> rows() {
         return List.copyOf(this.rows);
-    }
-
-    public int accent() {
-        return this.accent;
-    }
-
-    public ScrollbarWidget scrollbar() {
-        return this.scrollbar;
-    }
-
-    /** Hands dropped files to the first option on show that takes them; false when none does. */
-    public boolean dropFiles(final List<Path> paths) {
-        // NOT THE ROWS: A SINGLE-CHOICE LIST WITHOUT ENTRIES HAS NONE AND STILL TAKES FILES
-        for (final Option option: this.shown) {
-            final SaltyEntry entry = SaltyOptions.get(idOf(option));
-            if (entry != null && entry.drop(paths)) return true;
-        }
-        return false;
     }
 
     @Override
@@ -172,7 +154,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         for (int i = this.rows.isEmpty() ? 0 : this.rowAt(scroll); i < this.rows.size() && this.tops[i] < limit; i++) {
             final AbstractWidget row = this.rows.get(i);
             // OPTION ROWS ARE INSET TO LEAVE ROOM FOR THE CHEVRON, WHICH ONLY SHOWS UP ON THE HOVERED ONE
-            final Option option = optionOf(row);
+            final Option option = this.options[i];
             if (option != null) {
                 this.drawRect(graphics, this.getX(), row.getY(), this.getX() + this.chevronWidth, row.getLimitY(),
                         i == hovered ? Colors.BACKGROUND_HOVER : Colors.BACKGROUND_LIGHT);
@@ -191,7 +173,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
 
     @Override
     public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-        // ROWS SCROLLED PAST THE VIEWPORT STILL COVER SCREEN SPACE, SO CLICKS ARE GATED BY THE BODY BOX
+        // ROWS SCROLLED PAST THE VIEWPORT STILL COVER SCREEN SPACE, SO ONLY THE CLICKS OVER THE BODY BOX COUNT
         return this.isMouseOver(event.x(), event.y()) && super.mouseClicked(event, doubleClick);
     }
 
@@ -203,24 +185,15 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         return true;
     }
 
-    // SODIUM KEEPS THE OPTION ID PACKAGE-PRIVATE, SO IT COMES THROUGH THE ACCESSOR MIXIN
-    private static Identifier idOf(final Option option) {
-        return ((OptionAccessor) (Object) option).chloride$id();
-    }
-
-    @Nullable
-    private static Option optionOf(final AbstractWidget row) {
-        if (row instanceof final OptionRows.Row value) return value.option();
-        return row instanceof final ControlElement control ? control.getOption() : null;
-    }
-
-    // A FRESH SCROLLBAR PER BUILD ALSO RESETS THE SCROLL, SO EVERY PAGE OPENS AT THE TOP
-    private void reset(final int accent) {
+    // A FRESH SCROLLBAR PER BUILD OPENS AT THE TOP. THE SAME CONTENT BUILT AGAIN (AN UNDO, A LIST UNFOLDED) GOES BACK TO WHERE IT WAS
+    private void reset(final Object content) {
+        this.scroll = content == this.content && this.scrollbar != null ? this.scrollbar.getScrollAmount() : 0;
+        this.content = content;
+        this.tipRow = -1;
         this.clearChildren();
         this.rows.clear();
         this.shown.clear();
         this.pending.clear();
-        this.accent = accent;
         this.scrollbar = this.addChild(new SaltyScrollbar(new Dim2i(this.getLimitX() - Layout.SCROLLBAR_WIDTH, this.getY(),
                 Layout.SCROLLBAR_WIDTH, this.getHeight())));
     }
@@ -239,18 +212,22 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         this.rowWidth = this.getWidth() - (offset > this.getHeight() ? Layout.SCROLLBAR_WIDTH : 0);
         this.accents = new int[count];
         this.notes = new Component[count];
+        this.options = new Option[count];
         for (int i = 0; i < count; i++) {
-            final Row row = this.pending.get(i);
-            this.accents[i] = row.accent();
-            this.notes[i] = row.note();
-            this.rows.add(this.addChild(row.factory().apply(new Dim2i(this.getX(), this.getY() + this.tops[i], this.rowWidth, row.height()))));
+            final Slot slot = this.pending.get(i);
+            final AbstractWidget row = this.addChild(slot.factory().apply(new Dim2i(this.getX(), this.getY() + this.tops[i], this.rowWidth, slot.height())));
+            this.accents[i] = slot.accent();
+            this.notes[i] = slot.note();
+            this.options[i] = row instanceof final OptionRows.Row value ? value.option() : row instanceof final ControlElement control ? control.getOption() : null;
+            this.rows.add(row);
         }
         this.pending.clear();
         this.scrollbar.setScrollbarContext(offset);
+        this.scrollbar.scrollTo(this.scroll);
     }
 
     private void add(final int accent, @Nullable final Component note, final int height, final Function<Dim2i, AbstractWidget> factory) {
-        this.pending.add(new Row(accent, note, height, factory));
+        this.pending.add(new Slot(accent, note, height, factory));
     }
 
     // GROUP SPACING IS JUST AN EMPTY HALF-HEIGHT SLOT, WHICH KEEPS THE LAYOUT FREE OF SPECIAL CASES
@@ -260,7 +237,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
 
     private void addOption(final ModOptions owner, final Option option, final ColorTheme theme) {
         this.shown.add(option);
-        final Identifier id = idOf(option);
+        final Identifier id = SaltyOptions.id(option);
         final Component note = this.note(owner, id);
         final int accent = theme.theme;
         final int inset = this.chevronWidth;
@@ -287,7 +264,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
             }
             case SaltyOption.Choices strings -> {
                 final List<String> entries = strings.entries();
-                // A SINGLE-CHOICE LIST BECOMES ONE FLAG ROW PER VALUE; THE REST FLOAT THEIR CHOICES INSTEAD
+                // A SINGLE-CHOICE LIST BECOMES ONE FLAG ROW PER VALUE, THE REST FLOAT THEIR CHOICES INSTEAD
                 if (strings.radio()) {
                     for (final String entry: entries) {
                         this.add(accent, note, this.rowHeight, dim -> new OptionRows.Flag(this, dim.insetLeft(inset), option, strings, entry, theme));
@@ -328,7 +305,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
     }
 
     private static <E extends Enum<E>> OptionRows.Choices choices(final EnumOption<E> option) {
-        final List<E> values = Arrays.stream(option.enumClass.getEnumConstants()).filter(option::isValueAllowed).toList();
+        final List<E> values = SettingsView.allowed(option);
         return new OptionRows.Choices(values.stream().map(option::getElementName).toList(),
                 () -> values.indexOf(option.getValidatedValue()), index -> option.modifyValue(values.get(index)));
     }
@@ -372,7 +349,8 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         return low;
     }
 
-    private record Row(int accent, @Nullable Component note, int height, Function<Dim2i, AbstractWidget> factory) {}
+    // A ROW WAITING FOR THE LAYOUT: ITS WIDGET IS ONLY BUILT ONCE THE ROW WIDTH IS KNOWN
+    private record Slot(int accent, @Nullable Component note, int height, Function<Dim2i, AbstractWidget> factory) {}
 
     // BLANK FILLER ROW: IT ONLY TAKES UP SPACE, WITH NO RENDER, NO HOVER AND NO PLACE IN THE TAB ORDER
     private static final class Spacer extends AbstractWidget {
@@ -390,9 +368,10 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         }
     }
 
-    // MOD AND GROUP TITLES; SODIUM DRAWS THE SAME FLAVOURS AS PLAIN LABELS OVER A FLAT FILL
-    private class Header extends AbstractWidget {
-        private final Component label;
+    // MOD AND GROUP TITLES, DRAWN LIKE SODIUM'S: A PLAIN LABEL OVER A FLAT FILL
+    private final class Header extends AbstractWidget {
+        private final String label;
+        private String fitted;
         private final int textColor;
         private final int background;
         private final Identifier icon;
@@ -401,7 +380,7 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
         Header(final Dim2i dim, final Component label, final int textColor, final int background,
                @Nullable final Identifier icon, final boolean monochrome) {
             super(dim);
-            this.label = label.copy().withStyle(ChatFormatting.BOLD);
+            this.label = label.getString();
             this.textColor = textColor;
             this.background = background;
             this.icon = icon;
@@ -418,8 +397,9 @@ public class SettingsList extends AbstractOptionList implements SettingsView {
                         this.getX(), this.getY(), this.getHeight(), Layout.ICON_MARGIN);
                 baseline = Layout.ICON_TEXT_BASELINE_OFFSET;
             }
-            this.drawString(graphics, this.truncateTextToFit(this.label.getString(), this.getWidth() - offset - Layout.OPTION_TEXT_SIDE_PADDING),
-                    this.getX() + offset, this.getCenterY() + baseline, this.textColor);
+            // CUT ONCE: THE ICON ONLY SAYS HOW MUCH ROOM IT TOOK WHILE IT IS DRAWN
+            if (this.fitted == null) this.fitted = this.truncateTextToFit(this.label, this.getWidth() - offset - Layout.OPTION_TEXT_SIDE_PADDING);
+            this.drawString(graphics, this.fitted, this.getX() + offset, this.getCenterY() + baseline, this.textColor);
         }
 
         @Override
