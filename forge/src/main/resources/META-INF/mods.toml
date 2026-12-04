@@ -93,3 +93,29 @@ issueTrackerURL="https://github.com/$github/issues"
     versionRange="(,0)"
     ordering="NONE"
     side="CLIENT"
+
+# EMBEDDIUM EXTRA REDIRECTS THE BEAM CALL THE BEACON LIMIT HOOKS, WHICH MIXIN 0.8.5 CANNOT APPLY THEN.
+# THE VERSION NO BUILD HAS TELLS THE PLAYER WHY ON THE ERROR SCREEN. ITS OLDER BUILDS USED THE OTHER TWO IDS
+[[dependencies.$modid]]
+    modId="embeddium_extra"
+    mandatory=false
+    reason="Chloride and Embeddium Extra hook the same code and the game does not start with the two. Keep only one of them."
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="rubidium_extra"
+    mandatory=false
+    reason="Chloride and Rubidium Extra hook the same code and the game does not start with the two. Keep only one of them."
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="sodiumextra"
+    mandatory=false
+    reason="Chloride and Sodium Extra hook the same code and the game does not start with the two. Keep only one of them."
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
+    ordering="NONE"
+    side="CLIENT"
