@@ -1,4 +1,66 @@
-# RELEASE 2.0.0
-- 
--
+# 📦 RELEASE 2.0.0
+- ⚙️ Added `SaltyConfigBuilder`: other mods can add text boxes, lists and action buttons to the new settings screens
+  - ℹ️ Developers get the jars from JitPack, the README explains the setup
+- ✨ Added four settings screen styles: Chloride, Reese, Populi and Vanilla (fixes [#111](https://github.com/SrRapero720/chloride/issues/111))
+  - ℹ️ They bring a search box, dropdown lists, undo and reset per option, and Reset All
+  - ℹ️ Nothing is saved until you press Apply
+- ✨ Added a Shader Packs page to those screens: toggle, pack list, pack settings and install by dropping the file (needs Iris, or Oculus on 1.20.1)
+- ✨ Added the Overlay page: FPS, coordinates, biome and sprinting overlays, each one with its own position, margins and transparency
+  - ℹ️ The FPS overlay can also show the GPU and memory usage, the graphics engine and the total memory
+- ✨ Added Adaptive V-Sync, the V-Sync setting is now Off, On or Adaptive
+- ✨ Added toast toggles: all of them, or only the advancement, recipe, system or tutorial ones
+- ✨ Added Advanced Item Tooltips setting, which stays on after a restart
+- ✨ Added Persistent Profiler Pie: keeps the F3+1 chart on screen without opening F3
+- ✨ Added the Player page with Fast Sneak (no camera smoothing when sneaking) and Clear Spectator (no creeper or enderman screen effects)
+- ✨ Added Distortion Effects and FOV Effects sliders to the video settings
+- ✨ Added Piston Push toggle, disabled makes pistons snap to their final state
+- ✨ Added Smooth Animation to the zoom (contributed by @king146464646)
+- ✨ Added `lockedOptions` to the config: the listed settings show greyed out and can't be changed (for modpack makers)
+  - ℹ️ Uses option ids like `chloride:fast_chests`, and `chloride:all` locks every Chloride setting
+- ✨ Added render toggles for armor stands, item frames, paintings, the enchanting table book and the beacon beam
+  - ℹ️ Armor stands showing a name and item frames holding a map are always rendered
+  - ℹ️ The beacon beam can also end at the top of the world instead of 1024 blocks up
+- ✨ Added texture animation toggles: all of them, or only water, lava, fire, portal, sculk or the rest
+- ✨ Added sky toggles: sky, sun, moon, stars and biome sky colors
+- ✨ Added Steady Debug Screen: the F3 text refreshes on an interval instead of every frame
+- ✨ Added Light Updates toggle (for benchmarks and screenshots, lighting freezes while it is off)
+- ✨ Added weather toggles: all weather at once, or only the rain sound, the darkening or the lightning flashes
+- ✨ Added Extended Brightness slider, from the vanilla 100% up to Fullbright
+- ✨ Added Shadowyness slider: brings back the vanilla shadows on path blocks, slabs and stairs (can be limited to paths, or use vanilla lighting on paths)
+- ✨ Added Leaves Culling levels: the setting is now a slider with five levels, the lower ones only cull the leaves buried deep inside the tree (fixes [#159](https://github.com/SrRapero720/chloride/issues/159))
+  - ℹ️ Leaves buried on every side also hide the extra planes of Better Leaves resource packs (fixes [#142](https://github.com/SrRapero720/chloride/issues/142))
+- ✨ [1.20.1 1.21.1] Added Chunk Fade In: new chunks fade in from the fog color instead of popping in (Off, Fast or Fancy, no effect with shader packs) (fixes [#116](https://github.com/SrRapero720/chloride/issues/116))
+- ✨ [26.3] Added support for Minecraft 26.3, it needs Sodium 0.9.3 (fixes [#194](https://github.com/SrRapero720/chloride/issues/194))
+- 🛠️ NeoForge and Fabric now share every feature and release together except on 1.20.1 (Forge only)
+- 🛠️ Chloride is now under the DPS-NC 1.0.1 license: free for modpacks and servers, not for commercial use
+- 🛠️ Reorganized the config file into sections, settings saved by older versions may go back to their defaults
+- 🛠️ Removed Modpack Mode, modpack makers lock settings with `lockedOptions` instead (SETTINGS.md lists every id)
+- 🛠️ The rain sound has its own toggle and no longer stops with Rain Drop Particles
+- 🛠️ Entity Limit now measures from the camera and never hides your own player
+- 🛠️ Ghasts and the Ender Dragon moved to the default Monster Whitelist, the Entity Whitelist never protected them
+- 🛠️ Max Zoom shows a multiplier instead of degrees and goes down to 1x
+- 🛠️ Cubes Without Borders is now declared incompatible, both mods replace the same fullscreen setting (fixes [#180](https://github.com/SrRapero720/chloride/issues/180))
+- 🛠️ Outdated WaterMedia 3.0.0 pre-releases now show an update message instead of crashing the launcher (fixes [#181](https://github.com/SrRapero720/chloride/issues/181))
+- 🛠️ [26.2] Sodium 0.9.2 or newer is now required
+- 🐛 Fixed the window mode picked with F11 being forgotten, and the game opening in fullscreen for a moment after leaving it windowed
+- 🐛 Fixed Block Light Only (True Darkness) not turning the sky light off
+- 🐛 Fixed True Darkness flickering while a boss darkens the sky except on 1.20.1 (not affected)
+- 🐛 Fixed the zoom leaving a lower mouse sensitivity saved in the options
+- 🐛 Fixed `modid:all` doing nothing in the disabled particles list
+- 🐛 Fixed whitelist changes of the distance culling needing a restart
+- 🐛 Fixed crash when the system language is Turkish
+- 🐛 Fixed the JEI overlay not hiding on recent JEI versions (fixes [#191](https://github.com/SrRapero720/chloride/issues/191))
+- 🐛 Fixed invisible chests and beds with Fast Chests or Fast Beds enabled (fixes [#189](https://github.com/SrRapero720/chloride/issues/189))
+- 🐛 [1.20.1 1.21.1] Fixed the start distance of the custom fog being ignored
+- 🐛 [1.21.1] Fixed the sky color jittering with Blue Band disabled
+- 🐛 [1.21.1] Fixed the fog settings doing nothing on Fabric
+- 🐛 [1.21.1] Fixed the vertical culling distance staying editable with Sable installed, where it is not used
+- 🐛 [1.20.1] Fixed crashes with JEI 15.70 and newer (fixes [#187](https://github.com/SrRapero720/chloride/issues/187), [#190](https://github.com/SrRapero720/chloride/issues/190) and [#195](https://github.com/SrRapero720/chloride/issues/195))
+- 🐛 [1.20.1] Fixed the hidden JEI list still showing tooltips and taking clicks
+- 🐛 [26.2] Fixed crash changing the window mode or the graphics API with Sodium 0.9.2 (fixes [#186](https://github.com/SrRapero720/chloride/issues/186))
+- 🐛 [26.2] Fixed crash when a block changed right after switching the graphics API
+- 🐛 [26.2] Fixed the zoom doing nothing on Fabric
+- 🌐 Translations added/updated
+  - 🇧🇷 Contributed by @PrincessStellar
+  - 🇨🇳 Contributed by @pyf6trb
 
