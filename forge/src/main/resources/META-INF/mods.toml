@@ -44,12 +44,13 @@ issueTrackerURL="https://github.com/$github/issues"
     ordering="NONE"
     side="CLIENT"
 
-# FORGE 47 HAS NO INCOMPATIBLE TYPE: AN INSTALLED OPTIONAL DEPENDENCY OUTSIDE ITS RANGE STOPS THE GAME
+# FORGE 47 HAS NO INCOMPATIBLE TYPE: AN INSTALLED OPTIONAL DEPENDENCY OUTSIDE ITS RANGE STOPS THE GAME.
+# THE VERSION NO BUILD HAS TELLS THE PLAYER WHY ON THE ERROR SCREEN
 [[dependencies.$modid]]
     modId="smoothskies"
     mandatory=false
     reason="Chloride ships every Smooth Skies feature natively."
-    versionRange="(,0)"
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
     ordering="NONE"
     side="CLIENT"
 
@@ -57,7 +58,7 @@ issueTrackerURL="https://github.com/$github/issues"
     modId="cwb"
     mandatory=false
     reason="Chloride and Cubes Without Borders both replace Sodium's fullscreen option. Keep only one of them."
-    versionRange="(,0)"
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
     ordering="NONE"
     side="CLIENT"
 
@@ -74,7 +75,7 @@ issueTrackerURL="https://github.com/$github/issues"
     modId="xenon"
     mandatory=false
     reason="Xenon is incompatible with Chloride, use Embeddium instead."
-    versionRange="(,0)"
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
     ordering="NONE"
     side="CLIENT"
 
@@ -82,7 +83,7 @@ issueTrackerURL="https://github.com/$github/issues"
     modId="embeddiumextras"
     mandatory=false
     reason="Chloride replaces Embeddium Extras, remove that mod."
-    versionRange="(,0)"
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
     ordering="NONE"
     side="CLIENT"
 
@@ -90,12 +91,12 @@ issueTrackerURL="https://github.com/$github/issues"
     modId="embeddiumplus"
     mandatory=false
     reason="Embeddium++ is an old duplicate of Chloride, remove it."
-    versionRange="(,0)"
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
     ordering="NONE"
     side="CLIENT"
 
 # EMBEDDIUM EXTRA REDIRECTS THE BEAM CALL THE BEACON LIMIT HOOKS, WHICH MIXIN 0.8.5 CANNOT APPLY THEN.
-# THE VERSION NO BUILD HAS TELLS THE PLAYER WHY ON THE ERROR SCREEN. ITS OLDER BUILDS USED THE OTHER TWO IDS
+# ITS OLDER BUILDS USED THE OTHER TWO IDS
 [[dependencies.$modid]]
     modId="embeddium_extra"
     mandatory=false
