@@ -5,7 +5,11 @@ import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.Borderless;
 import me.srrapero720.chloride.test.Harness;
 import me.srrapero720.chloride.test.Protocol;
+import me.srrapero720.chloride.test.Ui;
+import net.caffeinemc.mods.sodium.client.config.ConfigManager;
+import net.caffeinemc.mods.sodium.client.config.structure.StatefulOption;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
@@ -15,7 +19,7 @@ import java.nio.file.Path;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Verifies that a window mode change reaches the window and the config file, and that only F11 saves options.txt. It takes over the display, so the farm only runs it with --window. */
+/** Verifies that a window mode change reaches the window and the config file, and that only F11 and the settings save options.txt. It takes over the display, so the farm only runs it with --window. */
 public final class WindowTest {
     private static final int SAVE_S = 15;
     private static final Pattern MODE = Pattern.compile("(?s)\\[fullscreen].*?mode = \"(\\w+)\"");
@@ -45,6 +49,25 @@ public final class WindowTest {
                 saved(Borderless.Mode.BORDERLESS, "fullscreen:true");
             } finally {
                 if (Harness.read(() -> ChlorideConfig.fullscreen.mode) != Borderless.Mode.WINDOWED) Harness.press(GLFW.GLFW_KEY_F11);
+            }
+            saved(Borderless.Mode.WINDOWED, "fullscreen:false");
+        });
+
+        // STAGED AND APPLIED THE WAY THE APPLY BUTTON OF EVERY SETTINGS SCREEN DOES
+        Harness.test("window.screen", Protocol.TAG_WINDOW, "the window mode of the settings reaches the window, the config file and options.txt", () -> {
+            final ResourceLocation id = Chloride.id("fullScreen");
+            try {
+                Harness.render(() -> {
+                    ConfigManager.CONFIG.resetAllOptionsFromBindings();
+                    Ui.stage((StatefulOption<?>) ConfigManager.CONFIG.getOption(id), Borderless.Mode.BORDERLESS);
+                    ConfigManager.CONFIG.applyAllOptions();
+                });
+                saved(Borderless.Mode.BORDERLESS, "fullscreen:true");
+            } finally {
+                Harness.render(() -> {
+                    Ui.stage((StatefulOption<?>) ConfigManager.CONFIG.getOption(id), Borderless.Mode.WINDOWED);
+                    ConfigManager.CONFIG.applyAllOptions();
+                });
             }
             saved(Borderless.Mode.WINDOWED, "fullscreen:false");
         });

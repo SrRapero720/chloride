@@ -18,6 +18,7 @@ public final class SodiumFeatures {
     // STORAGE
     public static final StorageEventHandler STORAGE = ChlorideConfig::write;
     public static final StorageEventHandler VANILLA_STORAGE = () -> Minecraft.getInstance().options.save();
+    public static final StorageEventHandler SALTY_STORAGE = () -> { STORAGE.afterSave(); VANILLA_STORAGE.afterSave(); }; // OPTIONS KEPT IN THE CONFIG AND IN options.txt
 
     // FORMATTERS
     public static final ControlValueFormatter VOID_HORIZON = v -> v == 63.0f ? Component.translatable("chloride.world.void_horizon.vanilla") : Component.literal(String.valueOf(v));
