@@ -92,9 +92,15 @@ with _Embeddium_. It is a client mod: servers don't need it.
   for your Minecraft version
 - ⚠️ With _Just Zoom_, _Zume_, _Ok Zoomer_, _Zoomify_ or _ZoomLens_ installed, Chloride's zoom turns itself off
 - ⚠️ With _Enhanced Block Entities_ installed, Fast Chests turns itself off
-- ❌ Incompatible with _Sodium Extra_ / _Embeddium Extra_ (both change the same settings, the game does not start with
-  the two), _Cubes Without Borders_ (both replace the same fullscreen setting) and _Smooth Skies_ (its features are
-  already here)
+- ❌ Incompatible with the mods whose features are already here, the game refuses to start with both:
+  - _Sodium Extra_ / _Embeddium Extra_, _Sodium Extras_ and _Smooth Skies_
+  - Settings screens: _Reese's Sodium Options_ (_TexTrue's Embeddium Options_ on 1.20.1), _Enchanted's Sodium Options_
+    and _Xander's Sodium Options_
+  - Window: _Cubes Without Borders_, _Borderless Fullscreen_, _Borderless Mining_, _Borderless Windowed Vulkan_ and
+    _Fullscreen Tweaks_
+  - _True Darkness Refabricated_, _True Darkness Biomes_ and _True Darkness by Tia_
+  - _No Shade_, _Sodium Shadowy Path Blocks_, _Distraction Free Recipes_, _Toast Control_ and _Toast Remover_
+  - _Chunks fade in_ on 1.20.1 and 1.21.1
 
 <h1 style="color: #EB622B;"><strong>🎮 CREATE YOUR SERVER AT LOW PRICES</strong></h1>
 
