@@ -1,5 +1,6 @@
 package me.srrapero720.chloride.test.suite;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.Borderless;
@@ -8,7 +9,6 @@ import me.srrapero720.chloride.test.Protocol;
 import me.srrapero720.chloride.test.Ui;
 import net.caffeinemc.mods.sodium.client.config.ConfigManager;
 import net.caffeinemc.mods.sodium.client.config.structure.StatefulOption;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.sdl.SDLVideo;
