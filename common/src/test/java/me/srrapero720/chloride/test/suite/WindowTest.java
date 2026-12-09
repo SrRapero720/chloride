@@ -19,7 +19,7 @@ import java.nio.file.Path;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Verifies that a window mode change reaches the window and the config file, and that only F11 and the settings save options.txt. It takes over the display, so the farm only runs it with --window. */
+/** Verifies that a window mode change reaches the window and the config file, and that the mod saves options.txt on F11 and from the settings, never on the switch itself. It takes over the display, so the farm only runs it with --window. */
 public final class WindowTest {
     private static final int SAVE_S = 15;
     private static final Pattern MODE = Pattern.compile("(?s)\\[fullscreen].*?mode = \"(\\w+)\"");
@@ -29,7 +29,7 @@ public final class WindowTest {
     /** Registers the tests of this suite. */
     public static void register() {
         // EXCLUSIVE FULLSCREEN IS LEFT OUT ON PURPOSE: IT SWITCHES THE VIDEO MODE OF THE MONITOR
-        // THE BOOT CHANGES THE MODE TOO, ONLY F11 AND THE SETTINGS SAVE options.txt
+        // THE BOOT SWITCHES THE MODE TOO, A SWITCH BETWEEN WINDOWED AND BORDERLESS LEAVES options.txt TO F11 AND THE SETTINGS
         Harness.test("window.modes", Protocol.TAG_WINDOW, "borderless and windowed reach the window and the config file, options.txt stays", () -> {
             final String flag = flag();
             try {
