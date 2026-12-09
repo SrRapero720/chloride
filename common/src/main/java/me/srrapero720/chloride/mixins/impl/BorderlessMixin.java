@@ -82,6 +82,9 @@ class BorderlessMixin {
                 case 1 -> Borderless.setFullScreenMode(Borderless.Mode.nextBorderless(ChlorideConfig.fullscreen.mode));
                 case 2 -> Borderless.setFullScreenMode(Borderless.Mode.nextFullscreen(ChlorideConfig.fullscreen.mode));
             }
+            // VANILLA F11 NEVER SAVES, AND options.txt PICKS THE WINDOW OF THE NEXT BOOT. NOT WHILE LOADING: NEOFORGE READS THE
+            // MOD KEYBINDS LAST AND AN EARLIER SAVE WRITES THEM AT THEIR DEFAULTS. QUEUED SO IT RUNS AFTER THAT READ
+            if (this.minecraft.isGameLoadFinished()) this.minecraft.tell(this.minecraft.options::save);
         }
     }
 }
