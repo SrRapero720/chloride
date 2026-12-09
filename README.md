@@ -36,7 +36,7 @@ with _Embeddium_. It is a client mod: servers don't need it.
 
 - 🪟 Borderless fullscreen: instant alt-tab and no black screen. F11 cycle is configurable
 - 🔄 Adaptive V-Sync: like V-Sync, but tears instead of stalling when a frame arrives late
-- 🔁 Live switch between OpenGL and Vulkan on 26.2 and 26.3 without restarting the game\*
+- 🔁 Live switch between OpenGL and Vulkan on 26.2 without restarting the game\*
 
 <h3 style="color: #EB622B;"><strong>🌍 World</strong></h3>
 
