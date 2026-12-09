@@ -47,7 +47,7 @@ public final class ChlorideConfigIntegration implements ConfigEntryPoint {
                 .setIcon(SodiumFeatures.LOGO)
                 .setColorTheme(builder.createColorTheme().setBaseThemeRGB(NEON_GREEN));
 
-        // SODIUM'S FULLSCREEN TOGGLE BECOMES THE THREE WINDOW MODES
+        // SODIUM'S FULLSCREEN TOGGLE BECOMES THE FOUR WINDOW MODES
         mod.registerOptionReplacement(SODIUM_FULLSCREEN, builder.createEnumOption(FULL_SCREEN, Borderless.Mode.class)
                 .setName(Component.translatable("options.fullscreen"))
                 .setTooltip(Component.translatable("chloride.general.screen.desc"))
