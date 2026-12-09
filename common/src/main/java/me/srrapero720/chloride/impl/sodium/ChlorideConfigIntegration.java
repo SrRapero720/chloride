@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static me.srrapero720.chloride.Chloride.id;
-import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.STORAGE;
+import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.SALTY_STORAGE;
 import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.VANILLA_STORAGE;
 
 /** Registers Chloride's options in Sodium. Each loader names this class as its {@code sodium:config_api_user} entry point. */
@@ -56,7 +56,7 @@ public final class ChlorideConfigIntegration implements ConfigEntryPoint {
                         Component.translatable("chloride.general.screen.borderless"),
                         Component.translatable("chloride.general.screen.fullscreen"),
                         Component.translatable("chloride.general.screen.exclusive_fullscreen")))
-                .setStorageHandler(STORAGE)
+                .setStorageHandler(SALTY_STORAGE)
                 .setDefaultValue(Borderless.Mode.WINDOWED)
                 .setBinding(Borderless::setFullScreenMode, () -> ChlorideConfig.fullscreen.mode));
 
@@ -86,10 +86,7 @@ public final class ChlorideConfigIntegration implements ConfigEntryPoint {
                         Component.translatable("options.off"),
                         Component.translatable("options.on"),
                         Component.translatable("chloride.general.vsync.adaptive")))
-                .setStorageHandler(() -> {
-                    ChlorideConfig.write();
-                    Minecraft.getInstance().options.save();
-                })
+                .setStorageHandler(SALTY_STORAGE)
                 .setDefaultValue(AdaptiveSync.Mode.ON)
                 .setBinding(AdaptiveSync::mode, AdaptiveSync::mode));
 

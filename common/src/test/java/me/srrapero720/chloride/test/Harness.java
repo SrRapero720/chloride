@@ -1,5 +1,6 @@
 package me.srrapero720.chloride.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.sodium.salty.SaltyOptions;
@@ -15,6 +16,7 @@ import me.srrapero720.chloride.test.suite.WindowTest;
 import net.caffeinemc.mods.sodium.client.config.ConfigManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
@@ -179,6 +181,23 @@ public final class Harness {
         read(seconds, () -> {
             step.run();
             return null;
+        });
+    }
+
+    /** Presses and releases a key through the keyboard handler, past the guard that drops the real keys. */
+    public static void press(final int key) throws Exception {
+        render(() -> {
+            final Minecraft mc = Minecraft.getInstance();
+            final long window = mc.getWindow().handle();
+            final KeyEvent event = new KeyEvent(key, 0, 0);
+            // REAL KEYS ONLY ARRIVE WHILE THIS THREAD POLLS THE EVENTS, SO NONE SLIPS IN WHILE THE GUARD IS OPEN
+            deaf = false;
+            try {
+                mc.keyboardHandler.keyPress(window, InputConstants.PRESS, event);
+                mc.keyboardHandler.keyPress(window, InputConstants.RELEASE, event);
+            } finally {
+                deaf = true;
+            }
         });
     }
 

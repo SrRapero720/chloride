@@ -11,7 +11,7 @@ public class Borderless {
         setFullScreenMode(ChlorideConfig.fullscreen.mode);
     }
 
-    /** Changes the window mode, keeping the vanilla fullscreen option, the config and both files in step. */
+    /** Changes the window mode, keeping the vanilla fullscreen option and the config in step. */
     public static void setFullScreenMode(final Mode value) {
         final Minecraft client = Minecraft.getInstance();
         final Options opts = client.options;
@@ -41,9 +41,8 @@ public class Borderless {
             window.changeFullscreenVideoMode();
         }
 
-        // BOTH FILES DECIDE THE WINDOW OF THE NEXT BOOT, AND F11 HAS NO OTHER SAVE BEHIND IT
+        // THE CONFIG KEEPS THE MODE OF THE NEXT BOOT. F11 AND THE SETTINGS SAVE options.txt, THE BOOT ONLY THE KIND OF FULLSCREEN ABOVE
         if (previous != value) ChlorideConfig.write();
-        if (wasFullscreen != opts.fullscreen().get()) opts.save();
     }
 
     public enum AttachMode {
