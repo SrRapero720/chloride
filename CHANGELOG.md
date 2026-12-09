@@ -1,3 +1,7 @@
+# 📦 UPDATE 2.0.2
+- 🛠️ [1.20.1] Changed the startup error next to an incompatible mod to say why
+- 🐛 [1.20.1 1.21.1] Fixed the keybinds of other mods going back to their defaults after a restart on Forge and NeoForge
+
 # 📦 UPDATE 2.0.1
 - 🛠️ Marked Sodium Extra as incompatible, the two mods crashed the game at startup except on 1.20.1
 - 🛠️ [1.20.1] Marked Embeddium Extra as incompatible, the two mods crashed the game at startup

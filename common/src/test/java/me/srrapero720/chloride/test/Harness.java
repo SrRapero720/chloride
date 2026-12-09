@@ -14,8 +14,10 @@ import me.srrapero720.chloride.test.suite.ScreenTest;
 import me.srrapero720.chloride.test.suite.SelfTest;
 import me.srrapero720.chloride.test.suite.WindowTest;
 import net.caffeinemc.mods.sodium.client.config.ConfigManager;
+import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
@@ -35,9 +37,11 @@ import org.apache.logging.log4j.core.Logger;
 import org.apache.logging.log4j.core.LoggerContext;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.config.Property;
+import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -180,6 +184,26 @@ public final class Harness {
         read(seconds, () -> {
             step.run();
             return null;
+        });
+    }
+
+    /** Presses and releases a key through the keyboard handler, past the guard that drops the real keys. */
+    public static void press(final int key) throws Exception {
+        render(() -> {
+            final Minecraft mc = Minecraft.getInstance();
+            final long window = mc.getWindow().handle();
+            final KeyEvent event = new KeyEvent(key, GLFW.glfwGetKeyScancode(key), 0);
+            // PRIVATE ON THIS VERSION
+            final Method keyPress = KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, KeyEvent.class);
+            keyPress.setAccessible(true);
+            // REAL KEYS ONLY ARRIVE WHILE THIS THREAD POLLS THE EVENTS, SO NONE SLIPS IN WHILE THE GUARD IS OPEN
+            deaf = false;
+            try {
+                keyPress.invoke(mc.keyboardHandler, window, GLFW.GLFW_PRESS, event);
+                keyPress.invoke(mc.keyboardHandler, window, GLFW.GLFW_RELEASE, event);
+            } finally {
+                deaf = true;
+            }
         });
     }
 
