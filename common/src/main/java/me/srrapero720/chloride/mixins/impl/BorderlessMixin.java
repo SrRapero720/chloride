@@ -83,7 +83,7 @@ class BorderlessMixin {
                 case 1 -> Borderless.setFullScreenMode(Borderless.Mode.nextBorderless(ChlorideConfig.fullscreen.mode));
                 case 2 -> Borderless.setFullScreenMode(Borderless.Mode.nextFullscreen(ChlorideConfig.fullscreen.mode));
             }
-            // VANILLA F11 NEVER SAVES, AND options.txt PICKS THE WINDOW OF THE NEXT BOOT
+            // CANCELLING THE TOGGLE SKIPS THE SAVE OF THE GAME, AND options.txt PICKS THE WINDOW OF THE NEXT BOOT
             this.minecraft.options.save();
         }
     }
