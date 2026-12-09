@@ -37,6 +37,7 @@ import org.apache.logging.log4j.core.Logger;
 import org.apache.logging.log4j.core.LoggerContext;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.config.Property;
+import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -182,6 +183,23 @@ public final class Harness {
         read(seconds, () -> {
             step.run();
             return null;
+        });
+    }
+
+    /** Presses and releases a key through the keyboard handler, past the guard that drops the real keys. */
+    public static void press(final int key) throws Exception {
+        render(() -> {
+            final Minecraft mc = Minecraft.getInstance();
+            final long window = mc.getWindow().getWindow();
+            final int scanCode = GLFW.glfwGetKeyScancode(key);
+            // REAL KEYS ONLY ARRIVE WHILE THIS THREAD POLLS THE EVENTS, SO NONE SLIPS IN WHILE THE GUARD IS OPEN
+            deaf = false;
+            try {
+                mc.keyboardHandler.keyPress(window, key, scanCode, GLFW.GLFW_PRESS, 0);
+                mc.keyboardHandler.keyPress(window, key, scanCode, GLFW.GLFW_RELEASE, 0);
+            } finally {
+                deaf = true;
+            }
         });
     }
 

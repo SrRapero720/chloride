@@ -13,12 +13,11 @@ public class Borderless {
         setFullScreenMode(ChlorideConfig.fullscreen.mode);
     }
 
-    /** Changes the window mode, keeping the vanilla fullscreen option, the config and both files in step. */
+    /** Changes the window mode, keeping the vanilla fullscreen option and the config in step. */
     public static void setFullScreenMode(final Mode value) {
         final Minecraft client = Minecraft.getInstance();
         final Options opts = client.options;
         final Window window = client.getWindow();
-        final boolean wasFullscreen = opts.fullscreen().get();
 
         previousMode = ChlorideConfig.fullscreen.mode;
         ChlorideConfig.fullscreen.mode = value;
@@ -41,9 +40,9 @@ public class Borderless {
             window.changeFullscreenVideoMode();
         }
 
-        // BOTH FILES DECIDE THE WINDOW OF THE NEXT BOOT, AND F11 HAS NO OTHER SAVE BEHIND IT
+        // THE CONFIG KEEPS THE MODE OF THE NEXT BOOT. options.txt IS NOT SAVED HERE: THE BOOT CALLS THIS BEFORE
+        // FORGE READS THE MOD KEYBINDS, AND A SAVE THEN WRITES THEM AT THEIR DEFAULTS
         if (previousMode != value) ChlorideConfig.write();
-        if (wasFullscreen != opts.fullscreen().get()) opts.save();
 
         // BUMP PREVIOUSMODE TO THE NEW MODE SO THE NEXT SETMODE (THE DUPLICATE ONE FIRED BY
         // UPDATEDISPLAY -> UPDATEFULLSCREEN ONE FRAME LATER) SEES THE POST-TRANSITION STATE AND
