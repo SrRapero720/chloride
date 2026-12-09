@@ -58,7 +58,7 @@ public class Borderless {
             window.changeFullscreenVideoMode();
         }
 
-        // THE CONFIG KEEPS THE MODE OF THE NEXT BOOT. F11 AND THE SETTINGS SAVE options.txt, THE BOOT ONLY THE KIND OF FULLSCREEN ABOVE
+        // THE CONFIG KEEPS THE MODE OF THE NEXT BOOT. F11, THE SETTINGS AND THE GAME AT THE END OF THE BOOT SAVE options.txt
         if (previousMode != value) ChlorideConfig.write();
 
         // BUMP PREVIOUSMODE TO THE NEW MODE SO THE NEXT SETMODE (THE DUPLICATE ONE FIRED BY
