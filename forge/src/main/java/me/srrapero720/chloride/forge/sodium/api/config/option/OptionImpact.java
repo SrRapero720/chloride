@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
 
-/** Performance cost an option advertises. Each constant maps by name to Embeddium's impact. */
+/** Performance cost an option advertises. Each constant maps to Embeddium's impact of the same name and position. */
 public enum OptionImpact {
     LOW(ChatFormatting.GREEN), MEDIUM(ChatFormatting.YELLOW), HIGH(ChatFormatting.GOLD), VARIES(ChatFormatting.WHITE);
 

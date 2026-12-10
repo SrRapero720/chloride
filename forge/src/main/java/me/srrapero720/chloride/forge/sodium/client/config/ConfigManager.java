@@ -71,6 +71,10 @@ public final class ConfigManager {
     private static final ColorTheme EMBEDDIUM_THEME = new ColorTheme(DefaultColors.ELEMENT_ACTIVATED);
     // EMBEDDIUM'S OWN OPTIONS READ THEIR DEFAULT FROM A PRISTINE COPY OF ITS CONFIG
     private static final SodiumGameOptions SODIUM_DEFAULTS = SodiumGameOptions.defaults();
+    // EMBEDDIUM'S FLAGS AND IMPACTS IN THE ORDER THE SETTINGS MODEL DECLARES ITS OWN, READ BY ORDINAL. A LOOKUP BY NAME READS
+    // THE VALUES OF EMBEDDIUM'S ENUM, WHERE A MOD THAT ADDS A FLAG CAN LEAVE A NULL (ACEDIUM, ISSUE #200)
+    private static final OptionFlag[] FLAGS = {OptionFlag.REQUIRES_RENDERER_RELOAD, OptionFlag.REQUIRES_RENDERER_UPDATE, OptionFlag.REQUIRES_ASSET_RELOAD, OptionFlag.REQUIRES_GAME_RESTART};
+    private static final OptionImpact[] IMPACTS = {OptionImpact.LOW, OptionImpact.MEDIUM, OptionImpact.HIGH, OptionImpact.VARIES};
 
     /** Options of the last session as the settings screens read them. */
     public static Config CONFIG;
@@ -237,17 +241,17 @@ public final class ConfigManager {
         EXTERNAL.put(page, screen);
     }
 
-    /** Converts flags of the settings model to Embeddium's, which share their constant names. */
+    /** Converts flags of the settings model to Embeddium's, which share their constant names and order. */
     public static OptionFlag[] flags(final Enum<?>[] flags) {
         final OptionFlag[] converted = new OptionFlag[flags.length];
-        for (int i = 0; i < flags.length; i++) converted[i] = OptionFlag.valueOf(flags[i].name());
+        for (int i = 0; i < flags.length; i++) converted[i] = FLAGS[flags[i].ordinal()];
         return converted;
     }
 
-    /** Converts an impact of the settings model to Embeddium's, which shares its constant names. */
+    /** Converts an impact of the settings model to Embeddium's, which shares its constant names and order. */
     @Nullable
     public static OptionImpact impact(@Nullable final Enum<?> impact) {
-        return impact == null ? null : OptionImpact.valueOf(impact.name());
+        return impact == null ? null : IMPACTS[impact.ordinal()];
     }
 
     /** Returns the id the screens know an Embeddium option by, or null. Embeddium's own {@code minecraft} reads as {@code embeddium}. */
