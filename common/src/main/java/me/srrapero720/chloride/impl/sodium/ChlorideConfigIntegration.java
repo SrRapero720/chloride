@@ -133,7 +133,7 @@ public final class ChlorideConfigIntegration implements ConfigEntryPoint {
         if (monitor == null) return;
         final int index = resolutions().indexOf(value);
         window.setPreferredFullscreenVideoMode(index <= 0 ? Optional.empty() : Optional.of(monitor.getMode(index - 1)));
-        // SODIUM RELIES ON ITS REQUIRES_VIDEOMODE_RELOAD FLAG FOR THIS, WHICH ONLY ITS OWN OPTIONS CARRY
+        // SODIUM RELIES ON ITS REQUIRES_VIDEOMODE_RELOAD FLAG FOR THIS, WHICH RUNS AFTER THE WINDOW MODE OPTION. HERE IT RUNS BEFORE
         window.changeFullscreenVideoMode();
     }
 

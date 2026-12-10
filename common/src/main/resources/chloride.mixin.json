@@ -61,6 +61,7 @@
     "sodium.ChunkFadeMixins$RendererMixin",
     "sodium.ChunkFadeMixins$SectionMixin",
     "sodium.ConfigBuilderMixin",
+    "sodium.ConfigMixin",
     "sodium.ControlElementMixin",
     "sodium.ModOptionsBuilderMixin",
     "sodium.OptionAccessor",

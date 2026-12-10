@@ -6,6 +6,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -36,10 +37,8 @@ public abstract class SaltyEntry {
     /** Stages the default value of the entry. */
     public void reset() {}
 
-    @Nullable
-    StorageEventHandler apply() {
-        return null;
-    }
+    // ADDS THE STORAGE HANDLER AND THE FLAGS OF THE ENTRY WHEN IT WROTE A CHANGE
+    void apply(final Set<StorageEventHandler> storages, final Set<ResourceLocation> flags) {}
 
     void undo() {}
 }

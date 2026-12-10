@@ -12,7 +12,9 @@ import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.lang3.Validate;
 
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -119,11 +121,12 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
         return (B) this;
     }
 
-    // BINDING AND DEFAULT OF THE OPTIONS THAT HOLD A VALUE, THE SAME FOR EVERY VALUE TYPE
+    // BINDING, DEFAULT AND FLAGS OF THE OPTIONS THAT HOLD A VALUE, THE SAME FOR EVERY VALUE TYPE
     private abstract static class Value<B extends SaltyOptionBuilder<B>, V> extends SaltyOptionBuilderImpl<B> {
         Consumer<V> save;
         Supplier<V> load;
         V fallback;
+        Set<ResourceLocation> flags = Set.of();
 
         private Value(final ConfigBuilder builder, final ResourceLocation id) {
             super(builder, id);
@@ -137,6 +140,11 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
         public B setBinding(final Consumer<V> save, final Supplier<V> load) {
             this.save = save;
             this.load = load;
+            return this.self();
+        }
+
+        public B setFlags(final ResourceLocation... flags) {
+            this.flags = Set.copyOf(Arrays.asList(flags));
             return this.self();
         }
 
@@ -162,7 +170,7 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
 
         @Override
         SaltyOption<String> option() {
-            return new SaltyOption.Text(this.id, this.fileDrop, this.storage, this.save, this.load, this.fallback, this.maxLength);
+            return new SaltyOption.Text(this.id, this.fileDrop, this.storage, this.flags, this.save, this.load, this.fallback, this.maxLength);
         }
 
         @Override
@@ -183,7 +191,7 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
 
         @Override
         SaltyOption<String> option() {
-            return new SaltyOption.Choices(this.id, this.fileDrop, this.storage, this.save, this.load, this.fallback, this.entries, this.style == Style.RADIO);
+            return new SaltyOption.Choices(this.id, this.fileDrop, this.storage, this.flags, this.save, this.load, this.fallback, this.entries, this.style == Style.RADIO);
         }
 
         @Override
@@ -206,7 +214,7 @@ public abstract class SaltyOptionBuilderImpl<B extends SaltyOptionBuilder<B>> im
 
         @Override
         SaltyOption<List<ResourceLocation>> option() {
-            return new SaltyOption.Identifiers(this.id, this.fileDrop, this.storage, this.save, this.load, this.fallback);
+            return new SaltyOption.Identifiers(this.id, this.fileDrop, this.storage, this.flags, this.save, this.load, this.fallback);
         }
     }
 

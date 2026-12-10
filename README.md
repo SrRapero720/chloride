@@ -262,6 +262,8 @@ value is read back through `load`, so a binding that clamps or refuses a value s
 - `ChoiceOptionBuilder.setEntries`: a supplier of the values, asked again every time the list is rebuilt, so the
   set can change while the screen is open.
 - `ChoiceOptionBuilder.setStyle`: `DROPDOWN` (the default) or `RADIO`, one flag row per value.
+- `ChoiceOptionBuilder.setFlags`: the flags a saved change raises, _Sodium_'s `OptionFlag#getId()` or your own ids for
+  a hook registered with `registerFlagHook`. They join the flags of every option of that Apply, so each hook runs once.
 - `ActionOptionBuilder.setAction`: required. `setLabel` changes the text of the button.
 
 `createDropdownEnumOption` is different: it returns _Sodium_'s own `EnumOptionBuilder`. The option is a regular one
