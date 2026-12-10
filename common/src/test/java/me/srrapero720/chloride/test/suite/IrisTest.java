@@ -17,7 +17,6 @@ import net.caffeinemc.mods.sodium.client.config.structure.StatefulOption;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.api.v0.IrisApi;
 import net.irisshaders.iris.config.IrisConfig;
-import net.irisshaders.iris.mixin.IrisMixinPlugin;
 import net.minecraft.resources.Identifier;
 
 import java.nio.file.Path;
@@ -39,11 +38,6 @@ public final class IrisTest {
     /** Registers the tests of this suite. */
     public static void register() {
         Harness.test("screen.iris", "", "the shader pack page shows and its list takes a dropped file", () -> {
-            // IRIS SLEEPS ON A VULKAN BOOT AND THE MOD LEAVES ITS PAGE ALONE THERE
-            if (IrisMixinPlugin.usingVulkan) {
-                Harness.note("Iris sleeps on Vulkan, its page is left alone");
-                return;
-            }
             final SaltySettingsScreen screen = (SaltySettingsScreen) Harness.read(() -> Ui.open(SettingsScreens.Style.CHLORIDE));
             Harness.frames(2);
             boolean shown = false;
@@ -68,10 +62,6 @@ public final class IrisTest {
         });
 
         Harness.test("screen.iris.apply", "", "an apply that changes the toggle, the pack or both reloads Iris once, one without them never, and a failed pack reads as not picked", () -> {
-            if (IrisMixinPlugin.usingVulkan) {
-                Harness.note("Iris sleeps on Vulkan, its page is left alone");
-                return;
-            }
             final SaltySettingsScreen screen = (SaltySettingsScreen) Harness.read(() -> Ui.open(SettingsScreens.Style.CHLORIDE));
             Harness.frames(2);
             final IrisConfig config = Iris.getIrisConfig();
