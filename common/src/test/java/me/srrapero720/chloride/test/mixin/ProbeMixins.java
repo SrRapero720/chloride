@@ -2,6 +2,7 @@ package me.srrapero720.chloride.test.mixin;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import me.srrapero720.chloride.test.Probes;
+import net.irisshaders.iris.Iris;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -44,6 +45,16 @@ public class ProbeMixins {
         @Inject(method = "renderFpsMeter", at = @At("HEAD"))
         private void inject$pie(final GuiGraphics graphics, final ProfileResults results, final CallbackInfo ci) {
             Probes.pies++;
+        }
+    }
+
+    // ONLY WHERE IRIS IS INSTALLED (Audit)
+    @Mixin(Iris.class)
+    public static class IrisMixin {
+
+        @Inject(method = "reload", at = @At("HEAD"))
+        private static void inject$reload(final CallbackInfo ci) {
+            Probes.irisReloads++;
         }
     }
 }

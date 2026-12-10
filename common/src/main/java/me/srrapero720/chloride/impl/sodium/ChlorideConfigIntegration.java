@@ -47,6 +47,9 @@ public final class ChlorideConfigIntegration implements ConfigEntryPoint {
                 .setIcon(SodiumFeatures.LOGO)
                 .setColorTheme(builder.createColorTheme().setBaseThemeRGB(NEON_GREEN));
 
+        // ONE IRIS RELOAD PER APPLY FOR THE SHADER PACK PAGE. THE LAMBDA ONLY LOADS IrisShaders ONCE AN OPTION RAISES THE FLAG
+        mod.registerFlagHook((flags, state) -> IrisShaders.reload(), SodiumFeatures.IRIS_RELOAD);
+
         // SODIUM'S FULLSCREEN TOGGLE BECOMES THE THREE WINDOW MODES
         mod.registerOptionReplacement(SODIUM_FULLSCREEN, builder.createEnumOption(FULL_SCREEN, Borderless.Mode.class)
                 .setName(Component.translatable("options.fullscreen"))
