@@ -1,17 +1,20 @@
 package me.srrapero720.chloride.test.suite;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.api.IParticleTypeData;
 import me.srrapero720.chloride.api.IRenderableEntity;
 import me.srrapero720.chloride.impl.Darkness;
 import me.srrapero720.chloride.impl.EntityCulling;
 import me.srrapero720.chloride.impl.Particles;
+import me.srrapero720.chloride.impl.TrueBrightness;
 import me.srrapero720.chloride.impl.Zoom;
 import me.srrapero720.chloride.test.Harness;
 import me.srrapero720.chloride.test.Probes;
 import me.srrapero720.chloride.test.Protocol;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -20,6 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.Vec3;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -27,7 +31,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Verifies inside a world that the options reach the game: fog distances, entity limit, whitelists, particles, darkness, zoom and the profiler chart. */
+/** Verifies inside a world that the options reach the game: fog distances, entity limit, whitelists, particles, darkness, True Brightness, zoom and the profiler chart. */
 public final class EffectTest {
     private static final int PIGS = 24;
     private static final int PIGS_S = 20;
@@ -35,6 +39,8 @@ public final class EffectTest {
     private static final int SETTLE_FRAMES = 5;
     private static final int SAMPLE_FRAMES = 30;
     private static final int STAY_FRAMES = 600;
+    // THE LAST BLEND OF THE LIGHTMAP TOWARDS 0.75 LEAVES A WHITE PIXEL AT 0.99, ONLY A HIGHER GAMMA PUSHES A CHANNEL PAST IT
+    private static final int FULLBRIGHT = 252;
     // "E: drawn/total" OF THE DEBUG SCREEN, THE ENTITIES THE GAME REALLY DREW
     private static final Pattern DRAWN = Pattern.compile("E: (\\d+)/");
 
@@ -179,6 +185,36 @@ public final class EffectTest {
             Harness.frames(SAMPLE_FRAMES);
         });
 
+        Harness.test("brightness.levels", Protocol.TAG_WORLD, "True Brightness replaces the Brightness setting, Brightest lights the whole lightmap and True Darkness follows it", () -> {
+            final Minecraft mc = Minecraft.getInstance();
+            final double gamma = Harness.read(() -> mc.options.gamma().get());
+            try {
+                final Lightmap dim = lightmap(TrueBrightness.OFF, 0.0);
+                final Lightmap off = lightmap(TrueBrightness.OFF, 1.0);
+                final Lightmap brighterDim = lightmap(TrueBrightness.BRIGHTER, 0.0);
+                final Lightmap brighter = lightmap(TrueBrightness.BRIGHTER, 1.0);
+                final Lightmap brightest = lightmap(TrueBrightness.BRIGHTEST, 1.0);
+                Harness.note("darkest channel " + dim.darkest() + " and " + off.darkest() + " off at 0% and 100%, " + brighter.darkest() + " brighter, " + brightest.darkest() + " brightest");
+                Harness.check(dim.darkest() < off.darkest(), "Off ignores the Brightness setting: darkest channel " + dim.darkest() + " at 0% and " + off.darkest() + " at 100%");
+                Harness.equal(brighterDim.darkest(), brighter.darkest(), "darkest channel of Brighter at 0% and 100% Brightness");
+                Harness.check(off.darkest() < brighter.darkest() && brighter.darkest() < brightest.darkest(), "darkest channel " + off.darkest() + " off, " + brighter.darkest() + " brighter and " + brightest.darkest() + " brightest");
+                Harness.check(brightest.darkest() >= FULLBRIGHT, "Brightest left a channel at " + brightest.darkest());
+
+                // TRUE DARKNESS BUILDS ITS OWN CURVE WITH THE SAME GAMMA, SCALED BY THE LIGHT LEVEL
+                Harness.render(() -> {
+                    ChlorideConfig.darkness.mode = Darkness.DarkMode.BLACKNESS;
+                    ChlorideConfig.darkness.onOverworld = true;
+                });
+                final Lightmap darkOff = lightmap(TrueBrightness.OFF, 1.0);
+                final Lightmap darkBrightest = lightmap(TrueBrightness.BRIGHTEST, 1.0);
+                Harness.note("True Darkness curve " + darkOff.curve() + " off and " + darkBrightest.curve() + " brightest");
+                Harness.check(darkBrightest.curve() > darkOff.curve(), "the True Darkness curve ignores True Brightness: " + darkOff.curve() + " off and " + darkBrightest.curve() + " brightest");
+                Harness.equal(darkOff.darkest(), darkBrightest.darkest(), "darkest channel of an unlit place under True Darkness with Brightest");
+            } finally {
+                Harness.render(() -> mc.options.gamma().set(gamma));
+            }
+        });
+
         Harness.test("zoom.divisor", Protocol.TAG_WORLD, "zoom divides the mouse turn while its key is held and never writes the sensitivity option", () -> {
             try {
                 Harness.render(() -> {
@@ -233,6 +269,33 @@ public final class EffectTest {
         });
     }
 
+    // SETS THE LEVEL AND THE VANILLA BRIGHTNESS, THEN READS THE LIGHTMAP THE GAME REBUILDS WITH THEM
+    private static Lightmap lightmap(final TrueBrightness level, final double gamma) throws Exception {
+        final Minecraft mc = Minecraft.getInstance();
+        final LightTexture light = mc.gameRenderer.lightTexture();
+        final Field pixels = LightTexture.class.getDeclaredField("lightPixels");
+        pixels.setAccessible(true);
+        Harness.render(() -> {
+            ChlorideConfig.world.trueBrightness = level;
+            mc.options.gamma().set(gamma);
+            light.updateLightTexture = true;
+        });
+        Harness.await("the lightmap rebuild", 5, () -> !light.updateLightTexture);
+        return Harness.read(() -> {
+            final NativeImage image = (NativeImage) pixels.get(light);
+            int darkest = 255;
+            int curve = 0;
+            // X IS THE BLOCK LIGHT AND Y THE SKY LIGHT
+            for (int i = 0; i < 256; i++) {
+                final int pixel = image.getPixelRGBA(i & 15, i >> 4);
+                for (int shift = 0; shift < 24; shift += 8) darkest = Math.min(darkest, pixel >> shift & 0xFF);
+                // WHITE DARKENED BY TRUE DARKNESS IS ITS TARGET LUMINANCE FOR THAT BLOCK AND SKY LIGHT
+                curve += Darkness.darken(0xFFFFFFFF, i & 15, i >> 4) & 0xFF;
+            }
+            return new Lightmap(darkest, curve);
+        });
+    }
+
     // A ROW OF STILL PIGS IN FRONT OF THE PLAYER, WHO LOOKS EAST FROM THE SPOT THE HARNESS PUTS IT ON
     private static void pigs() throws Exception {
         final Minecraft mc = Minecraft.getInstance();
@@ -244,4 +307,7 @@ public final class EffectTest {
         });
         Harness.frames(SETTLE_FRAMES);
     }
+
+    // DARKEST CHANNEL OF THE LIGHTMAP AND SUM OF THE TRUE DARKNESS CURVE. THE DARKEST IS THE UNLIT PIXEL, WHICH NEITHER THE SKY NOR THE TORCH FLICKER MOVE
+    private record Lightmap(int darkest, int curve) {}
 }

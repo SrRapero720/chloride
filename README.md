@@ -47,7 +47,7 @@ with _Embeddium_. It is a client mod: servers don't need it.
 - ☁️ Clouds height, void horizon height and a far skybox
 - 👁️ Chunk Fade In: new chunks fade in from the fog color instead of popping in\* (1.20.1 and 1.21.1, the game has
   its own from 1.21.11)
-- 🔆 Extended Brightness, from the vanilla 100% up to Fullbright
+- 🔆 True Brightness: Off, Brighter (500%) or Brightest (Fullbright)
 - 🛤️ Shadowyness: brings back the vanilla shadows on path blocks, slabs and stairs
 - 🧱 Piston Push toggle, to make pistons snap to their final state
 

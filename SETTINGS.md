@@ -53,7 +53,7 @@ Screen of _Sodium_ (_Embeddium_ on 1.20.1), Chloride adds these settings to it.
 - Fullscreen: `chloride:full_screen`
 - VSync: `chloride:v_sync`
 - Disable Borderless optimization: `chloride:disable_borderless_optimizations`
-- Extended Brightness: `chloride:extended_brightness`
+- True Brightness: `chloride:true_brightness`
 - Distortion Effects: `chloride:screen_effect_scale`
 - [26.2] Graphics API Hotswap: `chloride:hotswap`
 

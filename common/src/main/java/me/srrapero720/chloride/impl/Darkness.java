@@ -98,8 +98,8 @@ public class Darkness {
         final float dimSkyFactor = Darkness.skyFactor(level);
         final float ambient = level.getSkyDarken(1.0F);
         final DimensionType dim = level.dimensionType();
-        // EXTENDED BRIGHTNESS REPLACES THE VANILLA GAMMA HERE TOO, UNLIT PLACES STAY DARK BECAUSE THE CURVE SCALES IT BY THE LIGHT LEVEL
-        final float brightness = ChlorideConfig.world.brightness > 100 ? ChlorideConfig.world.brightness / 100.0F : client.options.gamma().get().floatValue();
+        // TRUE BRIGHTNESS REPLACES THE VANILLA GAMMA HERE TOO, UNLIT PLACES STAY DARK BECAUSE THE CURVE SCALES IT BY THE LIGHT LEVEL
+        final float brightness = ChlorideConfig.world.trueBrightness.gamma(client.options.gamma().get().floatValue());
 
         for (int skyIndex = 0; skyIndex < 16; ++skyIndex) {
             float skyFactor = 1f - skyIndex / 15f;

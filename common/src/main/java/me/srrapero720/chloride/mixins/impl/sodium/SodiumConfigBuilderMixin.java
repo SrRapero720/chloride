@@ -6,10 +6,12 @@ import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.Borderless;
 import me.srrapero720.chloride.impl.FastBlocks;
+import me.srrapero720.chloride.impl.TrueBrightness;
 import me.srrapero720.chloride.impl.sodium.OptionInsertions;
 import net.caffeinemc.mods.sodium.api.config.option.OptionFlag;
 import net.caffeinemc.mods.sodium.api.config.option.OptionImpact;
 import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
+import net.caffeinemc.mods.sodium.api.config.structure.EnumOptionBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionPageBuilder;
 import net.caffeinemc.mods.sodium.client.gui.SodiumConfigBuilder;
 import net.minecraft.client.Minecraft;
@@ -47,16 +49,16 @@ public class SodiumConfigBuilderMixin {
                         }, () -> ChlorideConfig.fullscreen.disableBorderlessOptimizations));
 
         OptionInsertions.after(ResourceLocation.parse("sodium:general.gamma"),
-                b.createIntegerOption(id("extendedBrightness"))
-                        .setName(Component.translatable("chloride.general.brightness.title"))
-                        .setTooltip(Component.translatable("chloride.general.brightness.desc"))
-                        .setValueFormatter(v -> v <= 100 ? Component.translatable("options.off")
-                                : v >= 1_500 ? Component.translatable("chloride.general.brightness.full")
-                                : Component.literal(v + "%"))
-                        .setRange(100, 1_500, 50)
+                b.createEnumOption(id("trueBrightness"), TrueBrightness.class)
+                        .setName(Component.translatable("chloride.general.truebrightness.title"))
+                        .setTooltip(Component.translatable("chloride.general.truebrightness.desc"))
+                        .setElementNameProvider(EnumOptionBuilder.nameProviderFrom(
+                                Component.translatable("options.off"),
+                                Component.translatable("chloride.general.truebrightness.brighter"),
+                                Component.translatable("chloride.general.truebrightness.brightest")))
                         .setStorageHandler(STORAGE)
-                        .setDefaultValue(100)
-                        .setBinding(v -> ChlorideConfig.world.brightness = v, () -> ChlorideConfig.world.brightness));
+                        .setDefaultValue(TrueBrightness.OFF)
+                        .setBinding(v -> ChlorideConfig.world.trueBrightness = v, () -> ChlorideConfig.world.trueBrightness));
     }
 
     @ModifyReturnValue(method = "buildGeneralPage", at = @At("RETURN"))
