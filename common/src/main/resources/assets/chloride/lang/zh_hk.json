@@ -17,9 +17,10 @@
 
   "chloride.general.vsync.desc": "關 - 從不等待顯示器\n開 - 始終同步，幀率低於更新率時可能卡頓\n自適應 - 同步，但幀遲到時會出現畫面撕裂而不是卡頓。如果驅動程式不支援 EXT_swap_control_tear，則與「開」相同",
   "chloride.general.vsync.adaptive": "自適應",
-  "chloride.general.brightness.title": "擴展亮度",
-  "chloride.general.brightness.desc": "超出原版滑桿100%的亮度。任何高於「關」的值都會取代亮度設定，最大值會完全照亮一切。\n搭配真實黑暗使用時，有光照的地方會更亮，沒有光照的地方依然黑暗。",
-  "chloride.general.brightness.full": "全亮",
+  "chloride.general.truebrightness.title": "真實亮度",
+  "chloride.general.truebrightness.desc": "開啟時取代亮度設定。更亮為500%，全亮會完全照亮一切。\n搭配真實黑暗使用時，有光照的地方會更亮，沒有光照的地方依然黑暗。",
+  "chloride.general.truebrightness.brighter": "更亮",
+  "chloride.general.truebrightness.brightest": "全亮",
 
   "chloride.settings.chloride": "Chloride 風格",
   "chloride.settings.vanilla": "原版風格",

@@ -8,7 +8,6 @@ import net.caffeinemc.mods.sodium.api.config.ConfigState;
 import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
 import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
 import net.irisshaders.iris.Iris;
-import net.irisshaders.iris.api.v0.IrisApi;
 import net.irisshaders.iris.gui.screen.ShaderPackScreen;
 import net.irisshaders.iris.mixin.IrisMixinPlugin;
 import net.minecraft.util.Util;
@@ -39,7 +38,7 @@ public final class IrisShaders {
     // THE PACK LIST IS A FOLDER LISTING ON THE RENDER THREAD AND EVERY REBUILD OF THE OPTION LIST ASKS FOR IT
     private static final long PACKS_TTL_MS = 1_000L;
 
-    // SODIUM WANTS ONE ON EVERY STATEFUL OPTION. IRIS SAVES FROM THE BINDINGS ALREADY, THIS ONLY LEAVES THE FILE ON DISK
+    // THE BINDINGS ONLY SET IRIS' VALUES. SODIUM FLUSHES THIS BEFORE IT RUNS THE FLAGS, AND IRIS READS ITS FILE BACK ON RELOAD
     private static final StorageEventHandler STORAGE = () -> {
         try {
             Iris.getIrisConfig().save();
@@ -68,9 +67,9 @@ public final class IrisShaders {
                                 .setName(Component.translatable("chloride.iris.enabled.title"))
                                 .setTooltip(Component.translatable("chloride.iris.enabled.desc"))
                                 .setStorageHandler(STORAGE)
+                                .setFlags(SodiumFeatures.IRIS_RELOAD)
                                 .setDefaultValue(false)
-                                .setBinding(value -> IrisApi.getInstance().getConfig().setShadersEnabledAndApply(value),
-                                        () -> Iris.getIrisConfig().areShadersEnabled()))
+                                .setBinding(value -> Iris.getIrisConfig().setShadersEnabled(value), () -> Iris.getIrisConfig().areShadersEnabled()))
                         .addOption(salty.createActionOption(Chloride.id("openShaderFolder"))
                                 .setName(Component.translatable("options.iris.openShaderPackFolder"))
                                 .setTooltip(Component.translatable("chloride.iris.folder.desc"))
@@ -94,12 +93,22 @@ public final class IrisShaders {
                                 .setName(Component.translatable("chloride.iris.packs"))
                                 .setTooltip(Component.translatable("chloride.iris.packs.desc"))
                                 .setStorageHandler(STORAGE)
+                                .setFlags(SodiumFeatures.IRIS_RELOAD)
                                 .setEntries(IrisShaders::packs)
                                 .setFileDrop(IrisShaders::install)
                                 .setDefaultValue("")
                                 // A PACK THAT FAILED TO LOAD READS AS NOT PICKED, SO PICKING IT AGAIN APPLIES IT ONCE MORE
                                 .setBinding(IrisShaders::select, () -> Iris.getIrisConfig().areShadersEnabled() && Iris.getCurrentPack().isEmpty()
                                         ? "" : Iris.getIrisConfig().getShaderPackName().orElse("")))));
+    }
+
+    /** Reloads Iris with what the options of the page wrote, once per Apply however many of them changed. */
+    public static void reload() {
+        try {
+            Iris.reload();
+        } catch (final IOException e) {
+            Chloride.LOGGER.error(IT, "Failed to reload Iris", e);
+        }
     }
 
     // IRIS HAS NO ENTRY POINT FOR THE OPTIONS OF THE ACTIVE PACK: ITS BUTTON FLIPS A PRIVATE FLAG, WHICH ONLY COUNTS
@@ -124,12 +133,11 @@ public final class IrisShaders {
         }
     }
 
-    // SAME SEQUENCE IRIS' OWN SCREEN APPLIES: NAME FIRST, THEN A RELOAD THROUGH THE ENABLE TOGGLE
+    // SAME SEQUENCE IRIS' OWN SCREEN APPLIES: THE PENDING PACK OPTIONS ARE DROPPED AND THE NAME SET. THE RELOAD COMES FROM THE FLAG
     private static void select(final String pack) {
         if (pack.isEmpty()) return;
         Iris.clearShaderPackOptionQueue();
         Iris.getIrisConfig().setShaderPackName(pack);
-        IrisApi.getInstance().getConfig().setShadersEnabledAndApply(Iris.getIrisConfig().areShadersEnabled());
     }
 
     private static void install(final List<Path> paths) {

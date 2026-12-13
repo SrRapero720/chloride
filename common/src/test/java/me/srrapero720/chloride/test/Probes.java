@@ -10,6 +10,7 @@ public final class Probes {
     public static volatile int backgrounds; // MENU BACKGROUNDS DRAWN
     public static volatile int pies; // PROFILER CHARTS DRAWN
     public static volatile String opened; // LAST FILE OR LINK THE GAME TRIED TO HAND TO THE DESKTOP
+    public static volatile int irisReloads; // RELOADS OF IRIS, WHOEVER ASKED
 
     private Probes() {}
 }

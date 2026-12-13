@@ -221,9 +221,8 @@ public class ChlorideConfig {
         public boolean pistonPush = true;
 
         @Spec.Field
-        @Comment("Brightness in percent beyond the vanilla slider. 100 keeps the vanilla setting and 1500 lights everything fully")
-        @NumberConditions(minInt = 100, maxInt = 1500)
-        public int brightness = 100;
+        @Comment("Brightness beyond the vanilla slider. OFF keeps the vanilla setting, BRIGHTER is 500% and BRIGHTEST lights everything fully")
+        public TrueBrightness trueBrightness = TrueBrightness.OFF;
 
         @Spec.Field
         @Comment("Client light updates; disabled freezes the lighting, meant for benchmarks and screenshots")

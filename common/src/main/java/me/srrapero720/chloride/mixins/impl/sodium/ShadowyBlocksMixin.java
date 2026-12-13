@@ -16,6 +16,8 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.DirtPathBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.apache.logging.log4j.Marker;
+import org.apache.logging.log4j.MarkerManager;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,6 +27,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+
+import static me.srrapero720.chloride.Chloride.LOGGER;
+
 /**
  * Gives back the vanilla shadows of the faces that sit inside their block (path tops, slabs, stairs). Vanilla
  * lights those faces from the block's own position, where full neighbors occlude them, and Sodium blends that
@@ -32,6 +40,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(SmoothLightPipeline.class)
 public class ShadowyBlocksMixin {
+    @Unique private static final Marker chloride$IT = MarkerManager.getMarker("ShadowyBlocks");
+    // SODIUM 0.8.15 RENAMED THE VERTEX GETTERS OF ModelQuadView FROM getX TO sodium$getX, THE OLDER BUILDS OF THE RANGE STILL HAVE getX
+    @Unique private static final MethodHandle CHLORIDE$X = chloride$getter("X");
+    @Unique private static final MethodHandle CHLORIDE$Y = chloride$getter("Y");
+    @Unique private static final MethodHandle CHLORIDE$Z = chloride$getter("Z");
+
     @Shadow @Final private LightDataAccess lightCache;
     // CREATED BY THE THREAD THAT LIGHTS, ITS LIGHT CACHE IS THE THREAD LOCAL ONE OF BlockModelLighter
     @Unique private BlockModelLighter chloride$vanillaFace;
@@ -52,10 +66,10 @@ public class ShadowyBlocksMixin {
         final BlockAndTintGetter level = this.lightCache.getLevel();
         final BlockState state = level.getBlockState(pos);
         final boolean path = state.getBlock() instanceof DirtPathBlock;
-        if (path && config.vanillaPaths) {
+        if (path && config.vanillaPaths && CHLORIDE$X != null && CHLORIDE$Y != null && CHLORIDE$Z != null) {
             // VANILLA READS THE SHAPE OF THE FACE FROM A BAKED QUAD, ONLY ITS POSITIONS, DIRECTION AND SHADE FLAG MATTER THERE
             final Vector3f[] vertices = this.chloride$vertices;
-            for (int i = 0; i < 4; i++) vertices[i].set(quad.getX(i), quad.getY(i), quad.getZ(i));
+            for (int i = 0; i < 4; i++) vertices[i].set(chloride$vertex(CHLORIDE$X, quad, i), chloride$vertex(CHLORIDE$Y, quad, i), chloride$vertex(CHLORIDE$Z, quad, i));
             final int side = shade ? lightFace.ordinal() + 6 : lightFace.ordinal();
             if (this.chloride$shapes[side] == null) this.chloride$shapes[side] = new BakedQuad(vertices[0], vertices[1], vertices[2], vertices[3], 0L, 0L, 0L, 0L, lightFace, new BakedQuad.MaterialInfo(null, null, null, -1, shade, 0));
             if (this.chloride$vanillaFace == null) this.chloride$vanillaFace = new BlockModelLighter();
@@ -81,5 +95,26 @@ public class ShadowyBlocksMixin {
     private float modify$depth(final float depth) {
         final float shadowyness = this.chloride$shadowyness;
         return shadowyness == 0.0F || Mth.equal(depth, 0.0F) ? depth : depth + (1.0F - depth) * shadowyness;
+    }
+
+    // UTILITY
+    // THE GETTER OF ONE AXIS UNDER EITHER NAME, NULL LEAVES THE VANILLA PATH LIGHTING OFF
+    @Unique
+    private static MethodHandle chloride$getter(final String axis) {
+        final MethodType type = MethodType.methodType(float.class, int.class);
+        for (final String name: new String[] {"sodium$get" + axis, "get" + axis}) {
+            try { return MethodHandles.publicLookup().findVirtual(ModelQuadView.class, name, type); } catch (final ReflectiveOperationException ignored) {}
+        }
+        LOGGER.warn(chloride$IT, "Sodium's ModelQuadView has no get{} under a known name, Vanilla Path Lighting stays off", axis);
+        return null;
+    }
+
+    @Unique
+    private static float chloride$vertex(final MethodHandle getter, final ModelQuadView quad, final int vertex) {
+        try {
+            return (float) getter.invokeExact(quad, vertex);
+        } catch (final Throwable e) {
+            throw new IllegalStateException("Cannot read vertex " + vertex + " of a Sodium quad", e);
+        }
     }
 }

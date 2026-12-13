@@ -1,3 +1,20 @@
+# 📦 UPDATE 2.0.3
+- ⚙️ API: Added `setFlags` to `ChoiceOptionBuilder`, a choice option can ask for reloads like Sodium's own options
+- ✨ Added Minecraft 26.4 support, with Sodium 0.9.4 or newer
+  - ℹ️ NeoForge 26.4 is still a beta, and Iris has no NeoForge build for it yet
+- 🛠️ Marked as incompatible the mods whose features Chloride already has, the game now says which one to remove
+  - ℹ️ Settings screens: Reese's Sodium Options (TexTrue's Embeddium Options on 1.20.1), Enchanted's Sodium Options and Xander's Sodium Options
+  - ℹ️ Window: Borderless Fullscreen, Borderless Mining, Borderless Windowed Vulkan and Fullscreen Tweaks
+  - ℹ️ Others: Sodium Extras, No Shade, the True Darkness ports, Sodium Shadowy Path Blocks, Distraction Free Recipes, Toast Control, Toast Remover and Chunks fade in (1.20.1 and 1.21.1)
+- 🛠️ Changed Extended Brightness into True Brightness, now with three levels: Off, Brighter (500%) and Brightest (Fullbright)
+  - ℹ️ A brightness set before this update goes back to Off
+- 🐛 [26.1.2 26.2] Fixed the game crashing at startup with Sodium 0.9.4
+- 🐛 [1.21.1 26.1.2 26.2] Fixed Vanilla Path Lighting crashing the game with Sodium 0.8.15 and 0.9.4
+- 🐛 [26.2 26.3] Fixed the GPU usage of the FPS overlay reading 100% or more on Vulkan
+- 🐛 [26.3] Fixed the game getting stuck on the loading screen with Iris installed
+- 🐛 [1.20.1] Fixed a crash opening Video Settings with Acedium installed
+- 🐛 Fixed shaders loading twice when one Apply turns them on and picks a pack
+
 # 📦 UPDATE 2.0.2
 - 🛠️ [1.20.1] Changed the startup error next to an incompatible mod to say why
 - 🐛 [1.20.1 1.21.1] Fixed the keybinds of other mods going back to their defaults after a restart on Forge and NeoForge

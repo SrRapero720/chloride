@@ -53,7 +53,7 @@ Screen of _Sodium_ (_Embeddium_ on 1.20.1), Chloride adds these settings to it.
 - Fullscreen: `chloride:full_screen`
 - VSync: `chloride:v_sync`
 - Disable Borderless optimization: `chloride:disable_borderless_optimizations`
-- Extended Brightness: `chloride:extended_brightness`
+- True Brightness: `chloride:true_brightness`
 - Distortion Effects: `chloride:screen_effect_scale`
 - [26.2] Graphics API Hotswap: `chloride:hotswap`
 
@@ -132,7 +132,7 @@ Screen of _Sodium_ (_Embeddium_ on 1.20.1), Chloride adds these settings to it.
 - Custom Fog Shape: `chloride:fog_shape`
 - Leaves Culling: `chloride:leaves_culling`
 - Cloud Height: `chloride:clouds_height`
-- Void Horizon Height: `chloride:lower_void_horizon`
+- [1.20.1 to 26.3] Void Horizon Height: `chloride:lower_void_horizon`
 - Far Skybox: `chloride:far_skybox`
 - Piston Push: `chloride:piston_push`
 - Light Updates: `chloride:light_updates`
