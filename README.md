@@ -12,8 +12,9 @@ by distance, borderless fullscreen, True Darkness, fog and sky controls, HUD ove
 screens with search, undo and reset. Everything lives inside the video settings, making _Sodium_ a tasteful
 experience (`NaCl`).
 
-Supports NeoForge and Fabric on Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4 with _Sodium_, and Forge on 1.20.1
-with _Embeddium_. It is a client mod: servers don't need it.
+Supports NeoForge and Fabric on Minecraft 1.21.1 and 26.4 with _Sodium_, and Forge on 1.20.1 with _Embeddium_. Updates
+come for these three, the newest Minecraft version taking the place of 26.4 once it is out. It is a client mod: servers
+don't need it.
 
 <h1 style="color: #EB622B;"><strong>🛠️ FEATURES</strong></h1>
 
@@ -82,13 +83,10 @@ with _Embeddium_. It is a client mod: servers don't need it.
   <tr><th>Minecraft</th><th>Loaders</th><th>Requires</th></tr>
   <tr><td>1.20.1</td><td>Forge</td><td>Embeddium</td></tr>
   <tr><td>1.21.1</td><td>NeoForge, Fabric</td><td>Sodium 0.8.12 or newer</td></tr>
-  <tr><td>1.21.11</td><td>NeoForge, Fabric</td><td>Sodium 0.8.13 or newer</td></tr>
-  <tr><td>26.1.2</td><td>NeoForge, Fabric</td><td>Sodium 0.9.1 or newer</td></tr>
-  <tr><td>26.2</td><td>NeoForge, Fabric</td><td>Sodium 0.9.2 or newer</td></tr>
-  <tr><td>26.3</td><td>NeoForge, Fabric</td><td>Sodium 0.9.3 or newer</td></tr>
   <tr><td>26.4</td><td>NeoForge (beta), Fabric</td><td>Sodium 0.9.4 or newer</td></tr>
 </table>
 
+- 🧊 1.21.11, 26.1.2, 26.2 and 26.3 stay on Chloride 2.0.3
 - ✅ Works together with _Iris_ / _Oculus_, _JEI_, _REI_, _EMI_, _Sable_ and _Valkyrien Skies_, where they exist
   for your Minecraft version
 - ⚠️ With _Just Zoom_, _Zume_, _Ok Zoomer_, _Zoomify_ or _ZoomLens_ installed, Chloride's zoom turns itself off
@@ -201,7 +199,7 @@ repositories {
 dependencies {
     compileOnly "com.github.SrRapero720:chloride:x.y.z-neoforge-1.21.1"  // NEOFORGE
     modCompileOnly "com.github.SrRapero720:chloride:x.y.z-fabric-1.21.1" // FABRIC UP TO 1.21.11 (LOOM REMAPS IT)
-    compileOnly "com.github.SrRapero720:chloride:x.y.z-fabric-26.1.2"    // FABRIC FROM 26.1
+    compileOnly "com.github.SrRapero720:chloride:x.y.z-fabric-26.4"      // FABRIC FROM 26.1 (LOOM KEEPS THE OFFICIAL NAMES)
 }
 ```
 
