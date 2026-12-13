@@ -1,0 +1,159 @@
+name: Publish released commits to CurseForge again
+
+# FOR A RELEASE WHOSE CURSEFORGE LEGS FAILED ON SOMETHING OF THE TAGGED COMMITS THEMSELVES, LIKE A SLUG CURSEFORGE DOES NOT
+# HAVE (2.0.3). IT UPLOADS THE JARS THE RELEASE RUN BUILT, WITH THE SLUGS MAPPED, ATTACHES THE FILE IDS TO EACH RELEASE LIKE
+# THE RELEASE DOES AND THEN ANNOUNCES THE VERSION ON DISCORD FROM THE TAG OF MASTER
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Id of the release run whose jars get uploaded
+        required: true
+      tag:
+        description: Release tag of master, the Discord announcement reads its commit
+        required: true
+      commits:
+        description: Released commits, full hashes split by spaces
+        required: true
+      slugs:
+        description: CurseForge slugs to replace, old=new pairs split by spaces (an empty new drops the slug)
+        default: sodium-extras=magnesium-extras
+      announce:
+        description: Announce the release on Discord once every file is up
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-22.04
+    outputs:
+      commits: ${{ steps.list.outputs.commits }}
+
+    steps:
+      - name: List the commits
+        id: list
+        shell: bash
+        env:
+          COMMITS: ${{ inputs.commits }}
+        run: |
+          list=$(tr ' ' '\n' <<< "$COMMITS" | grep -xE '[0-9a-f]{40}' | jq -Rnc '[inputs]')
+          if [ "$list" = "[]" ]; then echo "::error::No full commit hash in the input"; exit 1; fi
+          echo "commits=$list" >> "$GITHUB_OUTPUT"
+
+  curseforge:
+    needs: plan
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        commit: ${{ fromJSON(needs.plan.outputs.commits) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.commit }}
+          persist-credentials: false
+
+      - name: Set up the build
+        uses: ./.github/actions/setup-build
+
+      - name: Take the release files
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: libs-${{ matrix.commit }}
+          run-id: ${{ inputs.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          digest-mismatch: error
+
+      # THE LIST OF THE COMMIT WITH EVERY old=new PAIR APPLIED, IN ITS ORDER AND WITHOUT REPEATS
+      - name: Map the incompatible slugs
+        id: slugs
+        shell: bash
+        env:
+          SLUGS: ${{ inputs.slugs }}
+        run: |
+          value() { tr -d '\r' < gradle.properties | sed -n "s/^$1[[:space:]]*[=:][[:space:]]*//p"; }
+          list=",$(value curseforgeincompatible),"
+          for pair in $SLUGS; do
+            old="${pair%%=*}"
+            new="${pair#*=}"
+            list="${list//,$old,/,${new:+$new,}}"
+          done
+          echo "list=$(tr ',' '\n' <<< "$list" | awk 'NF && !seen[$0]++' | paste -sd, -)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to CurseForge
+        run: gradle publishCurseforge -Pprebuilt "-Pcurseforgeincompatible=$LIST" --warning-mode fail
+        env:
+          LIST: ${{ steps.slugs.outputs.list }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+
+      # THE SAME FILE THE RELEASE ATTACHES, HANDED TO THE NEXT JOB SO A RETRY OF IT NEVER UPLOADS THE JARS AGAIN
+      - name: Read the CurseForge file ids
+        shell: bash
+        run: |
+          value() { tr -d '\r' < gradle.properties | sed -n "s/^$1[[:space:]]*[=:][[:space:]]*//p"; }
+          files='{}'
+          for loader in $(value modloaders | tr ',' ' '); do
+            files=$(jq -c --arg loader "$loader" --slurpfile upload "$loader/build/publishMods/publishCurseforge.json" \
+              '. + {($loader): ($upload[0].fileId // error("The upload has no file id"))}' <<< "$files")
+          done
+          mkdir ids
+          printf '%s' "$files" > ids/curseforge.json
+          printf '%s' "$(value mcversion)-$(value modversion)" > ids/tag.txt
+
+      - name: Keep the file ids
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: curseforge-${{ matrix.commit }}
+          path: ids
+
+  attach:
+    needs: [plan, curseforge]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        commit: ${{ fromJSON(needs.plan.outputs.commits) }}
+
+    steps:
+      - name: Take the file ids
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: curseforge-${{ matrix.commit }}
+
+      - name: Attach the CurseForge file ids to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$(cat tag.txt)" curseforge.json --clobber --repo "$GITHUB_REPOSITORY"
+
+  discord:
+    needs: attach
+    if: ${{ inputs.announce }}
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Set up the build
+        uses: ./.github/actions/setup-build
+
+      - name: Announce the release on Discord
+        run: gradle :announceDiscord --configure-on-demand --warning-mode fail
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
