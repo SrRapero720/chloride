@@ -132,7 +132,7 @@ Screen of _Sodium_ (_Embeddium_ on 1.20.1), Chloride adds these settings to it.
 - Custom Fog Shape: `chloride:fog_shape`
 - Leaves Culling: `chloride:leaves_culling`
 - Cloud Height: `chloride:clouds_height`
-- Void Horizon Height: `chloride:lower_void_horizon`
+- [1.20.1 to 26.3] Void Horizon Height: `chloride:lower_void_horizon`
 - Far Skybox: `chloride:far_skybox`
 - Piston Push: `chloride:piston_push`
 - Light Updates: `chloride:light_updates`
