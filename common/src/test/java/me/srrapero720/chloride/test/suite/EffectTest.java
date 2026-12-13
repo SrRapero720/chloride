@@ -6,31 +6,46 @@ import me.srrapero720.chloride.api.IRenderableEntity;
 import me.srrapero720.chloride.impl.Darkness;
 import me.srrapero720.chloride.impl.EntityCulling;
 import me.srrapero720.chloride.impl.Particles;
+import me.srrapero720.chloride.impl.TrueBrightness;
 import me.srrapero720.chloride.impl.Zoom;
 import me.srrapero720.chloride.test.Harness;
 import me.srrapero720.chloride.test.Probes;
 import me.srrapero720.chloride.test.Protocol;
+import net.caffeinemc.mods.sodium.client.model.light.data.ArrayLightDataCache;
+import net.caffeinemc.mods.sodium.client.model.light.data.QuadLightData;
+import net.caffeinemc.mods.sodium.client.model.light.smooth.SmoothLightPipeline;
+import net.caffeinemc.mods.sodium.client.model.quad.ModelQuadView;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Verifies inside a world that the options reach the game: fog distances, entity limit, whitelists, particles, darkness, zoom and the profiler chart. */
+/** Verifies inside a world that the options reach the game: fog distances, entity limit, whitelists, particles, darkness, True Brightness, path shading, zoom and the profiler chart. */
 public final class EffectTest {
     private static final int PIGS = 24;
     private static final int PIGS_S = 20;
+    private static final int BLOCK_S = 5;
     // FRAMES A CHANGED OPTION GETS TO REACH THE SCREEN BEFORE A PROBE IS READ
     private static final int SETTLE_FRAMES = 5;
     private static final int SAMPLE_FRAMES = 30;
@@ -179,6 +194,58 @@ public final class EffectTest {
             Harness.frames(SAMPLE_FRAMES);
         });
 
+        Harness.test("brightness.levels", Protocol.TAG_WORLD, "True Brightness replaces the Brightness setting the lightmap receives and True Darkness follows it", () -> {
+            final Minecraft mc = Minecraft.getInstance();
+            final double gamma = Harness.read(() -> mc.options.gamma().get());
+            try {
+                final Lightmap dim = lightmap(TrueBrightness.OFF, 0.0);
+                final Lightmap off = lightmap(TrueBrightness.OFF, 1.0);
+                final Lightmap brighterDim = lightmap(TrueBrightness.BRIGHTER, 0.0);
+                final Lightmap brighter = lightmap(TrueBrightness.BRIGHTER, 1.0);
+                final Lightmap brightest = lightmap(TrueBrightness.BRIGHTEST, 1.0);
+                Harness.note("gamma " + dim.gamma() + " and " + off.gamma() + " off at 0% and 100%, " + brighterDim.gamma() + " and " + brighter.gamma() + " brighter, " + brightest.gamma() + " brightest");
+                Harness.equal(0.0F, dim.gamma(), "gamma of Off at 0% Brightness");
+                Harness.equal(1.0F, off.gamma(), "gamma of Off at 100% Brightness");
+                Harness.equal(5.0F, brighterDim.gamma(), "gamma of Brighter at 0% Brightness");
+                Harness.equal(5.0F, brighter.gamma(), "gamma of Brighter at 100% Brightness");
+                Harness.equal(15.0F, brightest.gamma(), "gamma of Brightest");
+
+                // TRUE DARKNESS BUILDS ITS OWN CURVE WITH THE SAME GAMMA, SCALED BY THE LIGHT LEVEL
+                Harness.render(() -> {
+                    ChlorideConfig.darkness.mode = Darkness.DarkMode.BLACKNESS;
+                    ChlorideConfig.darkness.onOverworld = true;
+                });
+                final Lightmap darkOff = lightmap(TrueBrightness.OFF, 1.0);
+                final Lightmap darkBrightest = lightmap(TrueBrightness.BRIGHTEST, 1.0);
+                Harness.note("True Darkness curve " + darkOff.curve() + " off and " + darkBrightest.curve() + " brightest");
+                Harness.equal(15.0F, darkBrightest.gamma(), "gamma of Brightest under True Darkness");
+                Harness.check(darkBrightest.curve() > darkOff.curve(), "the True Darkness curve ignores True Brightness: " + darkOff.curve() + " off and " + darkBrightest.curve() + " brightest");
+                Harness.equal(darkOff.unlit(), darkBrightest.unlit(), "True Darkness curve of an unlit place with Brightest");
+            } finally {
+                Harness.render(() -> mc.options.gamma().set(gamma));
+            }
+        });
+
+        Harness.test("shading.paths", Protocol.TAG_WORLD, "Vanilla Path Lighting reads the path quad through Sodium and lights it the vanilla way", () -> {
+            final Minecraft mc = Minecraft.getInstance();
+            // A PATH SUNK INTO THE GROUND NEXT TO THE PLAYER, ITS FULL NEIGHBOURS OCCLUDE THE TOP THE VANILLA WAY
+            final BlockPos pos = Harness.read(() -> BlockPos.containing(mc.player.getX() + 2.0, mc.player.getY() - 1.0, mc.player.getZ()));
+            Harness.check(Harness.command("setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " minecraft:dirt_path"), "the path could not be placed");
+            Harness.await("the path on the client", BLOCK_S, () -> mc.level.getBlockState(pos).is(Blocks.DIRT_PATH));
+            Harness.render(() -> {
+                final BlockState state = mc.level.getBlockState(pos);
+                final List<BlockStateModelPart> parts = new ArrayList<>();
+                mc.getModelManager().getBlockStateModelSet().get(state).collectParts(RandomSource.create(42L), parts);
+                BakedQuad top = null;
+                for (final BlockStateModelPart part: parts) for (final BakedQuad quad: part.getQuads(null)) if (quad.direction() == Direction.UP) top = quad;
+                Harness.check(top != null, "the path model has no top face");
+                final float[] sodium = light(top, pos, false);
+                final float[] vanilla = light(top, pos, true);
+                Harness.note("top corners " + Arrays.toString(sodium) + " by Sodium, " + Arrays.toString(vanilla) + " the vanilla way");
+                Harness.check(!Arrays.equals(sodium, vanilla), "Vanilla Path Lighting left Sodium's light: " + Arrays.toString(vanilla));
+            });
+        });
+
         Harness.test("zoom.divisor", Protocol.TAG_WORLD, "zoom divides the mouse turn while its key is held and never writes the sensitivity option", () -> {
             try {
                 Harness.render(() -> {
@@ -233,6 +300,38 @@ public final class EffectTest {
         });
     }
 
+    // SETS THE LEVEL AND THE VANILLA BRIGHTNESS, THEN READS THE GAMMA OF THE LIGHTMAP THE GAME EXTRACTS WITH THEM
+    private static Lightmap lightmap(final TrueBrightness level, final double gamma) throws Exception {
+        final Minecraft mc = Minecraft.getInstance();
+        Harness.render(() -> {
+            ChlorideConfig.world.trueBrightness = level;
+            mc.options.gamma().set(gamma);
+        });
+        // THE GAME EXTRACTS THE LIGHTMAP AGAIN AFTER EVERY TICK, AND TRUE DARKNESS BUILDS ITS OWN FROM THAT STATE
+        final long tick = Harness.read(() -> mc.level.getGameTime());
+        Harness.await("two ticks", 5, () -> mc.level.getGameTime() >= tick + 2);
+        Harness.frames(SETTLE_FRAMES);
+        return Harness.read(() -> measure(mc.gameRenderer.gameRenderState().lightmapRenderState.brightness));
+    }
+
+    // THE TRUE DARKNESS CURVE: WHITE DARKENED BY IT IS ITS TARGET LUMINANCE FOR EACH BLOCK AND SKY LIGHT
+    private static Lightmap measure(final float gamma) {
+        int curve = 0;
+        for (int i = 0; i < 256; i++) curve += Darkness.darken(0xFFFFFFFF, i & 15, i >> 4) & 0xFF;
+        return new Lightmap(gamma, curve, Darkness.darken(0xFFFFFFFF, 0, 0) & 0xFF);
+    }
+
+    // THE CORNER BRIGHTNESS SODIUM'S SMOOTH PIPELINE GIVES THE QUAD, BAKED QUADS ARE MODEL QUADS OF SODIUM
+    private static float[] light(final BakedQuad quad, final BlockPos pos, final boolean vanillaPaths) {
+        ChlorideConfig.world.shading.vanillaPaths = vanillaPaths;
+        final QuadLightData out = new QuadLightData();
+        // THE CACHE SODIUM BUILDS A SECTION WITH, IT HOLDS THE NEIGHBOURS AROUND THE SECTION TOO
+        final ArrayLightDataCache cache = new ArrayLightDataCache(Minecraft.getInstance().level);
+        cache.reset(SectionPos.of(pos));
+        new SmoothLightPipeline(cache).calculate((ModelQuadView) (Object) quad, pos, out, null, Direction.UP, null, false);
+        return out.br.clone();
+    }
+
     // A ROW OF STILL PIGS IN FRONT OF THE PLAYER, WHO LOOKS EAST FROM THE SPOT THE HARNESS PUTS IT ON
     private static void pigs() throws Exception {
         final Minecraft mc = Minecraft.getInstance();
@@ -244,4 +343,7 @@ public final class EffectTest {
         });
         Harness.frames(SETTLE_FRAMES);
     }
+
+    // GAMMA THE LIGHTMAP GOT, SUM OF THE TRUE DARKNESS CURVE AND ITS VALUE WITHOUT ANY LIGHT
+    private record Lightmap(float gamma, int curve, int unlit) {}
 }

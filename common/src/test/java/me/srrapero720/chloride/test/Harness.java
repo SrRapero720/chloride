@@ -10,6 +10,7 @@ import me.srrapero720.chloride.test.suite.FuzzTest;
 import me.srrapero720.chloride.test.suite.IrisTest;
 import me.srrapero720.chloride.test.suite.MixinTest;
 import me.srrapero720.chloride.test.suite.OptionTest;
+import me.srrapero720.chloride.test.suite.OverlayTest;
 import me.srrapero720.chloride.test.suite.ScreenTest;
 import me.srrapero720.chloride.test.suite.SelfTest;
 import me.srrapero720.chloride.test.suite.WindowTest;
@@ -105,6 +106,7 @@ public final class Harness {
         ScreenTest.register();
         EffectTest.register();
         WindowTest.register();
+        OverlayTest.register();
         FuzzTest.register();
         SelfTest.register();
         // ITS OWN CLASS, SO THE CLASSES OF IRIS ARE ONLY NAMED WHERE IRIS IS INSTALLED

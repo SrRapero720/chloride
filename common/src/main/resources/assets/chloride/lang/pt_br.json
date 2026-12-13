@@ -15,9 +15,10 @@
 
   "chloride.general.vsync.desc": "DESLIGADO - nunca espera pelo monitor\nLIGADO - sempre sincroniza, pode engasgar quando roda abaixo da taxa de atualização\nADAPTATIVO - sincroniza, mas causa tearing em vez de travar quando um quadro chega atrasado. Funciona como LIGADO se o driver não tiver EXT_swap_control_tear",
   "chloride.general.vsync.adaptive": "Adaptativo",
-  "chloride.general.brightness.title": "Brilho Estendido",
-  "chloride.general.brightness.desc": "Brilho além dos 100% do controle Vanilla. Qualquer valor acima de Desligado substitui a opção de Brilho, e o máximo ilumina tudo por completo.\nCom o True Darkness, os lugares iluminados ficam mais claros e os sem luz continuam escuros",
-  "chloride.general.brightness.full": "Brilho Total",
+  "chloride.general.truebrightness.title": "True Brightness",
+  "chloride.general.truebrightness.desc": "Substitui a opção de Brilho enquanto ativo. Mais Brilho é 500% e Brilho Total ilumina tudo por completo.\nCom o True Darkness, os lugares iluminados ficam mais claros e os sem luz continuam escuros",
+  "chloride.general.truebrightness.brighter": "Mais Brilho",
+  "chloride.general.truebrightness.brightest": "Brilho Total",
 
   "chloride.settings.chloride": "Chloride",
   "chloride.settings.vanilla": "Estilo Vanilla",

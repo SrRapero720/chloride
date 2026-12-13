@@ -33,7 +33,7 @@ public abstract class LightTextureMixin {
 
         Profiler.get().push("lightTex");
 
-        // THE STATE ALREADY HOLDS THE LIGHTMAP INPUTS, FILLED BY THE GAME THROUGH THE SAME PATHS SHADER MODS AND ExtendedBrightnessMixin HOOK
+        // THE STATE ALREADY HOLDS THE LIGHTMAP INPUTS, FILLED BY THE GAME THROUGH THE SAME PATHS SHADER MODS AND TrueBrightnessMixin HOOK
         if (this.chloride$pixels == null) this.chloride$pixels = new NativeImage(16, 16, false);
         Darkness.fillLightmap(this.chloride$pixels, renderState.skyFactor, renderState.blockFactor, renderState.nightVisionEffectIntensity,
                 renderState.darknessEffectScale, renderState.bossOverlayWorldDarkening, renderState.brightness, renderState.blockLightTint,

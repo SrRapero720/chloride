@@ -1,6 +1,7 @@
 package me.srrapero720.chloride.test.mixin;
 
 import me.srrapero720.chloride.test.Probes;
+import net.irisshaders.iris.Iris;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.debugchart.ProfilerPieChart;
 import net.minecraft.client.gui.screens.Screen;
@@ -49,6 +50,16 @@ public class ProbeMixins {
         @Inject(method = "extractRenderState", at = @At("HEAD"))
         private void inject$pie(final GuiGraphicsExtractor graphics, final int width, final int height, final CallbackInfo ci) {
             if (this.profilerPieChartResults != null) Probes.pies++;
+        }
+    }
+
+    // ONLY WHERE IRIS IS INSTALLED (Audit)
+    @Mixin(Iris.class)
+    public static class IrisMixin {
+
+        @Inject(method = "reload", at = @At("HEAD"))
+        private static void inject$reload(final CallbackInfo ci) {
+            Probes.irisReloads++;
         }
     }
 }
