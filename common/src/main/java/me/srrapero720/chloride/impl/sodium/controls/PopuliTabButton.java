@@ -50,7 +50,9 @@ public final class PopuliTabButton extends TabButton {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
         this.hovered = this.isMouseOver(mouseX, mouseY);
         final boolean selected = this.selected();
         this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(),

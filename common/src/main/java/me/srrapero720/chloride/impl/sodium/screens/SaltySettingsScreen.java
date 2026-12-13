@@ -123,7 +123,10 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
     }
 
     @Override
-    public final void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
+    public final void extractRenderState(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        final float delta = graphics.partialTicks();
         if (this.relayout) {
             // SEARCH AND STYLE-SPECIFIC NAVIGATION MAY CHANGE THE BODY GEOMETRY, SO RELAYOUT HAPPENS OUTSIDE ITS EVENT
             this.relayout = false;
@@ -138,9 +141,9 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
         this.resettable = this.defaults(false);
         this.updateActionState(this.hasPendingChanges());
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
         this.renderLayout(graphics, mouseX, mouseY, delta);
-        if (this.dropdown != null) this.dropdown.extractRenderState(graphics, mouseX, mouseY, delta);
+        if (this.dropdown != null) this.dropdown.extractRenderState(graphics);
 
         // WHATEVER THE FLOATING LIST COVERS HAS NO BUSINESS EXPLAINING ITSELF THROUGH A TOOLTIP
         if (this.dropdown != null && this.dropdown.isMouseOver(mouseX, mouseY)) return;
@@ -153,8 +156,8 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
 
     // THE GAME DRAWS THE BLUR AND THE DIMMED BACKGROUND BEFORE extractRenderState, SO HIDE UI SKIPS THEM HERE
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
-        if (!this.peeking) super.extractBackground(graphics, mouseX, mouseY, delta);
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        if (!this.peeking) super.extractBackground(graphics);
     }
 
     @Override

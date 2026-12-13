@@ -8,6 +8,7 @@ import net.caffeinemc.mods.sodium.client.config.structure.Page;
 import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.Tab;
@@ -17,9 +18,9 @@ import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -30,6 +31,8 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
     private static final int TOOLBAR_HEIGHT = 24;
     private static final int FOOTER_HEIGHT = 32;
     private static final int GAP = 4;
+    // THE GAME KEEPS ITS IN-WORLD SEPARATOR PRIVATE ON 26.4
+    private static final Identifier INWORLD_FOOTER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/inworld_footer_separator.png");
 
     private MenuTabBar tabs;
     private EditBox search;
@@ -60,8 +63,9 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
                 VanillaSettingsScreen.this.requestRelayout();
             }
         };
-        final PageTab[] pageTabs = pages.stream().map(PageTab::new).toArray(PageTab[]::new);
-        this.tabs = MenuTabBar.builder(manager, this.width).addTabs(pageTabs).build();
+        final MenuTabBar.Builder builder = MenuTabBar.builder(manager, this.width);
+        for (final Page page: pages) builder.addTab(SaltySettingsScreen.pageLabel(page), new PageTab(page));
+        this.tabs = builder.build();
         this.tabs.arrangeElements(this.width);
         this.addRenderableWidget(this.tabs);
         this.tabs.selectTab(Math.max(0, pages.indexOf(this.page())), false);
@@ -164,7 +168,7 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
 
     @Override
     protected void renderLayout(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR,
+        graphics.blit(GuiPipeline.TEXTURED, this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : INWORLD_FOOTER_SEPARATOR,
                 0, this.height - FOOTER_HEIGHT - 2, 0.0f, 0.0f, this.width, 2, 32, 2);
     }
 
@@ -174,11 +178,6 @@ public final class VanillaSettingsScreen extends SaltySettingsScreen {
     }
 
     private record PageTab(Page page) implements Tab {
-        @Override
-        public Component getTabTitle() {
-            return SaltySettingsScreen.pageLabel(this.page);
-        }
-
         @Override
         public Component getTabExtraNarration() {
             return Component.empty();

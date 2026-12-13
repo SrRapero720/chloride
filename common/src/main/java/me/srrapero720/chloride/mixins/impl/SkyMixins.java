@@ -1,12 +1,10 @@
 package me.srrapero720.chloride.mixins.impl;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import me.srrapero720.chloride.ChlorideConfig;
 import net.minecraft.client.Camera;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SkyRenderer;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.attribute.EnvironmentAttribute;
@@ -21,18 +19,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 public class SkyMixins {
-    @Mixin(ClientLevel.ClientLevelData.class)
-    public static class HorizonMixin {
-        // 63 = vanilla sentinel: keeps the original value so superflat worlds (min build height) stay untouched
-        @Unique private static final double VANILLA_HORIZON = 63.0d;
-
-        @ModifyReturnValue(method = "getHorizonHeight", at = @At("RETURN"))
-        private double inject$lowerVoidHorizon(final double original) {
-            final double horizon = ChlorideConfig.world.lowerVoidHorizon;
-            return horizon == VANILLA_HORIZON ? original : horizon;
-        }
-    }
-
     @Mixin(Camera.class)
     public static class DepthFarMixin {
         @Unique private static final float MIN_SKY_DEPTH = 2048.0F;
@@ -46,8 +32,8 @@ public class SkyMixins {
 
     @Mixin(SkyRenderer.class)
     public static class RenderMixin {
-        // SKY DOME AND DARK PLANE UNDER THE HORIZON
-        @Inject(method = {"renderSkyDisc", "renderDarkDisc"}, require = 2, at = @At("HEAD"), cancellable = true)
+        // SKY DOME AND THE SKY OCCLUDER, THE BAND THE GAME DRAWS IN THE FOG COLOUR BELOW THE HORIZON
+        @Inject(method = {"renderSkyDisc", "renderSkyOccluder"}, require = 2, at = @At("HEAD"), cancellable = true)
         private void wrap$drawDome(final CallbackInfo ci) {
             if (!ChlorideConfig.world.sky.dome) ci.cancel();
         }

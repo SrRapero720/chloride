@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.block.BlockModelLighter;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.PathBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -61,9 +60,9 @@ public class ShadowyBlocksMixin {
             if (this.chloride$vanillaFace == null) this.chloride$vanillaFace = new BlockModelLighter();
             final QuadInstance light = this.chloride$vanillaLight;
             this.chloride$vanillaFace.prepareQuadAmbientOcclusion(level, state, pos, this.chloride$shapes[side], light);
-            // THE BRIGHTNESS COMES BACK AS A GRAY COLOR, EVERY CHANNEL CARRIES IT
+            // THE BRIGHTNESS OF EACH CORNER COMES BACK FROM 0 TO 255
             for (int i = 0; i < 4; i++) {
-                out.br[i] = ARGB.redFloat(light.getColor(i));
+                out.br[i] = light.getBrightness(i) / 255.0F;
                 out.lm[i] = light.getLightCoords(i);
             }
             ci.cancel();

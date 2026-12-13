@@ -12,11 +12,11 @@ import net.caffeinemc.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -246,9 +246,9 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
 
         // THE MESSAGE ONLY FEEDS THE NARRATOR AND THE TOOLTIP, THE FACE OF THE BUTTON IS THE ICON
         @Override
-        protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
+        protected void extractContents(final GuiGraphicsExtractor graphics) {
             this.extractDefaultSprite(graphics);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, OptionActionButton.Type.RESET.icon, this.getX() + 2, this.getY() + 2, 0.0F, 0.0F, 16, 16, 16, 16, this.active ? 0xFFFFFFFF : 0x66FFFFFF);
+            graphics.blit(GuiPipeline.TEXTURED, OptionActionButton.Type.RESET.icon, this.getX() + 2, this.getY() + 2, 0.0F, 0.0F, 16, 16, 16, 16, this.active ? 0xFFFFFFFF : 0x66FFFFFF);
         }
     }
 
@@ -281,7 +281,7 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
         }
 
         @Override
-        public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final boolean hovering, final float delta) {
+        public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovering) {
             // THE CONTENT BOX OF THE ENTRY IS THE ROW THE LIST USED TO HAND OVER
             final int top = this.getContentY();
             final int left = this.getX();
@@ -303,11 +303,11 @@ public final class VanillaSettingsList extends ContainerObjectSelectionList<Vani
                 control.setPosition(x, top);
                 control.setWidth(reset == null ? cellWidth : Math.max(1, cellWidth - RESET_SIZE - RESET_GAP));
                 if (control instanceof final IntegerSlider slider) slider.sync();
-                control.extractRenderState(graphics, mouseX, mouseY, delta);
+                control.extractRenderState(graphics);
                 if (reset == null) continue;
                 reset.active = reset.resettable.getAsBoolean();
                 reset.setPosition(x + cellWidth - RESET_SIZE, top);
-                reset.extractRenderState(graphics, mouseX, mouseY, delta);
+                reset.extractRenderState(graphics);
             }
         }
 

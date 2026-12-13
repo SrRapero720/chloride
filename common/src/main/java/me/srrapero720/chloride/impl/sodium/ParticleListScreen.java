@@ -70,8 +70,8 @@ public final class ParticleListScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, TITLE_Y, 0xFFFFFFFF);
     }
 
@@ -136,7 +136,7 @@ public final class ParticleListScreen extends Screen {
             }
 
             @Override
-            public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final boolean hovering, final float partialTick) {
+            public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovering) {
                 final int left = this.getX();
                 final int top = this.getContentY();
                 final int width = this.getWidth();
@@ -145,7 +145,7 @@ public final class ParticleListScreen extends Screen {
 
                 this.toggle.setX(left + width - TOGGLE_WIDTH - 4);
                 this.toggle.setY(top + 4);
-                this.toggle.extractRenderState(graphics, mouseX, mouseY, partialTick);
+                this.toggle.extractRenderState(graphics);
             }
 
             @Override

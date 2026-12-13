@@ -22,7 +22,8 @@ dependencies {
     // MOJMAP BUILDS OF EVERY MOD THE SHARED CODE MIXES INTO. THE NEOFORGE JARS ARE THE ONES PUBLISHED IN THOSE NAMES
     compileOnly "net.caffeinemc:sodium-neoforge-api:$sodiumversion"
     compileOnly "net.caffeinemc:sodium-neoforge-mod:$sodiumversion"
-    compileOnly("maven.modrinth:iris:$irisversion-neoforge") { transitive = false }
+    // IRIS HAS NO NEOFORGE BUILD FOR 26.4, ITS FABRIC JAR CARRIES THE SAME NAMES
+    compileOnly("maven.modrinth:iris:$irisversion-fabric") { transitive = false }
     // JEI PUBLISHES ITS GUI MODULE WITHOUT A LOADER
     compileOnly("mezz.jei:jei-$mcversion-gui:$jeiversion") { transitive = false }
     compileOnly("me.shedaniel:RoughlyEnoughItems-neoforge:$reiversion") { transitive = false }

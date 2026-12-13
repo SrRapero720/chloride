@@ -1,6 +1,7 @@
 package me.srrapero720.chloride.test.suite;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import me.srrapero720.chloride.Chloride;
 import me.srrapero720.chloride.ChlorideConfig;
 import me.srrapero720.chloride.impl.Borderless;
@@ -12,8 +13,11 @@ import net.caffeinemc.mods.sodium.client.config.structure.StatefulOption;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.sdl.SDLVideo;
+import org.lwjgl.sdl.SDL_Rect;
+import org.lwjgl.system.MemoryStack;
 
 import java.io.IOException;
+import java.nio.IntBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,6 +40,18 @@ public final class WindowTest {
             try {
                 Harness.render(() -> Borderless.setFullScreenMode(Borderless.Mode.BORDERLESS));
                 saved(Borderless.Mode.BORDERLESS, flag);
+                // WITH ITS OPTIMIZATIONS ON, BORDERLESS COVERS THE MONITOR TO THE PIXEL
+                final int[] widths = Harness.read(() -> {
+                    final Window window = Minecraft.getInstance().getWindow();
+                    try (final MemoryStack stack = MemoryStack.stackPush()) {
+                        final IntBuffer width = stack.mallocInt(1);
+                        final IntBuffer height = stack.mallocInt(1);
+                        final SDL_Rect bounds = SDL_Rect.malloc(stack);
+                        Harness.check(SDLVideo.SDL_GetWindowSize(window.handle(), width, height) && SDLVideo.SDL_GetDisplayBounds(window.findBestMonitor().id(), bounds), "SDL could not report the window or its monitor");
+                        return new int[] {width.get(0), bounds.w()};
+                    }
+                });
+                Harness.equal(widths[1], widths[0], "width of the borderless window against its monitor");
             } finally {
                 Harness.render(() -> Borderless.setFullScreenMode(Borderless.Mode.WINDOWED));
             }

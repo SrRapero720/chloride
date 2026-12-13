@@ -39,7 +39,7 @@ public abstract class LightTextureMixin {
                 renderState.darknessEffectScale, renderState.bossOverlayWorldDarkening, renderState.brightness, renderState.blockLightTint,
                 renderState.skyLightColor, renderState.ambientColor, renderState.nightVisionColor);
 
-        RenderSystem.getDevice().createCommandEncoder().writeToTexture(this.texture, this.chloride$pixels);
+        this.chloride$pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), this.texture);
         Profiler.get().pop();
     }
 

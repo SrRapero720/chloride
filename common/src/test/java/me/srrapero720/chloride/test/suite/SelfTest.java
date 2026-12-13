@@ -36,7 +36,7 @@ public final class SelfTest {
             // A SCREEN THAT THROWS WHILE IT DRAWS TAKES THE GAME DOWN THE WAY A BROKEN WIDGET DOES
             Harness.render(() -> mc.gui.setScreen(new Screen(Component.literal("crash")) {
                 @Override
-                public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
+                public void extractRenderState(final GuiGraphicsExtractor graphics) {
                     throw new IllegalStateException("the farm asked for this crash");
                 }
             }));

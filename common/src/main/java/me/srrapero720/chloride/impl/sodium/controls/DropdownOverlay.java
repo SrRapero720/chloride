@@ -53,7 +53,9 @@ public final class DropdownOverlay extends AbstractWidget {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
         // OVER EVERY WIDGET OF THE BODY, BUT UNDER THE TOOLTIP THE SCREEN DRAWS AFTERWARDS ON A LAYER OF ITS OWN
         graphics.nextStratum();
         this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), Colors.BACKGROUND_OVERLAY);
@@ -80,7 +82,7 @@ public final class DropdownOverlay extends AbstractWidget {
         }
         graphics.disableScissor();
 
-        this.scrollbar.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.scrollbar.extractRenderState(graphics);
     }
 
     // PICKS THE CHOICE UNDER THE CURSOR. false TELLS THE SCREEN TO CLOSE THE LIST: A CHOICE WAS PICKED OR THE CLICK LANDED OUTSIDE

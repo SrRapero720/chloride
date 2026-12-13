@@ -33,8 +33,8 @@ public abstract class FogAndBandMixin {
     // SODIUM COPIES IT FOR ITS TERRAIN AT THE SAME RETURN, AFTER THIS LOWER PRIORITY
     // FLUIDS, BLINDNESS AND DARKNESS PICK OTHER ENVIRONMENTS AND STAY UNTOUCHED
     @Inject(method = "setupFog", at = @At("RETURN"))
-    private void inject$fogToggle_fogDistance(final Camera camera, final int renderDistance, final DeltaTracker deltaTracker, final float darkenWorldAmount, final ClientLevel clientLevel, final CallbackInfoReturnable<FogData> cir, @Local final FogData fogData) {
-        if (camera.getFluidInCamera() != FogType.NONE) return;
+    private void inject$fogToggle_fogDistance(final Camera camera, final int renderDistance, final DeltaTracker deltaTracker, final float darkenWorldAmount, final ClientLevel clientLevel, final boolean shouldCreateBossFog, final CallbackInfoReturnable<FogData> cir, @Local final FogData fogData) {
+        if (camera.getFogType() != FogType.NONE) return;
         if (camera.entity() instanceof final LivingEntity entity && (entity.hasEffect(MobEffects.BLINDNESS) || entity.hasEffect(MobEffects.DARKNESS))) return;
 
         if (!ChlorideConfig.world.fog.enabled) { // FOG IS DISABLED
@@ -68,6 +68,8 @@ public abstract class FogAndBandMixin {
         data.renderDistanceEnd = sphere ? FOG_END : end;
         data.skyEnd = end;
         data.cloudEnd = end;
+        // A SET FLAG MAKES LevelRenderer#shouldRenderSky SKIP THE SKY, WHATEVER THE DISTANCES SAY
+        data.shouldCreateBossFog = false;
     }
 
     // THE FOG COLOR OF THE ATMOSPHERE: BIOME FOG COLOR, SUNRISE TINT, WEATHER DARKENED SKY COLOR AND A DISTANCE BLEND

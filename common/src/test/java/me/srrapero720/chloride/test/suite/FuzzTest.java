@@ -128,7 +128,7 @@ public final class FuzzTest {
                                 final int modifiers = MODIFIERS[random.nextInt(MODIFIERS.length)];
                                 Harness.action("screens #" + number + " key " + key + " with " + modifiers);
                                 // THE GAME MOVES THE FOCUS BY THE KEYCODE, WHICH SDL DERIVES FROM THE SCANCODE AS IT DOES FOR A REAL KEY
-                                final KeyEvent event = new KeyEvent(key, SDLKeyboard.SDL_GetKeyFromScancode(key, (short) modifiers, true), modifiers);
+                                final KeyEvent event = new KeyEvent(key, SDLKeyboard.SDL_GetKeyFromScancode(key, (short) modifiers, true), modifiers, false);
                                 screen.keyPressed(event);
                                 screen.keyReleased(event);
                             } else if (kind == 9) {

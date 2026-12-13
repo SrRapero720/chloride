@@ -143,7 +143,9 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
         this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), BODY_SHADE);
 
         // CULLING: THE FIRST VISIBLE ROW IS LOOKED UP BY OFFSET AND THE LOOP STOPS AT THE BOTTOM OF THE VIEWPORT
@@ -164,11 +166,11 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
                             row.getCenterY() + Layout.REGULAR_TEXT_BASELINE_OFFSET, this.accents[i]);
                 }
             }
-            row.extractRenderState(graphics, mouseX, mouseY, delta);
+            row.extractRenderState(graphics);
         }
         graphics.disableScissor();
 
-        this.scrollbar.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.scrollbar.extractRenderState(graphics);
     }
 
     @Override
@@ -359,7 +361,7 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
         }
 
         @Override
-        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {}
+        public void extractRenderState(final GuiGraphicsExtractor graphics) {}
 
         @Nullable
         @Override
@@ -388,7 +390,7 @@ public final class SettingsList extends AbstractOptionList implements SettingsVi
         }
 
         @Override
-        public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
+        public void extractRenderState(final GuiGraphicsExtractor graphics) {
             this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), this.background);
             int offset = Layout.OPTION_TEXT_SIDE_PADDING;
             int baseline = Layout.REGULAR_TEXT_BASELINE_OFFSET;

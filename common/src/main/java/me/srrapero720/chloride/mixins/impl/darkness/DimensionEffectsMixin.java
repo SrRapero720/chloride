@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class DimensionEffectsMixin {
     @Inject(method = "computeFogColor", at = @At(value = "RETURN"))
     private void inject$brightFogColor(final Camera camera, final float partialTick, final ClientLevel level, final int renderDistance, final float darkenWorldAmount, final Vector4f dest, final CallbackInfo ci) {
-        if (ChlorideConfig.darkness.mode == Darkness.DarkMode.VANILLA || camera.getFluidInCamera() != FogType.NONE) return;
+        if (ChlorideConfig.darkness.mode == Darkness.DarkMode.VANILLA || camera.getFogType() != FogType.NONE) return;
 
         // THE NETHER LIGHTING SUCCEEDS THE CONSTANT AMBIENT LIGHT ONLY THE NETHER EFFECTS HAD, THE END SKYBOX THE END EFFECTS
         final DimensionType type = level.dimensionType();

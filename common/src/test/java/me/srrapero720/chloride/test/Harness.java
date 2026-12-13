@@ -191,7 +191,7 @@ public final class Harness {
         render(() -> {
             final Minecraft mc = Minecraft.getInstance();
             final long window = mc.getWindow().handle();
-            final KeyEvent event = new KeyEvent(key, 0, 0);
+            final KeyEvent event = new KeyEvent(key, 0, 0, false);
             // REAL KEYS ONLY ARRIVE WHILE THIS THREAD POLLS THE EVENTS, SO NONE SLIPS IN WHILE THE GUARD IS OPEN
             deaf = false;
             try {

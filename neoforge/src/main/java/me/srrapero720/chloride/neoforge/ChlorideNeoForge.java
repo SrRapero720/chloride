@@ -17,7 +17,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
@@ -54,7 +54,7 @@ public class ChlorideNeoForge {
         }
 
         @SubscribeEvent
-        public static void overlay(final RenderGuiEvent.Pre e) {
+        public static void overlay(final RenderHudEvent.Pre e) {
             Overlay.render(e.getGuiGraphics());
         }
 

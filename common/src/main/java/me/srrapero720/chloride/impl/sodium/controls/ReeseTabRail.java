@@ -81,12 +81,12 @@ public final class ReeseTabRail extends AbstractParentWidget {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
         this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), SettingsList.BODY_SHADE);
         graphics.enableScissor(this.getX(), this.getY(), this.getLimitX(), this.getLimitY());
-        for (final ReeseTabButton button: this.buttons) button.extractRenderState(graphics, mouseX, mouseY, delta);
+        for (final ReeseTabButton button: this.buttons) button.extractRenderState(graphics);
         graphics.disableScissor();
-        if (this.scrollbar.canScroll()) this.scrollbar.extractRenderState(graphics, mouseX, mouseY, delta);
+        if (this.scrollbar.canScroll()) this.scrollbar.extractRenderState(graphics);
     }
 
     @Override

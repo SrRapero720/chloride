@@ -18,7 +18,7 @@ public class ChlorideFabric implements ClientModInitializer {
         KeyMapping.Category.register(Zoom.CATEGORY.id());
         KeyMappingHelper.registerKeyMapping(Zoom.KEY);
         // DRAWN AFTER EVERY VANILLA ELEMENT, OVER THE HUD
-        HudElementRegistry.addLast(Chloride.id("overlay"), (graphics, delta) -> Overlay.render(graphics));
+        HudElementRegistry.addLast(Chloride.id("overlay"), Overlay::render);
         ClientLifecycleEvents.CLIENT_STARTED.register(mc -> Chloride.load());
     }
 }

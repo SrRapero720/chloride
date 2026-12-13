@@ -17,6 +17,8 @@ import net.caffeinemc.mods.sodium.client.model.light.smooth.SmoothLightPipeline;
 import net.caffeinemc.mods.sodium.client.model.quad.ModelQuadView;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
@@ -33,13 +35,12 @@ import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** Verifies inside a world that the options reach the game: fog distances, entity limit, whitelists, particles, darkness, True Brightness, path shading, zoom and the profiler chart. */
 public final class EffectTest {
@@ -50,8 +51,6 @@ public final class EffectTest {
     private static final int SETTLE_FRAMES = 5;
     private static final int SAMPLE_FRAMES = 30;
     private static final int STAY_FRAMES = 600;
-    // "E: drawn/total" OF THE DEBUG SCREEN, THE ENTITIES THE GAME REALLY DREW
-    private static final Pattern DRAWN = Pattern.compile("E: (\\d+)/");
 
     private EffectTest() {}
 
@@ -87,6 +86,21 @@ public final class EffectTest {
             Harness.check(start < end && end < 1_000_000.0F, "vanilla fog did not come back: " + start + " to " + end);
         });
 
+        // ON 26.4 THE BOSS FOG FLAG OF THE FOG DATA MAKES THE GAME SKIP THE SKY, SO FOG OFF HAS TO CLEAR IT TOO
+        Harness.test("fog.boss", Protocol.TAG_WORLD, "fog turned off drops the boss fog a dragon fight asks for, and vanilla fog keeps it", () -> {
+            final Field field = GameRenderer.class.getDeclaredField("fogRenderer");
+            field.setAccessible(true);
+            Harness.render(() -> {
+                final Minecraft mc = Minecraft.getInstance();
+                final FogRenderer fog = (FogRenderer) field.get(mc.gameRenderer);
+                final Camera camera = mc.gameRenderer.mainCamera();
+                final boolean vanilla = fog.setupFog(camera, mc.options.getEffectiveRenderDistance(), mc.getDeltaTracker(), 0.0F, mc.level, true).shouldCreateBossFog;
+                ChlorideConfig.world.fog.enabled = false;
+                final boolean off = fog.setupFog(camera, mc.options.getEffectiveRenderDistance(), mc.getDeltaTracker(), 0.0F, mc.level, true).shouldCreateBossFog;
+                Harness.check(vanilla && !off, "boss fog " + vanilla + " with vanilla fog and " + off + " with fog off");
+            });
+        });
+
         Harness.test("fog.band", Protocol.TAG_WORLD, "the world keeps drawing with the blue band off", () -> {
             Harness.render(() -> ChlorideConfig.world.fog.blueBand = false);
             final int before = Probes.fogs;
@@ -119,16 +133,13 @@ public final class EffectTest {
             final Minecraft mc = Minecraft.getInstance();
             Harness.render(() -> ChlorideConfig.entities.culling.entityLimit = 5);
             Harness.frames(SETTLE_FRAMES);
-            final String limited = Harness.read(mc.levelExtractor::entityStatistics);
+            final int limited = Harness.read(mc.levelExtractor::getRenderedEntityCount);
             Harness.render(() -> ChlorideConfig.entities.culling.entityLimit = 512);
             Harness.frames(SETTLE_FRAMES);
-            final String unlimited = Harness.read(mc.levelExtractor::entityStatistics);
-            final Matcher few = DRAWN.matcher(limited);
-            final Matcher all = DRAWN.matcher(unlimited);
-            Harness.note(limited + " | " + unlimited);
-            Harness.check(few.find() && all.find(), "the entity statistics changed their format");
-            Harness.equal(5, Integer.parseInt(few.group(1)), "entities drawn with a limit of 5");
-            Harness.check(Integer.parseInt(all.group(1)) > 5, "without a limit only " + all.group(1) + " entities were drawn");
+            final int unlimited = Harness.read(mc.levelExtractor::getRenderedEntityCount);
+            Harness.note(limited + " entities drawn with the limit, " + unlimited + " without");
+            Harness.equal(5, limited, "entities drawn with a limit of 5");
+            Harness.check(unlimited > 5, "without a limit only " + unlimited + " entities were drawn");
         });
 
         Harness.test("whitelist.live", Protocol.TAG_WORLD, "the culling whitelists follow the config without a restart", () -> Harness.render(() -> {

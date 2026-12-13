@@ -77,7 +77,7 @@ public final class ScreenTest {
                 Harness.equal("fog", Harness.read(screen::query), "the query after typing");
                 Harness.check(hits > 0, "searching fog found nothing");
                 // THE FIRST ESCAPE CLEARS THE SEARCH, ONLY THE NEXT ONE MAY CLOSE THE SCREEN
-                Harness.check(Harness.read(() -> screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, 0, 0))), "escape was not taken by the search");
+                Harness.check(Harness.read(() -> screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, 0, 0, false))), "escape was not taken by the search");
                 Harness.frames(3);
                 Harness.check(Harness.read(() -> mc.gui.screen() == screen && screen.query().isEmpty() && screen.searchHits().isEmpty()), "escape did not clear the search");
             });

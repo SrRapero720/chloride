@@ -39,7 +39,9 @@ public final class SaltyScrollbar extends ScrollbarWidget {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
         if (!this.canScroll()) return;
 
         this.drawRect(graphics, this.getX(), this.getY(), this.getLimitX(), this.getLimitY(), TRACK_COLOR);

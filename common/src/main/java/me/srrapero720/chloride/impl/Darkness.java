@@ -191,9 +191,9 @@ public class Darkness {
                 green = green * (0.99F - min) + min;
                 blue = blue * (0.99F - min) + min;
 
-                red = Mth.clamp(red, 0.0f, 1.0f);
-                green = Mth.clamp(green, 0.0f, 1.0f);
-                blue = Mth.clamp(blue, 0.0f, 1.0f);
+                red = Math.clamp(red, 0.0f, 1.0f);
+                green = Math.clamp(green, 0.0f, 1.0f);
+                blue = Math.clamp(blue, 0.0f, 1.0f);
 
                 LUMINANCE[blockIndex][skyIndex] = Darkness.luminance(red, green, blue);
             }
@@ -233,9 +233,9 @@ public class Darkness {
                 g -= darknessScale;
                 b -= darknessScale;
 
-                r = Mth.clamp(r, 0.0F, 1.0F);
-                g = Mth.clamp(g, 0.0F, 1.0F);
-                b = Mth.clamp(b, 0.0F, 1.0F);
+                r = Math.clamp(r, 0.0F, 1.0F);
+                g = Math.clamp(g, 0.0F, 1.0F);
+                b = Math.clamp(b, 0.0F, 1.0F);
 
                 // notGamma() MIXED IN BY THE BRIGHTNESS SETTING
                 final float max = Math.max(r, Math.max(g, b));
@@ -248,9 +248,9 @@ public class Darkness {
                 }
 
                 // THE GPU TARGET CLAMPS FOR FREE, HERE A BRIGHTNESS ABOVE 100% WOULD SPILL A CHANNEL INTO ITS NEIGHBOUR
-                r = Mth.clamp(r, 0.0F, 1.0F);
-                g = Mth.clamp(g, 0.0F, 1.0F);
-                b = Mth.clamp(b, 0.0F, 1.0F);
+                r = Math.clamp(r, 0.0F, 1.0F);
+                g = Math.clamp(g, 0.0F, 1.0F);
+                b = Math.clamp(b, 0.0F, 1.0F);
 
                 // ABGR PACKING, THE LAYOUT BOTH NativeImage AND darken WORK WITH
                 final int abgr = 0xFF000000

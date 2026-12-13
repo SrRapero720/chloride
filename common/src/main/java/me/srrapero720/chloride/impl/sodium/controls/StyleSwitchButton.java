@@ -22,9 +22,9 @@ public final class StyleSwitchButton extends FlatButtonWidget {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
         if (!this.isVisible()) return;
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
         // MONOCHROME MASK: THE WHITE LOGO IS TINTED LIKE LABEL TEXT (WHITE, GRAYED OUT WHEN DISABLED)
         VideoSettingsScreen.renderIconWithSpacing(graphics, SodiumFeatures.LOGO, this.getTextColor(), true, this.getX(), this.getY(), this.getHeight(), 2);
 

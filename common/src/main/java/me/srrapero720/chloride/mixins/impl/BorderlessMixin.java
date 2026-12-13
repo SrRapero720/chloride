@@ -10,20 +10,13 @@ import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 class BorderlessMixin {
     @Mixin(Window.class)
     public static class WindowMixin {
-        // THE BORDERLESS WINDOW OF THE GAME IS ONE PIXEL WIDER THAN THE MONITOR SO THE DRIVER KEEPS IT A WINDOW
-        // BORDERLESS KEEPS THAT PIXEL ONLY WHILE ITS OPTIMIZATIONS ARE DISABLED
-        @ModifyArg(method = "applyBorderlessFullscreenWindow", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;setWindowSizeAndPosition(IIII)Z"), index = 2)
-        private int modify$borderlessWidth(final int width) {
-            return !ChlorideConfig.fullscreen.mode.isBorderless() || ChlorideConfig.fullscreen.disableBorderlessOptimizations ? width : width - 1;
-        }
-
-        // THE GAME LEAVES THAT PIXEL OUT OF THE FRAMEBUFFER
+        // THE GAME WIDENS ITS BORDERLESS WINDOW BY THIS PADDING (ONE PIXEL ON WINDOWS WITHOUT DXGI) SO THE DRIVER KEEPS IT A
+        // WINDOW, AND LEAVES IT OUT OF THE FRAMEBUFFER. BORDERLESS KEEPS THAT PIXEL ONLY WHILE ITS OPTIMIZATIONS ARE DISABLED
         @ModifyReturnValue(method = "framebufferWidthPadding", at = @At("RETURN"))
         private int modify$borderlessPadding(final int original) {
             return !ChlorideConfig.fullscreen.mode.isBorderless() || ChlorideConfig.fullscreen.disableBorderlessOptimizations ? original : 0;
