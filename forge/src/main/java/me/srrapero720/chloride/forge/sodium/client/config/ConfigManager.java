@@ -50,6 +50,7 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /** Runs one settings session each time Embeddium builds its screen and describes the result as {@link #CONFIG}. */
@@ -98,6 +99,7 @@ public final class ConfigManager {
 
     private static final Map<Option<?>, ResourceLocation> IDS = new IdentityHashMap<>();
     private static final Map<Option<?>, Object> DEFAULTS = new IdentityHashMap<>();
+    private static final Map<Option<?>, Set<ResourceLocation>> FLAG_IDS = new IdentityHashMap<>();
     private static final Map<ResourceLocation, Option<?>> OPTIONS = new HashMap<>();
     private static final Map<OptionGroup, Component> NAMES = new IdentityHashMap<>();
     private static final Map<OptionPage, Consumer<Screen>> EXTERNAL = new IdentityHashMap<>();
@@ -105,6 +107,7 @@ public final class ConfigManager {
     private static final List<OptionGroup> PERFORMANCE = new ArrayList<>();
     private static final List<ModOptionsBuilderImpl> MODS = new ArrayList<>();
     private static boolean realizing;
+    private static boolean irisWarned;
     // EMBEDDIUM POSTS ITS CONSTRUCTION EVENTS FOR ANY GROUP OR PAGE, THE LISTENERS ONLY ACT WHILE A SESSION IS BUILT
     private static boolean active;
 
@@ -134,6 +137,7 @@ public final class ConfigManager {
         SaltyOptions.clear();
         IDS.clear();
         DEFAULTS.clear();
+        FLAG_IDS.clear();
         OPTIONS.clear();
         NAMES.clear();
         EXTERNAL.clear();
@@ -147,7 +151,13 @@ public final class ConfigManager {
         final SodiumConfigBuilder sodium = new SodiumConfigBuilder();
         GENERAL.addAll(((OptionPageBuilderImpl) sodium.buildGeneralPage(builder)).groups());
         PERFORMANCE.addAll(((OptionPageBuilderImpl) sodium.buildPerformancePage(builder)).groups());
-        if (Chloride.installed("iris")) IrisShaders.integrate(builder);
+        // AN OCULUS THAT LOST A MEMBER THE SHADER PAGE READS KEEPS ITS OWN PAGE INSTEAD OF BREAKING THE SCREEN (ISSUE #199)
+        try {
+            if (Chloride.installed("iris")) IrisShaders.integrate(builder);
+        } catch (final LinkageError e) {
+            if (!irisWarned) Chloride.LOGGER.warn(IT, "Oculus lacks a member the shader pack page reads, its own page stays", e);
+            irisWarned = true;
+        }
         MODS.addAll(builder.mods());
     }
 
@@ -188,7 +198,7 @@ public final class ConfigManager {
                     final Object fallback = DEFAULTS.containsKey(option) ? DEFAULTS.get(option)
                             : option.getStorage() instanceof SodiumOptionsStorage && option instanceof final EmbeddiumAccessors.OptionImplAccessor impl
                             ? impl.chloride$binding().getValue(SODIUM_DEFAULTS) : null;
-                    options.add(new NativeOption<>((Option<Object>) option, id, fallback));
+                    options.add(new NativeOption<>((Option<Object>) option, id, fallback, FLAG_IDS.getOrDefault(option, Set.of())));
                 }
                 groups.add(new NativeGroup(NAMES.get(group), options));
             }
@@ -212,14 +222,17 @@ public final class ConfigManager {
         }
         // EMBEDDIUM LEADS LIKE SODIUM DOES ON ITS OWN SCREEN, THE REST FOLLOW BY NAME
         mods.sort(Comparator.comparing((final NativeMod mod) -> !mod.configId().equals(EMBEDDIUM)).thenComparing(NativeMod::name));
-        CONFIG = Config.load(mods);
+        final List<Config.FlagHook> hooks = new ArrayList<>();
+        for (final ModOptionsBuilderImpl mod: MODS) hooks.addAll(mod.hooks());
+        CONFIG = Config.load(mods, hooks);
         Chloride.LOGGER.debug(IT, "Settings session described {} mods and {} options", mods.size(), OPTIONS.size());
     }
 
-    /** Remembers the id and the default of an option Chloride realized, which Embeddium's model has no slot for. */
-    public static void track(final Option<?> option, final ResourceLocation id, @Nullable final Object fallback) {
+    /** Remembers the id, the default and the flag ids of an option Chloride realized, which Embeddium's model has no slot for. */
+    public static void track(final Option<?> option, final ResourceLocation id, @Nullable final Object fallback, final Set<ResourceLocation> flagIds) {
         IDS.put(option, id);
         DEFAULTS.put(option, fallback);
+        FLAG_IDS.put(option, flagIds);
         OPTIONS.put(id, option);
     }
 

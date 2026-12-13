@@ -1,6 +1,10 @@
 package me.srrapero720.chloride.forge.sodium.api.config.structure;
 
+import me.srrapero720.chloride.forge.sodium.api.config.ConfigState;
 import net.minecraft.resources.ResourceLocation;
+
+import java.util.Collection;
+import java.util.function.BiConsumer;
 
 /** Pages and cross-mod changes of one mod. */
 public interface ModOptionsBuilder {
@@ -18,4 +22,7 @@ public interface ModOptionsBuilder {
 
     /** Takes over the enabled state of the option {@code target} of another mod from {@code overlay}. */
     ModOptionsBuilder registerOptionOverlay(ResourceLocation target, OptionBuilder overlay);
+
+    /** Runs {@code hook} once after an apply that raised any of {@code triggers}, handed every flag id that apply raised. */
+    ModOptionsBuilder registerFlagHook(BiConsumer<Collection<ResourceLocation>, ConfigState> hook, ResourceLocation... triggers);
 }

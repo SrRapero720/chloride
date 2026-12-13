@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.lang3.Validate;
 
+import java.util.Set;
 import java.util.function.Consumer;
 
 /** Option that opens another screen, realized as Chloride's button stand-in. */
@@ -30,7 +31,7 @@ public class ExternalButtonOptionBuilderImpl extends OptionBuilderImpl<ExternalB
         Validate.notNull(this.tooltip, "Tooltip must be set");
         Validate.notNull(this.screen, "Screen consumer must be set");
         final NativeButton button = new NativeButton(this.name, this.tooltip, this.enabled(), this.screen);
-        ConfigManager.track(button, this.id, null);
+        ConfigManager.track(button, this.id, null, Set.of());
         return button;
     }
 }

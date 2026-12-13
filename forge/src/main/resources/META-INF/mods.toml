@@ -120,3 +120,76 @@ issueTrackerURL="https://github.com/$github/issues"
     versionRange="[0.0.0-NOT-COMPATIBLE]"
     ordering="NONE"
     side="CLIENT"
+
+# MODS WHOSE FEATURES CHLORIDE ALREADY HAS: BOTH CHANGE THE SAME THING
+[[dependencies.$modid]]
+    modId="noshade"
+    mandatory=false
+    reason="Chloride already has a font shadows toggle. Keep only one of them."
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="textrues_embeddium_options"
+    mandatory=false
+    reason="Chloride already replaces the video settings screen and has a Reese style. Keep only one of them."
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="reeses_sodium_options"
+    mandatory=false
+    reason="Chloride already replaces the video settings screen and has a Reese style. Keep only one of them."
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="sodium_extras"
+    mandatory=false
+    reason="Chloride already has the features of Sodium/Embeddium Extras and both change the same options. Keep only one of them."
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="fullscreen_tweaks"
+    mandatory=false
+    reason="Chloride already has borderless fullscreen and both change the window. Keep only one of them."
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="darkness"
+    mandatory=false
+    reason="Chloride already has True Darkness and both rewrite the lightmap. Keep only one of them."
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="distraction_free_recipes"
+    mandatory=false
+    reason="Chloride already hides the JEI, REI and EMI list until you search. Keep only one of them."
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="toastcontrol"
+    mandatory=false
+    reason="Chloride already has toast toggles. Keep only one of them."
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.$modid]]
+    modId="chunksfadein"
+    mandatory=false
+    reason="Chloride already fades new chunks in. Keep only one of them."
+    versionRange="[0.0.0-NOT-COMPATIBLE]"
+    ordering="NONE"
+    side="CLIENT"

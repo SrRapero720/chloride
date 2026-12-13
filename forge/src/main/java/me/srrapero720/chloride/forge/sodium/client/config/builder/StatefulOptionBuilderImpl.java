@@ -12,6 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -25,6 +27,7 @@ public abstract class StatefulOptionBuilderImpl<V, B extends StatefulOptionBuild
     @Nullable
     private OptionImpact impact;
     private OptionFlag[] flags = new OptionFlag[0];
+    private Set<ResourceLocation> flagIds = Set.of();
     protected V defaultValue;
     private Consumer<V> save;
     private Supplier<V> load;
@@ -48,6 +51,12 @@ public abstract class StatefulOptionBuilderImpl<V, B extends StatefulOptionBuild
     @Override
     public B setFlags(final OptionFlag... flags) {
         this.flags = flags;
+        return this.self();
+    }
+
+    @Override
+    public B setFlags(final ResourceLocation... flags) {
+        this.flagIds = Set.copyOf(Arrays.asList(flags));
         return this.self();
     }
 
@@ -80,7 +89,7 @@ public abstract class StatefulOptionBuilderImpl<V, B extends StatefulOptionBuild
         try { builder.setId(this.id); }
         catch (final IllegalArgumentException ignored) {}
         final Option<V> option = builder.build();
-        ConfigManager.track(option, this.id, this.defaultValue);
+        ConfigManager.track(option, this.id, this.defaultValue, this.flagIds);
         return option;
     }
 }

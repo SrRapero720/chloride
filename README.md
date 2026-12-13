@@ -12,7 +12,7 @@ by distance, borderless fullscreen, True Darkness, fog and sky controls, HUD ove
 screens with search, undo and reset. Everything lives inside the video settings, making _Sodium_ a tasteful
 experience (`NaCl`).
 
-Supports NeoForge and Fabric on Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 with _Sodium_, and Forge on 1.20.1
+Supports NeoForge and Fabric on Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4 with _Sodium_, and Forge on 1.20.1
 with _Embeddium_. It is a client mod: servers don't need it.
 
 <h1 style="color: #EB622B;"><strong>🛠️ FEATURES</strong></h1>
@@ -36,7 +36,7 @@ with _Embeddium_. It is a client mod: servers don't need it.
 
 - 🪟 Borderless fullscreen: instant alt-tab and no black screen. F11 cycle is configurable
 - 🔄 Adaptive V-Sync: like V-Sync, but tears instead of stalling when a frame arrives late
-- 🔁 Live switch between OpenGL and Vulkan on 26.2 and 26.3 without restarting the game\*
+- 🔁 Live switch between OpenGL and Vulkan on 26.2 without restarting the game\*
 
 <h3 style="color: #EB622B;"><strong>🌍 World</strong></h3>
 
@@ -44,10 +44,10 @@ with _Embeddium_. It is a client mod: servers don't need it.
 - 🌁 Fog toggles per dimension, a custom fog with its own start, end and shape, and the blue band of the horizon
 - 🌤️ Sky toggles: sky, sun, moon, stars and biome sky colors
 - 🌧️ Weather toggles: all of it at once, or only the rain sound, the darkening or the lightning flashes
-- ☁️ Clouds height, void horizon height and a far skybox
+- ☁️ Clouds height, void horizon height (up to 26.3) and a far skybox
 - 👁️ Chunk Fade In: new chunks fade in from the fog color instead of popping in\* (1.20.1 and 1.21.1, the game has
   its own from 1.21.11)
-- 🔆 Extended Brightness, from the vanilla 100% up to Fullbright
+- 🔆 True Brightness: Off, Brighter (500%) or Brightest (Fullbright)
 - 🛤️ Shadowyness: brings back the vanilla shadows on path blocks, slabs and stairs
 - 🧱 Piston Push toggle, to make pistons snap to their final state
 
@@ -86,15 +86,22 @@ with _Embeddium_. It is a client mod: servers don't need it.
   <tr><td>26.1.2</td><td>NeoForge, Fabric</td><td>Sodium 0.9.1 or newer</td></tr>
   <tr><td>26.2</td><td>NeoForge, Fabric</td><td>Sodium 0.9.2 or newer</td></tr>
   <tr><td>26.3</td><td>NeoForge, Fabric</td><td>Sodium 0.9.3 or newer</td></tr>
+  <tr><td>26.4</td><td>NeoForge (beta), Fabric</td><td>Sodium 0.9.4 or newer</td></tr>
 </table>
 
 - ✅ Works together with _Iris_ / _Oculus_, _JEI_, _REI_, _EMI_, _Sable_ and _Valkyrien Skies_, where they exist
   for your Minecraft version
 - ⚠️ With _Just Zoom_, _Zume_, _Ok Zoomer_, _Zoomify_ or _ZoomLens_ installed, Chloride's zoom turns itself off
 - ⚠️ With _Enhanced Block Entities_ installed, Fast Chests turns itself off
-- ❌ Incompatible with _Sodium Extra_ / _Embeddium Extra_ (both change the same settings, the game does not start with
-  the two), _Cubes Without Borders_ (both replace the same fullscreen setting) and _Smooth Skies_ (its features are
-  already here)
+- ❌ Incompatible with the mods whose features are already here, the game refuses to start with both:
+  - _Sodium Extra_ / _Embeddium Extra_, _Sodium Extras_ and _Smooth Skies_
+  - Settings screens: _Reese's Sodium Options_ (_TexTrue's Embeddium Options_ on 1.20.1), _Enchanted's Sodium Options_
+    and _Xander's Sodium Options_
+  - Window: _Cubes Without Borders_, _Borderless Fullscreen_, _Borderless Mining_, _Borderless Windowed Vulkan_ and
+    _Fullscreen Tweaks_
+  - _True Darkness Refabricated_, _True Darkness Biomes_ and _True Darkness by Tia_
+  - _No Shade_, _Sodium Shadowy Path Blocks_, _Distraction Free Recipes_, _Toast Control_ and _Toast Remover_
+  - _Chunks fade in_ on 1.20.1 and 1.21.1
 
 <h1 style="color: #EB622B;"><strong>🎮 CREATE YOUR SERVER AT LOW PRICES</strong></h1>
 
@@ -256,6 +263,8 @@ value is read back through `load`, so a binding that clamps or refuses a value s
 - `ChoiceOptionBuilder.setEntries`: a supplier of the values, asked again every time the list is rebuilt, so the
   set can change while the screen is open.
 - `ChoiceOptionBuilder.setStyle`: `DROPDOWN` (the default) or `RADIO`, one flag row per value.
+- `ChoiceOptionBuilder.setFlags`: the flags a saved change raises, _Sodium_'s `OptionFlag#getId()` or your own ids for
+  a hook registered with `registerFlagHook`. They join the flags of every option of that Apply, so each hook runs once.
 - `ActionOptionBuilder.setAction`: required. `setLabel` changes the text of the button.
 
 `createDropdownEnumOption` is different: it returns _Sodium_'s own `EnumOptionBuilder`. The option is a regular one

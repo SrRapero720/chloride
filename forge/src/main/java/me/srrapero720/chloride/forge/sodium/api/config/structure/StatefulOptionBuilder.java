@@ -34,6 +34,9 @@ public interface StatefulOptionBuilder<V> extends OptionBuilder {
     /** Sets the reloads or restarts that applying a change of the option asks for. */
     StatefulOptionBuilder<V> setFlags(OptionFlag... flags);
 
+    /** Sets the flags applying a change of the option raises, which run the flag hooks listening to them. */
+    StatefulOptionBuilder<V> setFlags(ResourceLocation... flags);
+
     /** Sets the value the option goes back to when reset. */
     StatefulOptionBuilder<V> setDefaultValue(V value);
 

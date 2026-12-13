@@ -36,6 +36,9 @@ public interface IntegerOptionBuilder extends StatefulOptionBuilder<Integer> {
     IntegerOptionBuilder setFlags(OptionFlag... flags);
 
     @Override
+    IntegerOptionBuilder setFlags(ResourceLocation... flags);
+
+    @Override
     IntegerOptionBuilder setDefaultValue(Integer value);
 
     @Override

@@ -19,13 +19,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 /** Handle over one option of Embeddium's model, which keeps its values. The handle adds the id, the default and the shape. */
 public final class NativeOption<V> {
@@ -39,13 +36,16 @@ public final class NativeOption<V> {
     @Nullable
     private final V fallback;
     private final Kind kind;
+    // FLAGS OF THE SETTINGS MODEL THE FLAG HOOKS LISTEN TO, WHICH EMBEDDIUM'S MODEL HAS NO SLOT FOR
+    private final Set<ResourceLocation> flagIds;
     // ONLY EMBEDDIUM'S OptionImpl EXPOSES ITS APPLIED VALUE, ANY OTHER OPTION IS SNAPSHOTTED ON EVERY RELOAD
     private Object snapshot;
 
-    NativeOption(final Option<V> option, final ResourceLocation id, @Nullable final V fallback) {
+    NativeOption(final Option<V> option, final ResourceLocation id, @Nullable final V fallback, final Set<ResourceLocation> flagIds) {
         this.option = option;
         this.id = id;
         this.fallback = fallback;
+        this.flagIds = flagIds;
         this.snapshot = option.getValue();
         final Control<V> control = option.getControl();
         this.kind = option instanceof NativeButton ? Kind.BUTTON
@@ -165,19 +165,18 @@ public final class NativeOption<V> {
         return this.option.getControl().createElement(new Dim2i(x, y, width, height));
     }
 
-    /** Commits every changed option, runs the reloads they ask for and saves each storage they share once. */
-    public static void apply(final Collection<NativeOption<?>> options) {
-        final List<NativeOption<?>> committed = new ArrayList<>();
+    /** Commits every changed option, runs Embeddium's reloads, adds their flag ids to {@code flags} and saves {@code storages} plus theirs once each. */
+    public static void apply(final Collection<NativeOption<?>> options, final Set<OptionStorage<?>> storages, final Set<ResourceLocation> flags) {
+        final Set<OptionFlag> asked = EnumSet.noneOf(OptionFlag.class);
         for (final NativeOption<?> handle: options) {
             if (!handle.option.hasChanged()) continue;
             handle.option.applyChanges();
             handle.snapshot = handle.option.getValue();
-            committed.add(handle);
+            asked.addAll(handle.option.getFlags());
+            flags.addAll(handle.flagIds);
+            storages.add(handle.option.getStorage());
         }
-        if (committed.isEmpty()) return;
 
-        final Set<OptionFlag> asked = committed.stream().flatMap(handle -> handle.option.getFlags().stream())
-                .collect(Collectors.toCollection(() -> EnumSet.noneOf(OptionFlag.class)));
         final Minecraft minecraft = Minecraft.getInstance();
         // THE RENDERER ONLY HAS SOMETHING TO REDO WITH A WORLD LOADED, AND A FULL RELOAD ALREADY COVERS AN UPDATE
         final boolean world = minecraft.level != null;
@@ -191,6 +190,6 @@ public final class NativeOption<V> {
         if (asked.contains(OptionFlag.REQUIRES_GAME_RESTART))
             Console.instance().logMessage(MessageLevel.WARN, Component.translatable("sodium.console.game_restart"), 10.0);
         // MANY OPTIONS SHARE ONE STORAGE, WHICH IS WRITTEN ONCE AFTER ALL OF THEM COMMITTED
-        committed.stream().map(handle -> handle.option.getStorage()).distinct().forEach(OptionStorage::save);
+        storages.forEach(OptionStorage::save);
     }
 }

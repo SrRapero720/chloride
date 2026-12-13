@@ -1,18 +1,24 @@
 package me.srrapero720.chloride.forge.sodium.client.config.builder;
 
 import me.jellysquid.mods.sodium.client.gui.options.OptionPage;
+import me.srrapero720.chloride.forge.sodium.api.config.ConfigState;
 import me.srrapero720.chloride.forge.sodium.api.config.structure.ColorThemeBuilder;
 import me.srrapero720.chloride.forge.sodium.api.config.structure.ModOptionsBuilder;
 import me.srrapero720.chloride.forge.sodium.api.config.structure.OptionBuilder;
 import me.srrapero720.chloride.forge.sodium.api.config.structure.PageBuilder;
+import me.srrapero720.chloride.forge.sodium.client.config.structure.Config;
 import me.srrapero720.chloride.forge.sodium.client.gui.ColorTheme;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
 
 /** Pages and cross-mod changes of one mod, whose pages are realized as soon as they are added. */
 public class ModOptionsBuilderImpl implements ModOptionsBuilder {
@@ -20,6 +26,7 @@ public class ModOptionsBuilderImpl implements ModOptionsBuilder {
     private final List<OptionPage> pages = new ArrayList<>();
     private final Map<ResourceLocation, OptionBuilder> replacements = new HashMap<>();
     private final Map<ResourceLocation, OptionBuilder> overlays = new HashMap<>();
+    private final List<Config.FlagHook> hooks = new ArrayList<>();
     @Nullable
     private ColorTheme theme;
     @Nullable
@@ -47,6 +54,11 @@ public class ModOptionsBuilderImpl implements ModOptionsBuilder {
     /** Returns the overlay builders by the id of the option of another mod whose enabled state they take over. */
     public Map<ResourceLocation, OptionBuilder> overlays() {
         return this.overlays;
+    }
+
+    /** Returns the flag hooks of the mod, in registration order. */
+    public List<Config.FlagHook> hooks() {
+        return this.hooks;
     }
 
     /** Returns the accent of the mod, or null when none was set. */
@@ -88,6 +100,12 @@ public class ModOptionsBuilderImpl implements ModOptionsBuilder {
     @Override
     public ModOptionsBuilder registerOptionOverlay(final ResourceLocation target, final OptionBuilder overlay) {
         this.overlays.put(target, overlay);
+        return this;
+    }
+
+    @Override
+    public ModOptionsBuilder registerFlagHook(final BiConsumer<Collection<ResourceLocation>, ConfigState> hook, final ResourceLocation... triggers) {
+        this.hooks.add(new Config.FlagHook(hook, Set.copyOf(Arrays.asList(triggers))));
         return this;
     }
 }

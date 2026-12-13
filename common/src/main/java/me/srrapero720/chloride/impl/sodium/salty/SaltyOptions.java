@@ -122,15 +122,12 @@ public final class SaltyOptions {
         return false;
     }
 
-    /** Writes every pending value through its binding and flushes the storage handlers involved. */
-    public static void applyAll() {
-        final Set<StorageEventHandler> handlers = new HashSet<>();
-        for (final SaltyEntry entry: ENTRIES.values()) {
-            final StorageEventHandler handler = entry.apply();
-            if (handler != null) handlers.add(handler);
-        }
-        // ONE FLUSH PER HANDLER, HOWEVER MANY OPTIONS SHARE IT
-        for (final StorageEventHandler handler: handlers) handler.afterSave();
+    /** Writes every pending value, adds the storage handlers involved to {@code storages} and returns the flags raised, or null. */
+    @Nullable
+    public static Set<ResourceLocation> applyAll(final Set<StorageEventHandler> storages) {
+        final Set<ResourceLocation> flags = new HashSet<>();
+        for (final SaltyEntry entry: ENTRIES.values()) entry.apply(storages, flags);
+        return flags.isEmpty() ? null : flags;
     }
 
     /** Drops every pending value and reads the bindings again. */
