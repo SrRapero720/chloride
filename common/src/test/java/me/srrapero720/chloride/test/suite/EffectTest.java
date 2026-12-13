@@ -12,29 +12,41 @@ import me.srrapero720.chloride.impl.Zoom;
 import me.srrapero720.chloride.test.Harness;
 import me.srrapero720.chloride.test.Probes;
 import me.srrapero720.chloride.test.Protocol;
+import net.caffeinemc.mods.sodium.client.model.light.data.HashLightDataCache;
+import net.caffeinemc.mods.sodium.client.model.light.data.QuadLightData;
+import net.caffeinemc.mods.sodium.client.model.light.smooth.SmoothLightPipeline;
+import net.caffeinemc.mods.sodium.client.model.quad.ModelQuadView;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Verifies inside a world that the options reach the game: fog distances, entity limit, whitelists, particles, darkness, True Brightness, zoom and the profiler chart. */
+/** Verifies inside a world that the options reach the game: fog distances, entity limit, whitelists, particles, darkness, True Brightness, path shading, zoom and the profiler chart. */
 public final class EffectTest {
     private static final int PIGS = 24;
     private static final int PIGS_S = 20;
+    private static final int BLOCK_S = 5;
     // FRAMES A CHANGED OPTION GETS TO REACH THE SCREEN BEFORE A PROBE IS READ
     private static final int SETTLE_FRAMES = 5;
     private static final int SAMPLE_FRAMES = 30;
@@ -215,6 +227,24 @@ public final class EffectTest {
             }
         });
 
+        Harness.test("shading.paths", Protocol.TAG_WORLD, "Vanilla Path Lighting reads the path quad through Sodium and lights it the vanilla way", () -> {
+            final Minecraft mc = Minecraft.getInstance();
+            // A PATH SUNK INTO THE GROUND NEXT TO THE PLAYER, ITS FULL NEIGHBOURS OCCLUDE THE TOP THE VANILLA WAY
+            final BlockPos pos = Harness.read(() -> BlockPos.containing(mc.player.getX() + 2.0, mc.player.getY() - 1.0, mc.player.getZ()));
+            Harness.check(Harness.command("setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " minecraft:dirt_path"), "the path could not be placed");
+            Harness.await("the path on the client", BLOCK_S, () -> mc.level.getBlockState(pos).is(Blocks.DIRT_PATH));
+            Harness.render(() -> {
+                final BlockState state = mc.level.getBlockState(pos);
+                BakedQuad top = null;
+                for (final BakedQuad quad: mc.getBlockRenderer().getBlockModel(state).getQuads(state, null, RandomSource.create(42L))) if (quad.getDirection() == Direction.UP) top = quad;
+                Harness.check(top != null, "the path model has no top face");
+                final float[] sodium = light(top, pos, false);
+                final float[] vanilla = light(top, pos, true);
+                Harness.note("top corners " + Arrays.toString(sodium) + " by Sodium, " + Arrays.toString(vanilla) + " the vanilla way");
+                Harness.check(!Arrays.equals(sodium, vanilla), "Vanilla Path Lighting left Sodium's light: " + Arrays.toString(vanilla));
+            });
+        });
+
         Harness.test("zoom.divisor", Protocol.TAG_WORLD, "zoom divides the mouse turn while its key is held and never writes the sensitivity option", () -> {
             try {
                 Harness.render(() -> {
@@ -294,6 +324,14 @@ public final class EffectTest {
             }
             return new Lightmap(darkest, curve);
         });
+    }
+
+    // THE CORNER BRIGHTNESS SODIUM'S SMOOTH PIPELINE GIVES THE QUAD, BAKED QUADS ARE MODEL QUADS OF SODIUM
+    private static float[] light(final BakedQuad quad, final BlockPos pos, final boolean vanillaPaths) {
+        ChlorideConfig.world.shading.vanillaPaths = vanillaPaths;
+        final QuadLightData out = new QuadLightData();
+        new SmoothLightPipeline(new HashLightDataCache(Minecraft.getInstance().level)).calculate((ModelQuadView) (Object) quad, pos, out, null, Direction.UP, true, false);
+        return out.br.clone();
     }
 
     // A ROW OF STILL PIGS IN FRONT OF THE PLAYER, WHO LOOKS EAST FROM THE SPOT THE HARNESS PUTS IT ON
