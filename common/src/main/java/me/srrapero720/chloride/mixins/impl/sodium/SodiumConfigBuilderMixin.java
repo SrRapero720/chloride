@@ -34,8 +34,9 @@ import static me.srrapero720.chloride.impl.sodium.SodiumFeatures.*;
 public class SodiumConfigBuilderMixin {
 
     // THESE BELONG NEXT TO THE SODIUM OPTION THEY EXTEND: QUEUED HERE, SLOTTED IN WHILE SODIUM FILLS THAT GROUP
+    // THE BUILDER COMES THROUGH @Local, SODIUM 0.9.4 ADDED A PARAMETER TO THE PAGE BUILDERS
     @Inject(method = "buildGeneralPage", at = @At("HEAD"))
-    private void chloride$queueInsertions(final ConfigBuilder b, final CallbackInfoReturnable<OptionPageBuilder> cir) {
+    private void chloride$queueInsertions(final CallbackInfoReturnable<OptionPageBuilder> cir, @Local(argsOnly = true) final ConfigBuilder b) {
         OptionInsertions.after(ResourceLocation.parse("sodium:general.fullscreen_resolution"),
                 b.createBooleanOption(id("disableBorderlessOptimizations"))
                         .setName(Component.translatable("chloride.general.screen.borderless.optimization"))
