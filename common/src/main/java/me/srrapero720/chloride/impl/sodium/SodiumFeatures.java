@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
 import java.util.Locale;
 import java.util.function.Function;
 
-/** Pieces the option pages share: the mod logo, the storage handlers and the value formatters. */
+/** Pieces the option pages share: the mod logo, the storage handlers, the flags and the value formatters. */
 public final class SodiumFeatures {
     public static final Identifier LOGO = Identifier.fromNamespaceAndPath(Chloride.ID, "textures/gui/logo.png");
 
@@ -19,6 +19,10 @@ public final class SodiumFeatures {
     public static final StorageEventHandler STORAGE = ChlorideConfig::write;
     public static final StorageEventHandler VANILLA_STORAGE = () -> Minecraft.getInstance().options.save();
     public static final StorageEventHandler SALTY_STORAGE = () -> { STORAGE.afterSave(); VANILLA_STORAGE.afterSave(); }; // OPTIONS KEPT IN THE CONFIG AND IN options.txt
+
+    // FLAGS
+    // RAISED BY THE OPTIONS OF THE SHADER PACK PAGE. NOT IN IrisShaders, SO NAMING IT NEVER LOADS A CLASS THAT LINKS IRIS
+    public static final Identifier IRIS_RELOAD = Chloride.id("irisReload");
 
     // FORMATTERS
     public static final ControlValueFormatter VOID_HORIZON = v -> v == 63.0f ? Component.translatable("chloride.world.void_horizon.vanilla") : Component.literal(String.valueOf(v));

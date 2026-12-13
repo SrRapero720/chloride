@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -17,6 +18,7 @@ import java.util.function.Supplier;
  */
 public abstract class SaltyOption<V> extends SaltyEntry {
     private final StorageEventHandler storage;
+    private final Set<Identifier> flags;
     private final Consumer<V> save;
     private final Supplier<V> load;
     private final V fallback;
@@ -25,9 +27,10 @@ public abstract class SaltyOption<V> extends SaltyEntry {
     private V pending;
 
     private SaltyOption(final Identifier id, @Nullable final Consumer<List<Path>> fileDrop, @Nullable final StorageEventHandler storage,
-                        final Consumer<V> save, final Supplier<V> load, final V fallback) {
+                        final Set<Identifier> flags, final Consumer<V> save, final Supplier<V> load, final V fallback) {
         super(id, fileDrop);
         this.storage = storage;
+        this.flags = flags;
         this.save = save;
         this.load = load;
         this.fallback = fallback;
@@ -68,16 +71,16 @@ public abstract class SaltyOption<V> extends SaltyEntry {
         this.pending = this.copy(this.fallback);
     }
 
-    // WRITES THE PENDING VALUE THROUGH THE BINDING. THE STORAGE HANDLER IS FLUSHED BY SaltyOptions
-    @Nullable
+    // WRITES THE PENDING VALUE THROUGH THE BINDING. WHOEVER APPLIES FLUSHES THE STORAGE HANDLER AND RUNS THE FLAGS
     @Override
-    StorageEventHandler apply() {
-        if (!this.changed()) return null;
+    void apply(final Set<StorageEventHandler> storages, final Set<Identifier> flags) {
+        if (!this.changed()) return;
         this.save.accept(this.copy(this.pending));
-        // THE BINDING HAS THE LAST WORD: IT MAY CLAMP THE VALUE OR NOT TAKE IT (A SHADER PACK THAT FAILS TO LOAD)
+        // THE BINDING HAS THE LAST WORD: IT MAY CLAMP THE VALUE OR NOT TAKE IT
         this.applied = this.copy(this.load.get());
         this.pending = this.copy(this.applied);
-        return this.storage;
+        if (this.storage != null) storages.add(this.storage);
+        flags.addAll(this.flags);
     }
 
     // DROPS THE PENDING VALUE AND READS THE CONFIG AGAIN
@@ -94,9 +97,9 @@ public abstract class SaltyOption<V> extends SaltyEntry {
     public static final class Text extends SaltyOption<String> {
         public final int maxLength;
 
-        Text(final Identifier id, final Consumer<List<Path>> fileDrop, final StorageEventHandler storage, final Consumer<String> save,
-             final Supplier<String> load, final String fallback, final int maxLength) {
-            super(id, fileDrop, storage, save, load, fallback);
+        Text(final Identifier id, final Consumer<List<Path>> fileDrop, final StorageEventHandler storage, final Set<Identifier> flags,
+             final Consumer<String> save, final Supplier<String> load, final String fallback, final int maxLength) {
+            super(id, fileDrop, storage, flags, save, load, fallback);
             this.maxLength = maxLength;
         }
 
@@ -111,9 +114,9 @@ public abstract class SaltyOption<V> extends SaltyEntry {
         private final Supplier<List<String>> entries;
         private final boolean radio;
 
-        Choices(final Identifier id, final Consumer<List<Path>> fileDrop, final StorageEventHandler storage, final Consumer<String> save,
-                final Supplier<String> load, final String fallback, final Supplier<List<String>> entries, final boolean radio) {
-            super(id, fileDrop, storage, save, load, fallback);
+        Choices(final Identifier id, final Consumer<List<Path>> fileDrop, final StorageEventHandler storage, final Set<Identifier> flags,
+                final Consumer<String> save, final Supplier<String> load, final String fallback, final Supplier<List<String>> entries, final boolean radio) {
+            super(id, fileDrop, storage, flags, save, load, fallback);
             this.entries = entries;
             this.radio = radio;
         }
@@ -136,10 +139,9 @@ public abstract class SaltyOption<V> extends SaltyEntry {
 
     /** List of identifiers, edited entry by entry. */
     public static final class Identifiers extends SaltyOption<List<Identifier>> {
-        Identifiers(final Identifier id, final Consumer<List<Path>> fileDrop, final StorageEventHandler storage,
-                    final Consumer<List<Identifier>> save, final Supplier<List<Identifier>> load,
-                    final List<Identifier> fallback) {
-            super(id, fileDrop, storage, save, load, fallback);
+        Identifiers(final Identifier id, final Consumer<List<Path>> fileDrop, final StorageEventHandler storage, final Set<Identifier> flags,
+                    final Consumer<List<Identifier>> save, final Supplier<List<Identifier>> load, final List<Identifier> fallback) {
+            super(id, fileDrop, storage, flags, save, load, fallback);
         }
 
         @Override

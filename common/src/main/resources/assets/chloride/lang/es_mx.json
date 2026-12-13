@@ -15,9 +15,10 @@
 
   "chloride.general.vsync.desc": "OFF - nunca espera al monitor\nON - siempre sincroniza, puede dar tirones si vas por debajo de la tasa de refresco\nADAPTATIVO - sincroniza, pero rasga la imagen en vez de congelarla cuando un frame llega tarde. Se comporta como ON si el driver no soporta EXT_swap_control_tear",
   "chloride.general.vsync.adaptive": "Adaptativo",
-  "chloride.general.brightness.title": "Brillo Extendido",
-  "chloride.general.brightness.desc": "Brillo por encima del 100% del deslizador vanilla. Cualquier valor arriba de Apagado remplaza al ajuste de Brillo, y el maximo ilumina todo por completo.\nCon True Darkness, los lugares iluminados brillan mas y los que no tienen luz siguen oscuros",
-  "chloride.general.brightness.full": "Brillo Total",
+  "chloride.general.truebrightness.title": "True Brightness",
+  "chloride.general.truebrightness.desc": "Remplaza el ajuste de Brillo mientras está activo. Más Brillo es 500% y Brillo Total ilumina todo por completo.\nCon True Darkness, los lugares iluminados brillan mas y los que no tienen luz siguen oscuros",
+  "chloride.general.truebrightness.brighter": "Más Brillo",
+  "chloride.general.truebrightness.brightest": "Brillo Total",
 
   "chloride.settings.chloride": "Estilo Chloride",
   "chloride.settings.vanilla": "Estilo Vanilla",

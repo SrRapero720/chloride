@@ -326,7 +326,7 @@ public abstract class SaltySettingsScreen extends Screen implements Dimensioned 
 
     /** Saves every pending change of every mod. */
     public final void apply() {
-        SaltyOptions.applyAll();
+        // SODIUM'S APPLY WRITES CHLORIDE'S OPTION TYPES TOO (ConfigMixin)
         ConfigManager.CONFIG.applyAllOptions();
     }
 
