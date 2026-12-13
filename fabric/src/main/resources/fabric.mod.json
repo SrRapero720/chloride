@@ -33,6 +33,20 @@
     "smoothskies": "*",
     "cwb": "*",
     "sodium-extra": "*",
+    "noshade": "*",
+    "reeses-sodium-options": "*",
+    "enchanteds_sodium_options": "*",
+    "xanders-sodium-options": "*",
+    "sodium_extras": "*",
+    "fullscreenfix": "*",
+    "borderlessmining": "*",
+    "borderless_windowed_vulkan": "*",
+    "fullscreen_tweaks": "*",
+    "darkness": "*",
+    "true-darkness": "*",
+    "sspb": "*",
+    "distraction_free_recipes": "*",
+    "toast_remover": "*",
     "watermedia": [ ">=3.0.0-beta.8 <3.0.0", ">3.0.0 <3.0.1" ]
   }
 }

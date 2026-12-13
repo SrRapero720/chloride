@@ -88,8 +88,8 @@ public abstract class LightTextureMixin {
             nightVision = 0.0F;
         }
 
-        // EXTENDED BRIGHTNESS REPLACES THE GAMMA OPTION HERE THE SAME WAY ExtendedBrightnessMixin DOES ON THE GPU PATH
-        final float gamma = ChlorideConfig.world.brightness > 100 ? ChlorideConfig.world.brightness / 100.0F : this.minecraft.options.gamma().get().floatValue();
+        // TRUE BRIGHTNESS REPLACES THE GAMMA OPTION HERE THE SAME WAY TrueBrightnessMixin DOES ON THE GPU PATH
+        final float gamma = ChlorideConfig.world.trueBrightness.gamma(this.minecraft.options.gamma().get().floatValue());
 
         if (this.chloride$pixels == null) this.chloride$pixels = new NativeImage(16, 16, false);
         Darkness.fillLightmap(this.chloride$pixels, level.dimensionType().ambientLight(), skyLightFactor, this.blockLightRedFlicker + 1.5F, nightVision,

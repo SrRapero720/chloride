@@ -16,6 +16,9 @@
     "ProbeMixins$FogMixin",
     "ProbeMixins$BackgroundMixin",
     "ProbeMixins$EntitiesMixin",
-    "ProbeMixins$PieMixin"
+    "ProbeMixins$PieMixin",
+    "ProbeMixins$LightmapMixin",
+    "ProbeMixins$DarknessMixin",
+    "ProbeMixins$IrisMixin"
   ]
 }
